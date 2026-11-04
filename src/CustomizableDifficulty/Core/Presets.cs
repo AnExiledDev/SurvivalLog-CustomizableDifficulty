@@ -5,8 +5,11 @@ using System.Text.Json.Nodes;
 
 namespace CustomizableDifficulty.Core;
 
-/// <summary>A player's saved setup: the six levels, the values set on top of them, and the extra-waves choice.</summary>
-public sealed record Preset(string Name, IReadOnlyList<int> Levels, IReadOnlyDictionary<string, double> Shown, bool? ExtraWaves);
+/// <summary>
+/// A player's saved setup: the six levels, the values set on top of them, the extra-waves choice, and what was set for
+/// other mods (rule id to text). Rules is null for a preset that never stored them, so loading it leaves them alone.
+/// </summary>
+public sealed record Preset(string Name, IReadOnlyList<int> Levels, IReadOnlyDictionary<string, double> Shown, bool? ExtraWaves, IReadOnlyDictionary<string, string>? Rules = null);
 
 /// <summary>
 /// The player's presets as a JSON file. Reading never throws: a broken file reads as no presets (and is only replaced
@@ -16,6 +19,8 @@ public static class Presets
 {
     public const int MaxNameLength = 40;
     public const int MaxPresets = 50;
+    public const int MaxRules = 500;
+    public const int MaxRuleText = 200;
 
     public static List<Preset> Parse(string? json)
     {
@@ -67,10 +72,22 @@ public static class Presets
 
         if (preset.ExtraWaves is { } waves) item["extraWaves"] = waves;
 
+        if (preset.Rules != null)
+        {
+            var rules = new JsonObject();
+
+            foreach (var pair in preset.Rules) rules[pair.Key] = pair.Value;
+
+            item["rules"] = rules;
+        }
+
         return item;
     }
 
-    /// <summary>A preset from the page or the file, cleaned: name trimmed and cut, levels 1 to 4, values clamped, unknown keys dropped.</summary>
+    /// <summary>
+    /// A preset from the page or the file, cleaned: name trimmed and cut, levels 1 to 4, values clamped, unknown keys dropped.
+    /// Other mods' values are kept by id as text even when that mod is not installed now; empty ones are dropped.
+    /// </summary>
     public static Preset? Read(JsonObject item)
     {
         var name = Clean(item["name"] is JsonValue n && n.TryGetValue<string>(out var text) ? text : null);
@@ -101,7 +118,19 @@ public static class Presets
 
         bool? waves = item["extraWaves"] is JsonValue w && w.TryGetValue<bool>(out var flag) ? flag : null;
 
-        return new Preset(name, levels, shown, waves);
+        Dictionary<string, string>? others = null;
+
+        if (item["rules"] is JsonObject rules)
+        {
+            others = new Dictionary<string, string>();
+
+            foreach (var pair in rules)
+            {
+                if (others.Count < MaxRules && pair.Key.Trim().Length > 0 && pair.Value is JsonValue r && r.TryGetValue<string>(out var value) && value.Trim() is { Length: > 0 and <= MaxRuleText } kept) others[pair.Key] = kept;
+            }
+        }
+
+        return new Preset(name, levels, shown, waves, others);
     }
 
     /// <summary>Adds the preset, or replaces the one with the same name in place. Returns false when the list is full.</summary>

@@ -151,7 +151,8 @@
         refresh();
     }
 
-    // The panel's Reset all also drops what it set for other mods; the screen's own reset and its presets leave that alone.
+    // The panel's Reset all also drops what it set for other mods; the screen's own reset leaves that alone. A preset the
+    // player saved carries its own values for other mods (only those still installed are used); a built-in one has none.
     function resetAll(alsoOthers) {
         set = {};
         waves = null;
@@ -561,6 +562,8 @@
         waves = null;
         loading = { levels: preset.levels, values: preset.values || {}, extraWaves: preset.extraWaves, done: {} };
 
+        if (preset.rules) others = knownRules(preset.rules);
+
         for (var type = 1; type <= TYPES; type++) {
             var level = preset.levels[type - 1];
             if (level !== levelOf(type)) screenCore.UnitySendEvent('SET_PARAM', { index: type * 10 + level });
@@ -570,6 +573,18 @@
         ui.name.value = value.indexOf('u:') === 0 ? preset.name : '';
         sendValues();
         refresh();
+    }
+
+    function knownRules(rules) {
+        var kept = {};
+        var list = (data && data.rules) || [];
+
+        for (var i = 0; i < list.length; i++) {
+            var id = list[i].id;
+            if (Object.prototype.hasOwnProperty.call(rules, id) && typeof rules[id] === 'string' && rules[id] !== '') kept[id] = rules[id];
+        }
+
+        return kept;
     }
 
     function savePreset() {
@@ -587,7 +602,7 @@
             return;
         }
 
-        var preset = { name: name, levels: lastLevels.slice(), values: set };
+        var preset = { name: name, levels: lastLevels.slice(), values: set, rules: others };
 
         if (waves !== null) preset.extraWaves = waves;
 

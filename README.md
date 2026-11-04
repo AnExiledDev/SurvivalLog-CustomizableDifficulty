@@ -4,7 +4,7 @@ Lets you set every number behind Survival Log's six difficulty settings yourself
 
 - **Each world keeps its own values.** What you set on the new-game screen is saved with that world and stays with it through every restart.
 - **Global defaults.** The same values can be set once in the mod's settings, for every world that has not set its own. A world started before the mod was installed follows them too.
-- **Presets.** Save the levels and every value you set under a name, and load them again for the next new game. Loading a preset moves the game's level arrows to its levels. Three come with the mod: Builder (easier than Fully Stocked), Scavenger (short on supplies, with weak zombies) and Nightmare (harder than every setting at its hardest).
+- **Presets.** Save the levels and every value you set, other mods' values included, under a name, and load them again for the next new game. Loading a preset moves the game's level arrows to its levels. Three come with the mod: Builder (easier than Fully Stocked), Scavenger (short on supplies, with weak zombies) and Nightmare (harder than every setting at its hardest).
 - **Custom page.** While any value is fine-tuned, the screen shows its Custom page. Picking one of the game's presets with its arrows clears the fine-tuned values.
 - **Extra major horde waves** can be turned on or off on its own, instead of following Zombie Horde Intensity.
 - **Other mods' settings for each world.** With Exiled's Toolkit 0.17.0 or newer, the Fine-tune panel also lists the settings other mods let a world keep for itself, under Other mods. Pick a value there and the new world keeps it through every restart; leave it on Global and the world follows that mod's own setting.
@@ -41,7 +41,7 @@ A world's own values are set on the new-game screen. With Exiled's Toolkit 0.17.
 
 Settings live in `BepInEx\config\com.dev.survivallog.customizabledifficulty.cfg`, created the first time the game starts with the mod. Change them in game on the Mod Manager's Mods screen, or edit the file while the game is closed. See [CONFIG.md](CONFIG.md) for every setting. Without Exiled's Toolkit installed, changes made on the Mods screen take effect at the next game start instead.
 
-Presets are kept in `BepInEx\config\customizable-difficulty-presets.json`. Presets keep this mod's values only, not other mods' settings.
+Presets are kept in `BepInEx\config\customizable-difficulty-presets.json`. A preset you save also keeps what you set for other mods under Other mods; loading it puts back the values of those mods that are still installed.
 
 The save list's prep time left comes from `BepInEx\config\customizable-difficulty-prep.json`, which notes each world's prep time when it is played. A world not played since this version shows the prep time of its level and the global default until it is loaded once.
 

@@ -39,6 +39,42 @@ public class TextTests
         Assert.True(back[0].ExtraWaves);
     }
 
+    [Fact]
+    public void A_preset_keeps_other_mods_values_by_id()
+    {
+        var preset = new Preset("Mine", new[] { 2, 2, 2, 2, 2, 2 }, new Dictionary<string, double>(), null, new Dictionary<string, string> { ["com.dev.survivallog.daylength/General/DayLength"] = "48", ["gone.mod/A/B"] = "true" });
+
+        var back = Presets.Parse(Presets.Write(new[] { preset }));
+
+        Assert.NotNull(back[0].Rules);
+        Assert.Equal("48", back[0].Rules!["com.dev.survivallog.daylength/General/DayLength"]);
+        Assert.Equal("true", back[0].Rules!["gone.mod/A/B"]);
+    }
+
+    [Fact]
+    public void A_preset_that_never_stored_other_mods_values_leaves_them_alone_but_an_empty_set_clears_them()
+    {
+        var old = Presets.Parse("[{\"name\":\"Old\",\"levels\":[2,2,2,2,2,2],\"values\":{}}]");
+        var empty = Presets.Parse("[{\"name\":\"New\",\"levels\":[2,2,2,2,2,2],\"values\":{},\"rules\":{}}]");
+
+        Assert.Null(old[0].Rules);
+        Assert.False(Presets.ToJson(old[0]).ContainsKey("rules"));
+        Assert.NotNull(empty[0].Rules);
+        Assert.Empty(empty[0].Rules!);
+        Assert.True(Presets.ToJson(empty[0]).ContainsKey("rules"));
+    }
+
+    [Fact]
+    public void Other_mods_values_from_the_page_are_cleaned()
+    {
+        var command = PageCommand.Parse("slmod|cdiff|save|{\"name\":\"Mine\",\"levels\":[2],\"values\":{},\"rules\":{\"a/b/c\":\" 5 \",\"a/b/d\":\"  \",\"a/b/e\":3,\" \":\"1\"}}");
+
+        var rules = Assert.IsType<PageCommand.SavePreset>(command).Preset.Rules!;
+
+        Assert.Equal("5", rules["a/b/c"]);
+        Assert.Single(rules);
+    }
+
     [Theory]
     [InlineData("not json")]
     [InlineData("{}")]

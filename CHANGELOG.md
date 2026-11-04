@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Presets you save now keep what you set for other mods under Other mods too, and loading one puts those values back. Presets saved before this version and the three that come with the mod leave other mods' values as they are.
+- Made for Survival Log 1.1.20151.
+
 ## 0.2.0
 
 - Other mods' settings can now be set for each new world too: the Fine-tune panel lists them under Other mods, and a world keeps what you pick there through every restart. Needs Exiled's Toolkit 0.17.0 or newer.

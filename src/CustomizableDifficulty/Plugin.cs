@@ -14,7 +14,7 @@ namespace CustomizableDifficulty;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
-    private const string Version = "0.2.0";
+    private const string Version = "0.2.1";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
 
