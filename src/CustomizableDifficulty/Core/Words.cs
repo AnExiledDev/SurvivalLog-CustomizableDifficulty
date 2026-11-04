@@ -25,6 +25,8 @@ public static class Words
         ("namePlaceholder", "Preset name", "预设名称"),
         ("saved", "Preset saved", "预设已保存"),
         ("deleted", "Preset deleted", "预设已删除"),
+        ("builtIn", "Built in", "内置"),
+        ("nameTaken", "That name belongs to a built-in preset.", "这个名称属于内置预设。"),
         ("full", "Too many presets. Delete one first.", "预设太多了，请先删除一个。"),
         ("prepNote", "The game adds this to its prep time and never goes under 30 minutes.", "在游戏的准备时间上增减，总时长不会少于 30 分钟。")
     };

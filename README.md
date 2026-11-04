@@ -4,7 +4,8 @@ Lets you set every number behind Survival Log's six difficulty settings yourself
 
 - **Each world keeps its own values.** What you set on the new-game screen is saved with that world and stays with it through every restart.
 - **Global defaults.** The same values can be set once in the mod's settings, for every world that has not set its own. A world started before the mod was installed follows them too.
-- **Presets.** Save the levels and every value you set under a name, and load them again for the next new game. Loading a preset moves the game's level arrows to its levels.
+- **Presets.** Save the levels and every value you set under a name, and load them again for the next new game. Loading a preset moves the game's level arrows to its levels. Three come with the mod: Builder (easier than Fully Stocked), Scavenger (short on supplies, with weak zombies) and Nightmare (harder than every setting at its hardest).
+- **Custom page.** While any value is fine-tuned, the screen shows its Custom page. Picking one of the game's presets with its arrows clears the fine-tuned values.
 - **Extra major horde waves** can be turned on or off on its own, instead of following Zombie Horde Intensity.
 - The tutorial and the challenges always play with the game's own difficulty.
 - Your score is still worked out from the levels you picked, not from the values you set.

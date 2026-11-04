@@ -376,28 +376,44 @@
         return foot;
     }
 
+    // Built-in presets go first as "b:<index>", the player's own as "u:<name>", so a player's preset with the same
+    // name as a built-in one still loads and deletes on its own.
     function fillPresets() {
         var chosen = ui.select.value;
+        var builtIn = data.builtIn || [];
         var presets = data.presets || [];
 
         ui.select.textContent = '';
         ui.select.appendChild(new Option(words.none, ''));
 
-        for (var i = 0; i < presets.length; i++) ui.select.appendChild(new Option(presets[i].name, presets[i].name));
+        for (var b = 0; b < builtIn.length; b++) ui.select.appendChild(new Option(builtIn[b].name + ' (' + words.builtIn + ')', 'b:' + b));
+
+        for (var i = 0; i < presets.length; i++) ui.select.appendChild(new Option(presets[i].name, 'u:' + presets[i].name));
 
         ui.select.value = chosen;
 
         if (ui.select.value !== chosen) ui.select.value = '';
     }
 
-    function findPreset(name) {
-        var presets = data.presets || [];
-
-        for (var i = 0; i < presets.length; i++) {
-            if (presets[i].name.toLowerCase() === name.toLowerCase()) return presets[i];
+    function findIn(list, name) {
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].name.toLowerCase() === name.toLowerCase()) return list[i];
         }
 
         return null;
+    }
+
+    function findChosen(value) {
+        if (value.indexOf('b:') === 0) return (data.builtIn || [])[Number(value.substring(2))] || null;
+        if (value.indexOf('u:') === 0) return findIn(data.presets || [], value.substring(2));
+
+        return null;
+    }
+
+    var BUILT_IN_NAMES = ['builder', 'scavenger', 'nightmare', '\u5b89\u5fc3\u5efa\u9020', '\u62fe\u8352\u6c42\u751f', '\u5669\u68a6'];
+
+    function isBuiltInName(name) {
+        return BUILT_IN_NAMES.indexOf(name.toLowerCase()) >= 0;
     }
 
     function say(text) {
@@ -406,7 +422,8 @@
     }
 
     function loadPreset() {
-        var preset = ui.select.value ? findPreset(ui.select.value) : null;
+        var value = ui.select.value;
+        var preset = findChosen(value);
 
         if (!preset) return;
 
@@ -420,7 +437,7 @@
         }
 
         applyLoading();
-        ui.name.value = preset.name;
+        ui.name.value = value.indexOf('u:') === 0 ? preset.name : '';
         sendValues();
         refresh();
     }
@@ -430,7 +447,12 @@
 
         if (!name) return;
 
-        if (!findPreset(name) && (data.presets || []).length >= 50) {
+        if (isBuiltInName(name)) {
+            say(words.nameTaken);
+            return;
+        }
+
+        if (!findIn(data.presets || [], name) && (data.presets || []).length >= 50) {
             say(words.full);
             return;
         }
@@ -444,11 +466,11 @@
     }
 
     function deletePreset() {
-        var name = ui.select.value;
+        var value = ui.select.value;
 
-        if (!name) return;
+        if (value.indexOf('u:') !== 0) return;
 
-        send('delete', name);
+        send('delete', value.substring(2));
         say(words.deleted);
     }
 
@@ -461,10 +483,40 @@
         refresh();
     }
 
+    // While any value is fine-tuned the screen shows its own Custom page: the world is no longer one of the game's presets.
+    function keepCustom() {
+        var custom = (screenState.presets || []).length;
+
+        if (custom > 0 && count() > 0 && screenState.focusIdx !== custom) screenState.focusIdx = custom;
+    }
+
+    // Picking one of the game's presets with its arrows or dots means that preset as it is, so the values set here go.
+    function pickedGamePreset(target) {
+        var custom = (screenState.presets || []).length;
+        var pages = custom + 1;
+
+        if (custom === 0) return false;
+
+        var arrow = target.closest('.ds-hero-arrow');
+
+        if (arrow) {
+            var dir = arrow.parentNode && arrow.parentNode.firstElementChild === arrow ? -1 : 1;
+
+            return (screenState.focusIdx + dir + pages) % pages !== custom;
+        }
+
+        var dot = target.closest('.ds-dot');
+
+        if (dot && dot.parentNode) return Array.prototype.indexOf.call(dot.parentNode.children, dot) !== custom;
+
+        return false;
+    }
+
     function refresh() {
         if (!ui) return;
 
         var n = count();
+        keepCustom();
         setText(ui.button, words.open + (n > 0 ? ' (' + n + ' ' + words.changed + ')' : ''));
         setClass(ui.button, 'on', n > 0);
 
@@ -502,10 +554,13 @@
     doc.addEventListener('click', function (event) {
         var target = event.target;
 
-        if (target && target.closest && target.closest('.ds-corner-btn.right')) resetAll();
+        if (!target || !target.closest) return;
+
+        if (target.closest('.ds-corner-btn.right') || pickedGamePreset(target)) resetAll();
     }, true);
 
     Vue.watch(function () { return screenState.selection.levels; }, onLevels);
+    Vue.watch(function () { return screenState.focusIdx; }, keepCustom);
 
     window.__slcdiff = {
         init: function (next) {

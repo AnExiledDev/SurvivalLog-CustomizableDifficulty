@@ -131,7 +131,8 @@ public sealed class Plugin : BasePlugin
                 _run.Difficulty.HoldForNewGame(values.Rules);
                 break;
             case PageCommand.SavePreset save:
-                if (_presets.Put(save.Preset)) Write($"preset \"{save.Preset.Name}\" saved");
+                if (BuiltInPresets.IsBuiltInName(save.Preset.Name)) Write($"preset \"{save.Preset.Name}\" not saved: a built-in preset has that name");
+                else if (_presets.Put(save.Preset)) Write($"preset \"{save.Preset.Name}\" saved");
                 else Write($"preset \"{save.Preset.Name}\" not saved: {Presets.MaxPresets} presets already");
 
                 _page.Refresh();

@@ -107,6 +107,7 @@ public static class PageData
             ["types"] = types,
             ["knobs"] = knobs,
             ["globalWaves"] = global.ExtraWaves,
+            ["builtIn"] = BuiltInJson(isChinese),
             ["presets"] = PresetsJson(presets),
             ["open"] = openFineTune
         };
@@ -119,6 +120,16 @@ public static class PageData
         var array = new JsonArray();
 
         foreach (var preset in presets) array.Add(Presets.ToJson(preset));
+
+        return array;
+    }
+
+    /// <summary>The mod's own presets, named in the game's language.</summary>
+    public static JsonArray BuiltInJson(bool isChinese)
+    {
+        var array = new JsonArray();
+
+        foreach (var builtIn in BuiltInPresets.All) array.Add(Presets.ToJson(builtIn.Preset with { Name = builtIn.Name(isChinese) }));
 
         return array;
     }
