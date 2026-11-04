@@ -29,6 +29,31 @@ public sealed class Rules
 
     public double? Get(Knob knob) => _raw.TryGetValue(knob.Key, out var raw) ? raw : null;
 
+    /// <summary>These rules with one value set (a shown value, kept inside its slider) or, for null, not set.</summary>
+    public Rules With(Knob knob, double? shown)
+    {
+        var raw = new Dictionary<string, double>(_raw);
+
+        if (shown is { } value) raw[knob.Key] = knob.ToRaw(knob.Clamp(value));
+        else raw.Remove(knob.Key);
+
+        return new Rules(raw, ExtraWaves);
+    }
+
+    public Rules WithWaves(bool? extraWaves) => new(_raw, extraWaves);
+
+    public bool SameAs(Rules other)
+    {
+        if (ExtraWaves != other.ExtraWaves || _raw.Count != other._raw.Count) return false;
+
+        foreach (var pair in _raw)
+        {
+            if (!other._raw.TryGetValue(pair.Key, out var value) || value != pair.Value) return false;
+        }
+
+        return true;
+    }
+
     /// <summary>Builds rules from shown values (what sliders and the cfg hold), clamped to each slider; unknown keys are dropped.</summary>
     public static Rules FromShown(IEnumerable<KeyValuePair<string, double>> shown, bool? extraWaves)
     {

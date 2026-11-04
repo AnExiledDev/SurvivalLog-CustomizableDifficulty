@@ -4,7 +4,7 @@ Settings live in `BepInEx\config\com.dev.survivallog.customizabledifficulty.cfg`
 
 ## Global
 
-The global defaults, for every world that has not set its own value on the new-game screen, worlds started before the mod was installed included. Leave a setting blank to follow the difficulty level picked for that world. A value outside the slider's limits is brought inside them.
+The global defaults, for every world that has not set its own value on the new-game screen, worlds started before the mod was installed included. With Exiled's Toolkit 0.17.0 or newer, each of these can also be set for the running world alone on the Mod Manager's Mods screen; the file keeps the global value. Leave a setting blank to follow the difficulty level picked for that world. A value outside the slider's limits is brought inside them.
 
 | Setting | Default | What it does |
 | --- | --- | --- |

@@ -20,6 +20,7 @@
     var knobs = [];
     var set = {};
     var waves = null;
+    var others = {};
     var loading = null;
     var isOpen = false;
     var lastLevels = currentLevels();
@@ -34,7 +35,7 @@
     }
 
     function sendValues() {
-        send('values', JSON.stringify({ values: set, extraWaves: waves }));
+        send('values', JSON.stringify({ values: set, extraWaves: waves, rules: others }));
     }
 
     function currentLevels() {
@@ -150,10 +151,14 @@
         refresh();
     }
 
-    function resetAll() {
+    // The panel's Reset all also drops what it set for other mods; the screen's own reset and its presets leave that alone.
+    function resetAll(alsoOthers) {
         set = {};
         waves = null;
         loading = null;
+
+        if (alsoOthers === true) others = {};
+
         sendValues();
         refresh();
     }
@@ -192,7 +197,15 @@
         '.slcd-foot select,.slcd-foot input{font-size:13px;color:var(--text-main);background:rgba(0,0,0,.4);border:1px solid var(--border-color);border-radius:3px;padding:5px 8px;}' +
         '.slcd-foot input{width:170px;user-select:text;}' +
         '.slcd-msg{font-size:12.5px;color:var(--accent-light);min-width:60px;}' +
-        '.slcd-gap{flex:1;}';
+        '.slcd-gap{flex:1;}' +
+        '.slcd-wide{grid-column:1/3;}' +
+        '.slcd-orow{display:grid;grid-template-columns:1fr 230px 58px;align-items:center;column-gap:8px;padding:5px 0;}' +
+        '.slcd-orow .slcd-label{grid-column:1/2;}' +
+        '.slcd-orow .slcd-note{grid-column:1/4;}' +
+        '.slcd-orow select,.slcd-orow input{font-size:13px;color:var(--text-main);background:rgba(0,0,0,.4);border:1px solid var(--border-color);border-radius:3px;padding:4px 8px;width:100%;box-sizing:border-box;user-select:text;}' +
+        '.slcd-orow.changed select,.slcd-orow.changed input{border-color:var(--accent-color);color:var(--accent-color);}' +
+        '.slcd-orow.bad input{border-color:#c0504d;}' +
+        '.slcd-orow.changed .slcd-def{visibility:visible;}';
 
     function el(tag, className, text) {
         var node = doc.createElement(tag);
@@ -255,6 +268,8 @@
 
             body.appendChild(group);
         }
+
+        if (data.rules && data.rules.length) body.appendChild(buildOthers(data.rules));
 
         box.appendChild(body);
         box.appendChild(buildFoot());
@@ -336,6 +351,121 @@
         return row;
     }
 
+    function buildOthers(rules) {
+        var group = el('div', 'slcd-group slcd-wide');
+        var name = el('div', 'slcd-gname', words.otherMods);
+        var changed = el('b');
+        name.appendChild(changed);
+        group.appendChild(name);
+        group.appendChild(el('div', 'slcd-note', words.otherHint));
+        ui.others = { name: name, changed: changed, rows: [] };
+
+        for (var i = 0; i < rules.length; i++) group.appendChild(buildOther(rules[i]));
+
+        return group;
+    }
+
+    function globalText(rule) {
+        if (rule.kind === 'bool') return rule.global === 'true' ? words.on : words.off;
+
+        return rule.global;
+    }
+
+    function okNumber(rule, text) {
+        var n = Number(text);
+
+        if (text === '' || !isFinite(n)) return false;
+        if (rule.kind === 'int' && Math.floor(n) !== n) return false;
+        if (rule.min !== null && rule.min !== undefined && n < rule.min) return false;
+        if (rule.max !== null && rule.max !== undefined && n > rule.max) return false;
+
+        return true;
+    }
+
+    function setOther(rule, text) {
+        if (text === null || text === '') delete others[rule.id];
+        else others[rule.id] = text;
+
+        sendValues();
+        refresh();
+    }
+
+    function buildOther(rule) {
+        var row = el('div', 'slcd-orow');
+        row.appendChild(el('div', 'slcd-label', rule.mod + ': ' + rule.key));
+
+        var control;
+        var label = words.global + ' (' + globalText(rule) + ')';
+
+        if (rule.kind === 'bool' || rule.kind === 'choice') {
+            control = el('select');
+            control.appendChild(new Option(label, ''));
+
+            if (rule.kind === 'bool') {
+                control.appendChild(new Option(words.on, 'true'));
+                control.appendChild(new Option(words.off, 'false'));
+            } else {
+                for (var c = 0; c < rule.choices.length; c++) control.appendChild(new Option(rule.choices[c], rule.choices[c]));
+            }
+
+            control.addEventListener('change', function () { setOther(rule, control.value); });
+        } else {
+            control = el('input');
+            control.type = 'text';
+            control.maxLength = 24;
+            control.placeholder = label;
+            control.addEventListener('change', function () {
+                var text = control.value.trim();
+
+                if (text !== '' && !okNumber(rule, text)) {
+                    setClass(row, 'bad', true);
+                    control.title = words.badNumber;
+                    return;
+                }
+
+                setClass(row, 'bad', false);
+                control.title = '';
+                setOther(rule, text);
+            });
+        }
+
+        row.appendChild(control);
+
+        var reset = el('div', 'slcd-def', words.global);
+        reset.addEventListener('click', function () {
+            setClass(row, 'bad', false);
+            setOther(rule, null);
+        });
+        row.appendChild(reset);
+
+        if (rule.text) row.appendChild(el('div', 'slcd-note', rule.text));
+
+        ui.others.rows.push({ rule: rule, row: row, control: control });
+
+        return row;
+    }
+
+    function refreshOthers() {
+        if (!ui.others) return;
+
+        var n = 0;
+
+        for (var i = 0; i < ui.others.rows.length; i++) {
+            var r = ui.others.rows[i];
+            var has = Object.prototype.hasOwnProperty.call(others, r.rule.id);
+            var value = has ? others[r.rule.id] : '';
+
+            if (has) n++;
+
+            if (r.control.value !== value && !r.row.classList.contains('bad')) r.control.value = value;
+
+            setClass(r.row, 'changed', has);
+        }
+
+        setText(ui.others.changed, n > 0 ? n + ' ' + words.changed : '');
+        setClass(ui.others.name, 'changed', n > 0);
+    }
+
     function buildFoot() {
         var foot = el('div', 'slcd-foot');
 
@@ -366,7 +496,7 @@
         foot.appendChild(el('div', 'slcd-gap'));
 
         var resetButton = el('div', 'slcd-btn', words.resetAll);
-        resetButton.addEventListener('click', resetAll);
+        resetButton.addEventListener('click', function () { resetAll(true); });
         foot.appendChild(resetButton);
 
         var done = el('div', 'slcd-btn on', words.done);
@@ -515,7 +645,7 @@
     function refresh() {
         if (!ui) return;
 
-        var n = count();
+        var n = count() + Object.keys(others).length;
         keepCustom();
         setText(ui.button, words.open + (n > 0 ? ' (' + n + ' ' + words.changed + ')' : ''));
         setClass(ui.button, 'on', n > 0);
@@ -547,6 +677,7 @@
         for (var i = 0; i < ui.waves.length; i++) setClass(ui.waves[i].button, 'on', ui.waves[i].choice === waves);
 
         setClass(ui.wavesRow, 'changed', waves !== null);
+        refreshOthers();
         fillPresets();
     }
 

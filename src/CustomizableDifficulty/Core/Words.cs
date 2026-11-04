@@ -28,6 +28,10 @@ public static class Words
         ("builtIn", "Built in", "内置"),
         ("nameTaken", "That name belongs to a built-in preset.", "这个名称属于内置预设。"),
         ("full", "Too many presets. Delete one first.", "预设太多了，请先删除一个。"),
+        ("otherMods", "Other mods", "其他模组"),
+        ("otherHint", "Settings other mods let a world set for itself. Changes here go to this world only; Global uses the mod's own setting.", "其他模组允许每个存档单独设置的选项。在这里的改动只对这个存档生效；「全局」使用该模组自己的设置。"),
+        ("global", "Global", "全局"),
+        ("badNumber", "Not a number this setting takes", "这个设置不接受这个数值"),
         ("prepNote", "The game adds this to its prep time and never goes under 30 minutes.", "在游戏的准备时间上增减，总时长不会少于 30 分钟。")
     };
 

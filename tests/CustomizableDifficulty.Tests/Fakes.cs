@@ -16,6 +16,8 @@ internal sealed class FakeSave : ISaveCounters
     {
         foreach (var pair in entries) CurrentRun[pair.Key] = pair.Value;
     }
+
+    public void Remove(string key) => CurrentRun.Remove(key);
 }
 
 internal static class Tables

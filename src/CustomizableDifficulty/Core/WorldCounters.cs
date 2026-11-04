@@ -5,28 +5,37 @@ namespace CustomizableDifficulty.Core;
 
 /// <summary>
 /// A world's values as entries in the save's counter map (the game keeps it with the run): <c>CD.On</c> marks a
-/// world the mod has written, <c>CD.&lt;type&gt;.&lt;slot&gt;</c> holds a value times 1000, and <c>CD.Waves</c> is
-/// 1 or 0. A value not in the map was not set for the world.
+/// world the mod has written, <c>CD.&lt;type&gt;.&lt;slot&gt;</c> holds a value times 1000, <c>CD.Waves</c> is 1 or
+/// 0, and <c>CD.R.&lt;rule id&gt;</c> holds the stored number of another mod's world rule. A value not in the map was
+/// not set for the world.
 /// </summary>
 public static class WorldCounters
 {
     public const string Prefix = "CD.";
     public const string MarkKey = "CD.On";
     public const string WavesKey = "CD.Waves";
+    public const string RulePrefix = "CD.R.";
     public const double Scale = 1000;
 
     public static string KeyOf(Knob knob) => $"{Prefix}{knob.Type}.{knob.Slot}";
 
-    public static Dictionary<string, int> Encode(Rules world)
+    public static int Store(double raw) => (int)Math.Round(raw * Scale);
+
+    public static Dictionary<string, int> Encode(Rules world, IReadOnlyDictionary<string, int>? others = null)
     {
         var entries = new Dictionary<string, int> { [MarkKey] = 1 };
 
         foreach (var knob in Knobs.All)
         {
-            if (world.Get(knob) is { } raw) entries[KeyOf(knob)] = (int)Math.Round(raw * Scale);
+            if (world.Get(knob) is { } raw) entries[KeyOf(knob)] = Store(raw);
         }
 
         if (world.ExtraWaves is { } waves) entries[WavesKey] = waves ? 1 : 0;
+
+        if (others != null)
+        {
+            foreach (var pair in others) entries[RulePrefix + pair.Key] = pair.Value;
+        }
 
         return entries;
     }
@@ -44,6 +53,19 @@ public static class WorldCounters
         bool? waves = counters.TryGetValue(WavesKey, out var flag) ? flag != 0 : null;
 
         return Rules.FromShown(shown, waves);
+    }
+
+    /// <summary>The stored numbers the world keeps for other mods' world rules, by rule id.</summary>
+    public static Dictionary<string, int> Others(IReadOnlyDictionary<string, int> counters)
+    {
+        var others = new Dictionary<string, int>();
+
+        foreach (var pair in counters)
+        {
+            if (pair.Key.StartsWith(RulePrefix, StringComparison.Ordinal) && pair.Key.Length > RulePrefix.Length) others[pair.Key.Substring(RulePrefix.Length)] = pair.Value;
+        }
+
+        return others;
     }
 
     public static bool IsMarked(IReadOnlyDictionary<string, int> counters) => counters.ContainsKey(MarkKey);

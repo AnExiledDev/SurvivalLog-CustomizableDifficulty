@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Other mods' settings can now be set for each new world too: the Fine-tune panel lists them under Other mods, and a world keeps what you pick there through every restart. Needs Exiled's Toolkit 0.17.0 or newer.
+- While playing, a world's own values can be changed for that world alone on the Mod Manager's Mods screen. A change to prep time applies from the next restart.
+- The save list now shows the prep time a world really has left, not the time its level alone would give.
+- Made for Survival Log 1.1.20151.
+
 ## 0.1.0
 
 - First release. Set every value behind the six difficulty settings yourself on the new-game screen: press Fine-tune at the bottom of the difficulty screen.

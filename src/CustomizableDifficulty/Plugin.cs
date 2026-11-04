@@ -13,9 +13,9 @@ namespace CustomizableDifficulty;
 [BepInDependency(OptionalLive.ToolkitGuid, BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Plugin : BasePlugin
 {
-    private const string Guid = "com.dev.survivallog.customizabledifficulty";
-    private const string Version = "0.1.0";
-    private const string GlobalSection = "Global";
+    private const string Guid = OwnRules.Guid;
+    private const string Version = "0.2.0";
+    private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
 
     private readonly List<(Knob Knob, ConfigEntry<string> Entry)> _globalEntries = new();
@@ -23,6 +23,9 @@ public sealed class Plugin : BasePlugin
     private ConfigEntry<string> _extraWaves = null!;
     private ConfigEntry<bool> _openFineTune = null!;
     private WorldRun _run = null!;
+    private WorldLink _link = null!;
+    private PrepFile _prep = null!;
+    private bool _usedGlobal;
     private DifficultyPage _page = null!;
     private PresetFile _presets = null!;
 
@@ -34,15 +37,17 @@ public sealed class Plugin : BasePlugin
         var rows = new GameRows(Write);
         var harmony = new Harmony(Guid);
 
-        _run = new WorldRun(difficulty, rows, Write);
+        _link = new WorldLink(Write);
+        _prep = new PrepFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-prep.json"), Write);
+        _run = new WorldRun(difficulty, rows, _link, _prep, Write);
         _presets = new PresetFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-presets.json"), Write);
-        _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value), Write);
+        _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value, _link.Others()), Write);
 
         Write($"===== Customizable Difficulty {Version} started");
 
         if (!OptionalLive.IsToolkitInstalled) Write(OptionalLive.MissingNote);
 
-        WorldHooks.Apply(harmony, _run, Write);
+        WorldHooks.Apply(harmony, _run, _prep.Memory, Write);
         PageMessages.Apply(harmony, Write);
 
         var watched = new List<ConfigEntryBase> { _extraWaves, _openFineTune };
@@ -60,15 +65,15 @@ public sealed class Plugin : BasePlugin
     {
         foreach (var knob in Knobs.All)
         {
-            var entry = Config.Bind(GlobalSection, knob.Key, "", new ConfigDescription(Describe(knob)));
+            var entry = Config.Bind(GlobalSection, knob.Key, "", new ConfigDescription(Describe(knob), null, WorldLink.Tag));
 
             _globalEntries.Add((knob, entry));
         }
 
-        _extraWaves = Config.Bind(GlobalSection, "ExtraMajorHordeWaves", CfgText.Default, new ConfigDescription(
+        _extraWaves = Config.Bind(GlobalSection, OwnRules.WavesKey, CfgText.Default, new ConfigDescription(
             "Extra major horde waves for every world that has not set its own on the new-game screen. Default follows Zombie Horde Intensity (on at its third and fourth levels).\n" +
             "未在新游戏界面单独设置的存档是否「大尸潮波次+1」。Default 跟随「尸潮强度」（第三、四档开启）。",
-            new AcceptableValueList<string>(CfgText.WaveChoices)));
+            new AcceptableValueList<string>(CfgText.WaveChoices), WorldLink.Tag));
         _openFineTune = Config.Bind(NewGameSection, "OpenFineTune", false,
             "Open the fine-tune panel as soon as the difficulty screen opens. Off by default: the panel opens with its button.\n" +
             "打开难度界面时直接打开「微调」面板。默认关闭：点按钮打开面板。");
@@ -95,20 +100,32 @@ public sealed class Plugin : BasePlugin
         return english + "\n" + chinese;
     }
 
+    // While a world sets one of these values, the Toolkit plays the world's value in the entry; the cfg, and so the
+    // global default, keeps its own.
     private void UseGlobal()
     {
         var shown = new Dictionary<string, double>();
 
         foreach (var (knob, entry) in _globalEntries)
         {
-            if (string.IsNullOrWhiteSpace(entry.Value)) continue;
+            var text = _link.GlobalValue(entry);
 
-            if (CfgText.Number(entry.Value) is { } value) shown[knob.Key] = value;
-            else if (_reportedBadText.Add(knob.Key + "=" + entry.Value)) Write($"{knob.Key} = \"{entry.Value}\" is not a number, so it follows the level");
+            if (string.IsNullOrWhiteSpace(text)) continue;
+
+            if (CfgText.Number(text) is { } value) shown[knob.Key] = value;
+            else if (_reportedBadText.Add(knob.Key + "=" + text)) Write($"{knob.Key} = \"{text}\" is not a number, so it follows the level");
         }
 
-        var global = Rules.FromShown(shown, CfgText.Waves(_extraWaves.Value));
+        var global = Rules.FromShown(shown, CfgText.Waves(_link.GlobalValue(_extraWaves)));
 
+        if (_usedGlobal && global.SameAs(_run.Difficulty.Global))
+        {
+            _page.Refresh();
+
+            return;
+        }
+
+        _usedGlobal = true;
         _run.UseGlobal(global);
         _page.Refresh();
         Write(global.IsEmpty ? "global defaults: all follow the level" : $"global defaults: {global.Count} set");
@@ -118,7 +135,9 @@ public sealed class Plugin : BasePlugin
     {
         while (PageMessages.TryTake(out var command)) Handle(command);
 
+        _run.TakeChanges();
         _presets.ReportFailure();
+        _prep.ReportFailure();
 
         if (!_run.IsInWorld) _page.Tick();
     }
@@ -128,7 +147,7 @@ public sealed class Plugin : BasePlugin
         switch (command)
         {
             case PageCommand.Values values:
-                _run.Difficulty.HoldForNewGame(values.Rules);
+                _run.Difficulty.HoldForNewGame(values.Rules, EncodeOthers(values.Others));
                 break;
             case PageCommand.SavePreset save:
                 if (BuiltInPresets.IsBuiltInName(save.Preset.Name)) Write($"preset \"{save.Preset.Name}\" not saved: a built-in preset has that name");
@@ -146,6 +165,19 @@ public sealed class Plugin : BasePlugin
                 Write("unknown message from the difficulty screen: " + unknown.Text);
                 break;
         }
+    }
+
+    private Dictionary<string, int> EncodeOthers(IReadOnlyDictionary<string, string> others)
+    {
+        var stored = new Dictionary<string, int>();
+
+        foreach (var pair in others)
+        {
+            if (_link.TryEncode(pair.Key, pair.Value, out var number)) stored[pair.Key] = number;
+            else if (_reportedBadText.Add(pair.Key + "=" + pair.Value)) Write($"{pair.Key} = \"{pair.Value}\" is not a value that setting takes, so the new world uses global");
+        }
+
+        return stored;
     }
 
     private void Write(string message) => Log.LogInfo(message);

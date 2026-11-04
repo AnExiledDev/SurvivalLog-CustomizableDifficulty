@@ -51,6 +51,8 @@ internal sealed class SaveCounters : ISaveCounters
         foreach (var pair in entries) counters[pair.Key] = pair.Value;
     }
 
+    public void Remove(string key) => _save.CurSave?.GameCounterDict?.Remove(key);
+
     private static Dictionary<string, int>? Ours(GameCounters? counters)
     {
         if (counters == null) return null;

@@ -88,6 +88,9 @@ public static class Knobs
         new Knob("GroundLoot", 6, 2, KnobShape.Plain, 0, 3, 0.05, "Loot on the ground", "地面物资", "x")
     };
 
+    /// <summary>Prep Time: the game reads it once, as a countdown starts.</summary>
+    public static Knob Prep => Find("PrepHours")!;
+
     public static Knob? Find(string key)
     {
         foreach (var knob in All)

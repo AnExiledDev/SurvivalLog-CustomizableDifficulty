@@ -11,7 +11,8 @@ public abstract record PageCommand
     public const string Prefix = "slmod|cdiff|";
 
     /// <summary>What the fine-tune panel holds right now: the values the player set and the extra-waves choice.</summary>
-    public sealed record Values(Rules Rules) : PageCommand;
+    /// <param name="Others">Other mods' world rules the panel sets, by rule id, as the cfg would hold them.</param>
+    public sealed record Values(Rules Rules, IReadOnlyDictionary<string, string> Others) : PageCommand;
 
     public sealed record SavePreset(Preset Preset) : PageCommand;
 
@@ -62,6 +63,16 @@ public abstract record PageCommand
 
         bool? waves = item["extraWaves"] is JsonValue w && w.TryGetValue<bool>(out var flag) ? flag : null;
 
-        return new Values(Rules.FromShown(shown, waves));
+        var others = new Dictionary<string, string>();
+
+        if (item["rules"] is JsonObject rules)
+        {
+            foreach (var pair in rules)
+            {
+                if (pair.Value is JsonValue v && v.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text)) others[pair.Key] = text.Trim();
+            }
+        }
+
+        return new Values(Rules.FromShown(shown, waves), others);
     }
 }

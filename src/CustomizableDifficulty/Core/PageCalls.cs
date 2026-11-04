@@ -73,7 +73,7 @@ public static class PageCalls
 /// <summary>Everything the panel draws from, as one JSON object: words, sliders, the game's level values, global defaults and presets.</summary>
 public static class PageData
 {
-    public static string Build(Table table, Rules global, IReadOnlyList<Preset> presets, bool isChinese, bool openFineTune)
+    public static string Build(Table table, Rules global, IReadOnlyList<Preset> presets, bool isChinese, bool openFineTune, IReadOnlyList<OtherRule>? others = null)
     {
         var knobs = new JsonArray();
 
@@ -109,10 +109,38 @@ public static class PageData
             ["globalWaves"] = global.ExtraWaves,
             ["builtIn"] = BuiltInJson(isChinese),
             ["presets"] = PresetsJson(presets),
-            ["open"] = openFineTune
+            ["open"] = openFineTune,
+            ["rules"] = OthersJson(others ?? System.Array.Empty<OtherRule>(), isChinese)
         };
 
         return data.ToJsonString();
+    }
+
+    public static JsonArray OthersJson(IReadOnlyList<OtherRule> others, bool isChinese)
+    {
+        var array = new JsonArray();
+
+        foreach (var rule in others)
+        {
+            var choices = new JsonArray();
+
+            foreach (var choice in rule.Choices) choices.Add(choice);
+
+            array.Add(new JsonObject
+            {
+                ["id"] = rule.Id,
+                ["mod"] = rule.Mod,
+                ["key"] = rule.Key,
+                ["text"] = rule.Text(isChinese),
+                ["kind"] = rule.Kind,
+                ["choices"] = choices,
+                ["global"] = rule.Global,
+                ["min"] = rule.Min,
+                ["max"] = rule.Max
+            });
+        }
+
+        return array;
     }
 
     public static JsonArray PresetsJson(IReadOnlyList<Preset> presets)
