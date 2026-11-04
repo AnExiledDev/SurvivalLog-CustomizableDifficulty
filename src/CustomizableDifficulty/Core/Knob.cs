@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+
+namespace CustomizableDifficulty.Core;
+
+/// <summary>How a value is shown to the player and turned back into what the game's row holds.</summary>
+public enum KnobShape
+{
+    /// <summary>Shown as the row holds it: a multiplier, points or a chance.</summary>
+    Plain,
+
+    /// <summary>The row holds a change on 1 (drain x (1 + value)); the player sees the speed itself.</summary>
+    OnePlus,
+
+    /// <summary>The row holds seconds; the player sees hours.</summary>
+    Hours,
+
+    /// <summary>The row holds a multiplier between 0 and 1, and 0 means no change; the player sees x1 for that.</summary>
+    Crawler
+}
+
+/// <summary>One value of one difficulty setting: a slot (Value1 to Value4) of the game's row for a type.</summary>
+public sealed record Knob(string Key, int Type, int Slot, KnobShape Shape, double Min, double Max, double Step, string English, string Chinese, string Unit)
+{
+    public double ToShown(double raw) => Shape switch
+    {
+        KnobShape.OnePlus => 1 + raw,
+        KnobShape.Hours => raw / 3600,
+        KnobShape.Crawler => raw <= 0 || raw >= 1 ? 1 : raw,
+        _ => raw
+    };
+
+    public double ToRaw(double shown) => Shape switch
+    {
+        KnobShape.OnePlus => shown - 1,
+        KnobShape.Hours => shown * 3600,
+        KnobShape.Crawler => shown >= 1 ? 0 : shown,
+        _ => shown
+    };
+
+    /// <summary>Keeps a shown value inside the slider and on its steps; anything not a number is the minimum.</summary>
+    public double Clamp(double shown)
+    {
+        if (double.IsNaN(shown)) return Min;
+
+        var stepped = Math.Round((Math.Max(Min, Math.Min(Max, shown)) - Min) / Step) * Step + Min;
+
+        return Math.Round(Math.Max(Min, Math.Min(Max, stepped)), 4);
+    }
+}
+
+/// <summary>The thirteen values the game's difficulty sets, in the order the screen shows them.</summary>
+public static class Knobs
+{
+    public const int Types = 6;
+    public const int Levels = 4;
+    public const int Slots = 4;
+    public const int StandardLevel = 2;
+    public const int FundsType = 1;
+    public const int PrepType = 2;
+    public const int HordeType = 4;
+
+    /// <summary>The game's names for the six settings, by type.</summary>
+    public static readonly IReadOnlyList<(string English, string Chinese)> TypeNames = new[]
+    {
+        ("Starting Funds", "开局资本"),
+        ("Prep Time", "觉醒时间"),
+        ("Survival Consumption", "生存消耗"),
+        ("Zombie Horde Intensity", "尸潮强度"),
+        ("Extreme Weather", "极端天气"),
+        ("Exploration Resources", "探索物资")
+    };
+
+    public static readonly IReadOnlyList<Knob> All = new[]
+    {
+        new Knob("StartingMoney", 1, 1, KnobShape.Plain, 0, 5, 0.05, "Starting money", "初始资金", "x"),
+        new Knob("PrepHours", 2, 1, KnobShape.Hours, -9, 14, 0.5, "Hours added to prep time", "准备时间增减（小时）", "h"),
+        new Knob("HungerSpeed", 3, 1, KnobShape.OnePlus, 0.1, 3, 0.05, "Hunger speed", "饱腹消耗速度", "x"),
+        new Knob("Morale", 3, 2, KnobShape.Plain, -50, 50, 1, "Morale bonus", "心态加成", ""),
+        new Knob("HealthRegen", 3, 3, KnobShape.OnePlus, 0, 3, 0.05, "Health regen speed", "生命自愈速度", "x"),
+        new Knob("HealthFromItems", 3, 4, KnobShape.OnePlus, 0, 3, 0.05, "Health gained from items", "物品恢复生命", "x"),
+        new Knob("ZombieDamage", 4, 1, KnobShape.Plain, 0.1, 3, 0.05, "Zombie damage", "丧尸伤害", "x"),
+        new Knob("HordeSize", 4, 2, KnobShape.Plain, 0.25, 3, 0.05, "Horde size and zombie health", "尸潮数量与血量", "x"),
+        new Knob("Crawlers", 4, 3, KnobShape.Crawler, 0.05, 1, 0.05, "Crawler count", "爬行者数量", "x"),
+        new Knob("HarsherWeather", 5, 1, KnobShape.Plain, -1, 1, 0.05, "Daily chance of harsher weather (below 0: milder)", "每日天气变恶劣的几率（低于 0 为变温和）", ""),
+        new Knob("ClearWeather", 5, 2, KnobShape.Plain, 0, 1, 0.05, "Daily chance bad weather clears", "每日坏天气转晴的几率", ""),
+        new Knob("ExplorationLoot", 6, 1, KnobShape.Plain, 0, 3, 0.05, "Loot in exploration containers", "探索容器物资", "x"),
+        new Knob("GroundLoot", 6, 2, KnobShape.Plain, 0, 3, 0.05, "Loot on the ground", "地面物资", "x")
+    };
+
+    public static Knob? Find(string key)
+    {
+        foreach (var knob in All)
+        {
+            if (knob.Key == key) return knob;
+        }
+
+        return null;
+    }
+
+    /// <summary>The level the game reads for a type: 1 to 4 from the save, anything else is the standard level.</summary>
+    public static int LevelOf(IReadOnlyList<int>? levels, int type)
+    {
+        var level = levels != null && type >= 1 && type <= levels.Count ? levels[type - 1] : StandardLevel;
+
+        return level is >= 1 and <= Levels ? level : StandardLevel;
+    }
+
+    /// <summary>The game's own rule: extra major horde waves at Zombie Horde Intensity 3 or 4.</summary>
+    public static bool LevelGivesExtraWaves(IReadOnlyList<int>? levels) => LevelOf(levels, HordeType) >= 3;
+}

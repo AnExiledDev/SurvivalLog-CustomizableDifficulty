@@ -1,0 +1,57 @@
+Name: Customizable Difficulty
+Summary: Set every number behind the six difficulty settings yourself, far past the game's four levels: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot. Each world keeps its own values through restarts, global defaults cover every other world, and you can save your own presets, in English and Chinese.
+
+Description (BBCode):
+Customizable Difficulty lets you set every value behind Survival Log's six difficulty settings yourself.
+
+[size=5]Main features[/size]
+[list]
+[*][b]Fine-tune on the new-game screen[/b]: pick the levels as usual, then press Fine-tune at the bottom of the difficulty screen. Every value has its own slider, starting at the level you picked.[/*]
+[*][b]Thirteen values[/b]: starting money, hours added to prep time, hunger speed, morale bonus, health regen, health gained from items, zombie damage, horde size and zombie health, crawler count, the daily chances of harsher and of clearing weather, and loot in containers and on the ground.[/*]
+[*][b]Far past the game's levels[/b]: up to five times the starting money or none at all, from 1 to 24 hours of prep time, zombies hitting three times as hard, three times the loot or none.[/*]
+[*][b]Extra major horde waves[/b]: turn them on or off on their own, instead of following Zombie Horde Intensity.[/*]
+[*][b]Each world keeps its own[/b]: the values you set are saved with that world and stay with it through every restart.[/*]
+[*][b]Global defaults[/b]: set any value once in the mod's settings, for every world that has not set its own. Worlds started before you installed the mod follow them too, and a change reaches a running world at once.[/*]
+[*][b]Presets[/b]: save the levels and every value under a name, and load them for the next new game.[/*]
+[*][b]Fair play kept apart[/b]: the tutorial and the challenges always use the game's own difficulty, and your score is still worked out from the levels you picked.[/*]
+[*][b]Safe to remove[/b]: the values are kept where the game without the mod ignores them, so every save still loads after you delete CustomizableDifficulty.dll.[/*]
+[*][b]English and Chinese[/b]: every label and description comes in both.[/*]
+[/list]
+
+[size=5]Known issues[/size]
+This is an early test build.
+
+[size=5]Requirements[/size]
+[list]
+[*]Survival Log 1.1.20151. A game update can break it until the mod is updated.[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
+[*]Optional: [url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.4.0 or newer. With it, settings changed on the Mod Manager's Mods screen take effect without restarting the game. Without it, they take effect at the next game start.[/*]
+[/list]
+
+[size=5]简体中文[/size]
+
+自定义难度让你亲手设定《Survival Log》六项难度设置背后的每一个数值。
+
+[size=5]主要功能[/size]
+[list]
+[*][b]在新游戏界面微调[/b]：照常选好各项档位，再点难度界面底部的「微调」。每个数值都有自己的滑块，从所选档位的数值开始。[/*]
+[*][b]十三个数值[/b]：初始资金、准备时间增减、饱腹消耗速度、心态加成、生命自愈速度、物品恢复生命、丧尸伤害、尸潮数量与血量、爬行者数量、每日天气变恶劣和坏天气转晴的几率，以及探索容器物资和地面物资。[/*]
+[*][b]远超游戏自带的档位[/b]：初始资金最高五倍，也可以一分没有；准备时间从 1 到 24 小时；丧尸伤害最高三倍；物资最高三倍，也可以完全没有。[/*]
+[*][b]大尸潮波次+1[/b]：可以单独开关，不必跟随「尸潮强度」。[/*]
+[*][b]每个存档各自保存[/b]：设定的数值随这个存档保存，每次重开本轮都会保留。[/*]
+[*][b]全局默认值[/b]：在模组设置里设一次，所有没有单独设置的存档都会使用，包括安装模组前开始的存档；游戏中修改会立刻生效。[/*]
+[*][b]预设[/b]：把各项档位和所有数值存成一个名字，下次新游戏时直接载入。[/*]
+[*][b]不影响公平[/b]：教程和挑战始终使用游戏自带的难度，分数仍按所选档位计算。[/*]
+[*][b]可以放心移除[/b]：数值保存在游戏会忽略的地方，删除 CustomizableDifficulty.dll 后所有存档都能正常读取。[/*]
+[*][b]中英双语[/b]：所有文字和说明都有中文和英文。[/*]
+[/list]
+
+[size=5]已知问题[/size]
+这是早期测试版。
+
+[size=5]前置需求[/size]
+[list]
+[*]Survival Log 1.1.20151。游戏更新后，在模组更新前可能无法使用。[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
+[*]可选：[url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.4.0 或更新版本。装了它，在 Mod Manager 的「模组」界面改动的设置无需重启游戏即可生效；没装的话，改动在下次启动游戏时生效。[/*]
+[/list]

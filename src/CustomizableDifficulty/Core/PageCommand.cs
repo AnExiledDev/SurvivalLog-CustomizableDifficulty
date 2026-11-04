@@ -1,0 +1,67 @@
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace CustomizableDifficulty.Core;
+
+/// <summary>A message from the page script, sent as <c>slmod|cdiff|verb|payload</c>. Anything malformed parses to Unknown.</summary>
+public abstract record PageCommand
+{
+    public const string Prefix = "slmod|cdiff|";
+
+    /// <summary>What the fine-tune panel holds right now: the values the player set and the extra-waves choice.</summary>
+    public sealed record Values(Rules Rules) : PageCommand;
+
+    public sealed record SavePreset(Preset Preset) : PageCommand;
+
+    public sealed record DeletePreset(string Name) : PageCommand;
+
+    public sealed record Unknown(string Text) : PageCommand;
+
+    public static bool IsOurs(string? message) => message != null && message.StartsWith(Prefix, StringComparison.Ordinal);
+
+    public static PageCommand Parse(string message)
+    {
+        if (!IsOurs(message)) return new Unknown(message);
+
+        var rest = message.Substring(Prefix.Length);
+        var bar = rest.IndexOf('|');
+        var verb = bar < 0 ? rest : rest.Substring(0, bar);
+        var payload = bar < 0 ? "" : rest.Substring(bar + 1);
+
+        try
+        {
+            return verb switch
+            {
+                "values" => (PageCommand?)ParseValues(payload) ?? new Unknown(message),
+                "save" => JsonNode.Parse(payload) is JsonObject item && Presets.Read(item) is { } preset ? new SavePreset(preset) : new Unknown(message),
+                "delete" => Presets.Clean(payload) is { } name ? new DeletePreset(name) : new Unknown(message),
+                _ => new Unknown(message)
+            };
+        }
+        catch (JsonException)
+        {
+            return new Unknown(message);
+        }
+    }
+
+    private static Values? ParseValues(string payload)
+    {
+        if (JsonNode.Parse(payload) is not JsonObject item) return null;
+
+        var shown = new Dictionary<string, double>();
+
+        if (item["values"] is JsonObject values)
+        {
+            foreach (var pair in values)
+            {
+                if (pair.Value is JsonValue v && v.TryGetValue<double>(out var value)) shown[pair.Key] = value;
+            }
+        }
+
+        bool? waves = item["extraWaves"] is JsonValue w && w.TryGetValue<bool>(out var flag) ? flag : null;
+
+        return new Values(Rules.FromShown(shown, waves));
+    }
+}

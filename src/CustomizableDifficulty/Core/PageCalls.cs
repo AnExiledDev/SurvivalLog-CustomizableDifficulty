@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using System.Text.Json.Nodes;
+
+namespace CustomizableDifficulty.Core;
+
+/// <summary>What the page calls answer.</summary>
+public static class PageAnswer
+{
+    /// <summary>No difficulty screen open: Root.html has no DifficultySelect frame.</summary>
+    public const string NoPage = "nopage";
+
+    /// <summary>The screen is open but the panel script is not in it: just opened, or reloaded.</summary>
+    public const string Missing = "missing";
+
+    public const string Ok = "ok";
+
+    /// <summary>Not from the page: nothing came back in time.</summary>
+    public const string NoAnswer = "no answer";
+}
+
+/// <summary>
+/// The JavaScript the plugin runs in the game's web view. It runs in Root.html; the difficulty screen is an iframe
+/// whose page is DifficultySelect.html, so every call first finds that frame and then talks to the panel script in it.
+/// </summary>
+public static class PageCalls
+{
+    private const string Api = "w.__slcdiff";
+
+    private const string FindFrame =
+        "var fs=document.getElementsByTagName('iframe'),w=null;" +
+        "for(var i=0;i<fs.length;i++){var c=fs[i].contentWindow;if(!c)continue;" +
+        "try{if(!/DifficultySelect\\.html/i.test(String(c.location)))continue;}catch(e){continue;}w=c;break;}" +
+        "if(!w)return '" + PageAnswer.NoPage + "';";
+
+    public static readonly string Probe = Wrap($"return {Api}?'{PageAnswer.Ok}':'{PageAnswer.Missing}';");
+
+    /// <summary>Runs the panel script inside the frame, so it sees the screen's own state, then hands it its data.</summary>
+    public static string Install(string script, string data) =>
+        Wrap($"if(!{Api})w.eval({Quote(script)});if(!{Api})return 'install left nothing';{Api}.init({data});return '{PageAnswer.Ok}';");
+
+    /// <summary>A JavaScript string literal that no quote, backslash, line break or "&lt;/script&gt;" can end early.</summary>
+    public static string Quote(string text)
+    {
+        var literal = new StringBuilder(text.Length + 2).Append('"');
+
+        foreach (var c in text)
+        {
+            switch (c)
+            {
+                case '"':
+                    literal.Append("\\\"");
+                    break;
+                case '\\':
+                    literal.Append("\\\\");
+                    break;
+                case < ' ' or '\u2028' or '\u2029' or '<':
+                    literal.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                    break;
+                default:
+                    literal.Append(c);
+                    break;
+            }
+        }
+
+        return literal.Append('"').ToString();
+    }
+
+    private static string Wrap(string body) => "(function(){try{" + FindFrame + body + "}catch(e){return 'error: '+e;}})()";
+}
+
+/// <summary>Everything the panel draws from, as one JSON object: words, sliders, the game's level values, global defaults and presets.</summary>
+public static class PageData
+{
+    public static string Build(Table table, Rules global, IReadOnlyList<Preset> presets, bool isChinese, bool openFineTune)
+    {
+        var knobs = new JsonArray();
+
+        foreach (var knob in Knobs.All)
+        {
+            var levels = new JsonArray();
+
+            for (var level = 1; level <= Knobs.Levels; level++) levels.Add(Round(knob.ToShown(table[knob.Type, level, knob.Slot])));
+
+            knobs.Add(new JsonObject
+            {
+                ["key"] = knob.Key,
+                ["type"] = knob.Type,
+                ["name"] = isChinese ? knob.Chinese : knob.English,
+                ["min"] = knob.Min,
+                ["max"] = knob.Max,
+                ["step"] = knob.Step,
+                ["unit"] = knob.Unit,
+                ["levels"] = levels,
+                ["global"] = global.Get(knob) is { } raw ? Round(knob.ToShown(raw)) : null
+            });
+        }
+
+        var types = new JsonArray();
+
+        foreach (var (english, chinese) in Knobs.TypeNames) types.Add(isChinese ? chinese : english);
+
+        var data = new JsonObject
+        {
+            ["words"] = Words.Json(isChinese),
+            ["types"] = types,
+            ["knobs"] = knobs,
+            ["globalWaves"] = global.ExtraWaves,
+            ["presets"] = PresetsJson(presets),
+            ["open"] = openFineTune
+        };
+
+        return data.ToJsonString();
+    }
+
+    public static JsonArray PresetsJson(IReadOnlyList<Preset> presets)
+    {
+        var array = new JsonArray();
+
+        foreach (var preset in presets) array.Add(Presets.ToJson(preset));
+
+        return array;
+    }
+
+    private static double Round(double value) => System.Math.Round(value, 4);
+}

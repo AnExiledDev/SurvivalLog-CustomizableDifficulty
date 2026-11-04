@@ -1,0 +1,60 @@
+# Customizable Difficulty
+
+Lets you set every number behind Survival Log's six difficulty settings yourself, well past the four levels the game offers. Pick the levels as usual on the new-game screen, then press Fine-tune at the bottom of the screen to set each value on a slider: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot.
+
+- **Each world keeps its own values.** What you set on the new-game screen is saved with that world and stays with it through every restart.
+- **Global defaults.** The same values can be set once in the mod's settings, for every world that has not set its own. A world started before the mod was installed follows them too.
+- **Presets.** Save the levels and every value you set under a name, and load them again for the next new game. Loading a preset moves the game's level arrows to its levels.
+- **Extra major horde waves** can be turned on or off on its own, instead of following Zombie Horde Intensity.
+- The tutorial and the challenges always play with the game's own difficulty.
+- Your score is still worked out from the levels you picked, not from the values you set.
+
+## The values
+
+Each slider starts at the value of the level you picked. Every value is your choice, inside these limits:
+
+| Setting | Value | The game's levels 1 / 2 / 3 / 4 | Slider |
+| --- | --- | --- | --- |
+| Starting Funds | Starting money | x1.5 / x1 / x0.7 / x0.4 | x0 to x5 |
+| Prep Time | Hours added to prep time | +3h / 0 / -1.5h / -3h | -9h to +14h |
+| Survival Consumption | Hunger speed | x0.75 / x1 / x1.25 / x1.5 | x0.1 to x3 |
+| Survival Consumption | Morale bonus | +10 / 0 / -10 / -25 | -50 to +50 |
+| Survival Consumption | Health regen speed | x1.25 / x1 / x0.5 / x0 | x0 to x3 |
+| Survival Consumption | Health gained from items | x1.25 / x1 / x0.75 / x0.5 | x0 to x3 |
+| Zombie Horde Intensity | Zombie damage | x0.5 / x1 / x1.25 / x1.5 | x0.1 to x3 |
+| Zombie Horde Intensity | Horde size and zombie health | x0.75 / x1 / x1.25 / x1.5 | x0.25 to x3 |
+| Zombie Horde Intensity | Crawler count | x0.5 / x1 / x1 / x1 | x0.05 to x1 |
+| Extreme Weather | Daily chance of harsher weather | -50% / 0 / +50% / +100% | -100% to +100% |
+| Extreme Weather | Daily chance bad weather clears | 50% / 0 / 0 / 0 | 0 to 100% |
+| Exploration Resources | Loot in exploration containers | x1.3 / x1 / x0.75 / x0.5 | x0 to x3 |
+| Exploration Resources | Loot on the ground | x1.3 / x1 / x0.75 / x0.5 | x0 to x3 |
+
+A negative chance of harsher weather is a chance the weather turns milder instead. The game's prep time is 10 hours (12 after a restart), and it never goes under 30 minutes however many hours you take away.
+
+## Changing values during a run
+
+A world's own values are set on the new-game screen and stay as they were set. A change to the global defaults reaches a running world at once for every value that world did not set itself, except two: starting money is paid at the start of a run and prep time is worked out when the countdown starts, so a change to either applies from the next restart.
+
+## Settings
+
+Settings live in `BepInEx\config\com.dev.survivallog.customizabledifficulty.cfg`, created the first time the game starts with the mod. Change them in game on the Mod Manager's Mods screen, or edit the file while the game is closed. See [CONFIG.md](CONFIG.md) for every setting. Without Exiled's Toolkit installed, changes made on the Mods screen take effect at the next game start instead.
+
+Presets are kept in `BepInEx\config\customizable-difficulty-presets.json`.
+
+## Save safety
+
+The mod keeps a world's values in the save next to the game's own counters, where the game without the mod ignores them. Removing the mod leaves every save loadable, and the worlds go back to the game's own difficulty levels.
+
+## Uninstall
+
+Delete `CustomizableDifficulty.dll` from the `BepInEx\plugins` folder. For a clean slate, also delete `com.dev.survivallog.customizabledifficulty.cfg` and `customizable-difficulty-presets.json` from `BepInEx\config`.
+
+## Requirements
+
+- Survival Log 1.1.20151.
+- BepInEx for Survival Log.
+- Optional: [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.4.0 or newer. With it, settings changed on the Mod Manager's Mods screen take effect without restarting the game. Without it, they take effect at the next game start.
+
+## Install
+
+Copy `CustomizableDifficulty.dll` into `BepInEx/plugins`.

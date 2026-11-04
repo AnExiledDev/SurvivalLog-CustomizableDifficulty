@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using System.IO;
+using BepInEx;
+using BepInEx.Configuration;
+using BepInEx.Unity.IL2CPP;
+using CustomizableDifficulty.Adapters;
+using CustomizableDifficulty.Core;
+using HarmonyLib;
+
+namespace CustomizableDifficulty;
+
+[BepInPlugin(Guid, "Customizable Difficulty", Version)]
+[BepInDependency(OptionalLive.ToolkitGuid, BepInDependency.DependencyFlags.SoftDependency)]
+public sealed class Plugin : BasePlugin
+{
+    private const string Guid = "com.dev.survivallog.customizabledifficulty";
+    private const string Version = "0.1.0";
+    private const string GlobalSection = "Global";
+    private const string NewGameSection = "New game";
+
+    private readonly List<(Knob Knob, ConfigEntry<string> Entry)> _globalEntries = new();
+    private readonly HashSet<string> _reportedBadText = new();
+    private ConfigEntry<string> _extraWaves = null!;
+    private ConfigEntry<bool> _openFineTune = null!;
+    private WorldRun _run = null!;
+    private DifficultyPage _page = null!;
+    private PresetFile _presets = null!;
+
+    public override void Load()
+    {
+        BindSettings();
+
+        var difficulty = new Difficulty(Rules.None);
+        var rows = new GameRows(Write);
+        var harmony = new Harmony(Guid);
+
+        _run = new WorldRun(difficulty, rows, Write);
+        _presets = new PresetFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-presets.json"), Write);
+        _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value), Write);
+
+        Write($"===== Customizable Difficulty {Version} started");
+
+        if (!OptionalLive.IsToolkitInstalled) Write(OptionalLive.MissingNote);
+
+        WorldHooks.Apply(harmony, _run, Write);
+        PageMessages.Apply(harmony, Write);
+
+        var watched = new List<ConfigEntryBase> { _extraWaves, _openFineTune };
+
+        foreach (var (_, entry) in _globalEntries) watched.Add(entry);
+
+        OptionalLive.Watch(UseGlobal, watched.ToArray());
+
+        Ticker.Tick = Tick;
+        Ticker.Log = Write;
+        AddComponent<Ticker>();
+    }
+
+    private void BindSettings()
+    {
+        foreach (var knob in Knobs.All)
+        {
+            var entry = Config.Bind(GlobalSection, knob.Key, "", new ConfigDescription(Describe(knob)));
+
+            _globalEntries.Add((knob, entry));
+        }
+
+        _extraWaves = Config.Bind(GlobalSection, "ExtraMajorHordeWaves", CfgText.Default, new ConfigDescription(
+            "Extra major horde waves for every world that has not set its own on the new-game screen. Default follows Zombie Horde Intensity (on at its third and fourth levels).\n" +
+            "未在新游戏界面单独设置的存档是否「大尸潮波次+1」。Default 跟随「尸潮强度」（第三、四档开启）。",
+            new AcceptableValueList<string>(CfgText.WaveChoices)));
+        _openFineTune = Config.Bind(NewGameSection, "OpenFineTune", false,
+            "Open the fine-tune panel as soon as the difficulty screen opens. Off by default: the panel opens with its button.\n" +
+            "打开难度界面时直接打开「微调」面板。默认关闭：点按钮打开面板。");
+    }
+
+    private static string Describe(Knob knob)
+    {
+        var range = $"{CfgText.Shown(knob.Min)} to {CfgText.Shown(knob.Max)}";
+        var chineseRange = $"{CfgText.Shown(knob.Min)} 到 {CfgText.Shown(knob.Max)}";
+        var english = $"{knob.English} for every world that has not set its own on the new-game screen. Blank follows the difficulty level picked. From {range}.";
+        var chinese = $"{knob.Chinese}，用于未在新游戏界面单独设置的存档。留空则跟随所选难度档位。范围 {chineseRange}。";
+
+        if (knob.Type == Knobs.FundsType)
+        {
+            english += " Paid at the start of a run, so a change during a run applies from the next restart.";
+            chinese += "开局时发放，所以游戏中修改会从下次重开本轮起生效。";
+        }
+        else if (knob.Type == Knobs.PrepType)
+        {
+            english += " The game adds this to its prep time and never goes under 30 minutes. A change during a run applies from the next restart.";
+            chinese += "在游戏的准备时间上增减，总时长不会少于 30 分钟。游戏中修改会从下次重开本轮起生效。";
+        }
+
+        return english + "\n" + chinese;
+    }
+
+    private void UseGlobal()
+    {
+        var shown = new Dictionary<string, double>();
+
+        foreach (var (knob, entry) in _globalEntries)
+        {
+            if (string.IsNullOrWhiteSpace(entry.Value)) continue;
+
+            if (CfgText.Number(entry.Value) is { } value) shown[knob.Key] = value;
+            else if (_reportedBadText.Add(knob.Key + "=" + entry.Value)) Write($"{knob.Key} = \"{entry.Value}\" is not a number, so it follows the level");
+        }
+
+        var global = Rules.FromShown(shown, CfgText.Waves(_extraWaves.Value));
+
+        _run.UseGlobal(global);
+        _page.Refresh();
+        Write(global.IsEmpty ? "global defaults: all follow the level" : $"global defaults: {global.Count} set");
+    }
+
+    private void Tick()
+    {
+        while (PageMessages.TryTake(out var command)) Handle(command);
+
+        _presets.ReportFailure();
+
+        if (!_run.IsInWorld) _page.Tick();
+    }
+
+    private void Handle(PageCommand command)
+    {
+        switch (command)
+        {
+            case PageCommand.Values values:
+                _run.Difficulty.HoldForNewGame(values.Rules);
+                break;
+            case PageCommand.SavePreset save:
+                if (_presets.Put(save.Preset)) Write($"preset \"{save.Preset.Name}\" saved");
+                else Write($"preset \"{save.Preset.Name}\" not saved: {Presets.MaxPresets} presets already");
+
+                _page.Refresh();
+                break;
+            case PageCommand.DeletePreset delete:
+                if (_presets.Remove(delete.Name)) Write($"preset \"{delete.Name}\" deleted");
+
+                _page.Refresh();
+                break;
+            case PageCommand.Unknown unknown:
+                Write("unknown message from the difficulty screen: " + unknown.Text);
+                break;
+        }
+    }
+
+    private void Write(string message) => Log.LogInfo(message);
+}
