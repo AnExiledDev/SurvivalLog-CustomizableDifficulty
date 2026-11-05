@@ -197,7 +197,7 @@ public class WorldRuleTests
     [Fact]
     public void Other_mods_rules_show_their_description_in_the_game_language()
     {
-        var rule = new OtherRule(LootRule, "Loot Restock", "Days", "Days between restocks.\n补货间隔天数。", "int", new string[0], "3", 1, 30);
+        var rule = new OtherRule(LootRule, "Loot Restock", "Restock", "Days", "Days between restocks.\n补货间隔天数。", "int", new string[0], "3", 1, 30);
 
         var english = JsonNode.Parse(PageData.Build(Tables.Distinct(), Rules.None, new Preset[0], false, false, new[] { rule }))!["rules"]![0]!;
         var chinese = JsonNode.Parse(PageData.Build(Tables.Distinct(), Rules.None, new Preset[0], true, false, new[] { rule }))!["rules"]![0]!;
@@ -206,6 +206,46 @@ public class WorldRuleTests
         Assert.Equal("补货间隔天数。", (string)chinese["text"]!);
         Assert.Equal(30, (double)english["max"]!);
         Assert.Equal("int", (string)english["kind"]!);
+    }
+
+    private static OtherRule Rule(string mod, string section, string key) =>
+        new(mod + "|" + section + "|" + key, mod, section, key, key + ".", "bool", new string[0], "false", null, null);
+
+    private static JsonArray Listed(params OtherRule[] rules) =>
+        JsonNode.Parse(PageData.Build(Tables.Distinct(), Rules.None, new Preset[0], false, false, rules))!["rules"]!.AsArray();
+
+    [Fact]
+    public void Other_mods_rules_tell_the_panel_which_section_they_are_in()
+    {
+        var listed = Listed(Rule("Defense Manager", "Combat", "AllowDuringWaves"), Rule("Defense Manager", "Unlocks", "DoorUpgradesFromDayOne"));
+
+        Assert.Equal("Combat", (string)listed[0]!["section"]!);
+        Assert.Equal("Unlocks", (string)listed[1]!["section"]!);
+    }
+
+    [Fact]
+    public void A_section_listed_apart_is_drawn_together_in_the_order_sections_first_appear()
+    {
+        var listed = Listed(
+            Rule("Defense Manager", "Combat", "CrawlerDodgeChance"),
+            Rule("Defense Manager", "Unlocks", "DoorUpgradesFromDayOne"),
+            Rule("Package Bank", "Bank", "LargeSlots"),
+            Rule("Defense Manager", "Combat", "AllowDuringWaves"),
+            Rule("Defense Manager", "Unlocks", "WindowUpgradesFromDayOne"));
+
+        var keys = new List<string>();
+
+        foreach (var rule in listed) keys.Add((string)rule!["key"]!);
+
+        Assert.Equal(new[] { "CrawlerDodgeChance", "AllowDuringWaves", "DoorUpgradesFromDayOne", "WindowUpgradesFromDayOne", "LargeSlots" }, keys);
+    }
+
+    [Fact]
+    public void Two_mods_with_a_section_of_the_same_name_keep_their_own_headings()
+    {
+        var listed = Listed(Rule("Exposure", "General", "Enabled"), Rule("More Rewards", "General", "Enabled"), Rule("Exposure", "General", "Scale"));
+
+        Assert.Equal(new[] { "Exposure", "Exposure", "More Rewards" }, new[] { (string)listed[0]!["mod"]!, (string)listed[1]!["mod"]!, (string)listed[2]!["mod"]! });
     }
 
     [Fact]

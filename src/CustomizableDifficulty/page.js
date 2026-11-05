@@ -613,12 +613,8 @@
     return rule.global;
   }
 
-  // A rule's id is "<plugin guid>/<config section>/<key>".
-  function sectionOf(rule) {
-    const parts = String(rule.id).split('/');
-
-    return parts.length >= 3 ? parts[parts.length - 2] : rule.mod;
-  }
+  // The cfg section the rule's setting is in; the mod keeps its sections together in the list.
+  const sectionOf = rule => rule.section || rule.mod;
 
   function modsPane() {
     const list = rules.filter(r => r.mod === view.mod && (!view.onlyChanged || has(others, r.id)));

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- In the Fine-tune panel's tab for other mods, each mod's settings are now grouped under the cfg sections they come from (Combat, Unlocks and so on), instead of all sitting under one heading.
+- Made for Survival Log 1.1.20151.
+
 ## 0.3.0
 
 - A new Fine-tune panel. The Fine-tune button now sits under the six levels and shows how many things you changed. In the panel, each value sits under its level, its slider marks the game's four levels (click a mark to snap to it), and a line says in plain words what the value does. Other mods' settings have their own tab.

@@ -113,7 +113,7 @@ internal sealed class WorldLink
             max = floats.MaxValue;
         }
 
-        return new OtherRule(id, mod, entry.Definition.Key, entry.Description.Description ?? "", kind, choices, entry.GetSerializedValue(), min, max);
+        return new OtherRule(id, mod, entry.Definition.Section, entry.Definition.Key, entry.Description.Description ?? "", kind, choices, entry.GetSerializedValue(), min, max);
     }
 
     private T? Try<T>(Func<T> call)

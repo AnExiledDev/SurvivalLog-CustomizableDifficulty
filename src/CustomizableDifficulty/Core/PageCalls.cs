@@ -121,7 +121,7 @@ public static class PageData
     {
         var array = new JsonArray();
 
-        foreach (var rule in others)
+        foreach (var rule in OtherRule.BySection(others))
         {
             var choices = new JsonArray();
 
@@ -131,6 +131,7 @@ public static class PageData
             {
                 ["id"] = rule.Id,
                 ["mod"] = rule.Mod,
+                ["section"] = rule.Section,
                 ["key"] = rule.Key,
                 ["text"] = rule.Text(isChinese),
                 ["kind"] = rule.Kind,
