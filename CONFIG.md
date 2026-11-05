@@ -8,19 +8,19 @@ The global defaults, for every world that has not set its own value on the new-g
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `StartingMoney` | blank | Starting money, as a multiplier. `0` to `5`. Paid at the start of a run, so a change during a run applies from the next restart. |
-| `PrepHours` | blank | Hours added to the prep time (take hours away with a minus sign). `-9` to `14`. The game never goes under 30 minutes. A change during a run applies from the next restart. |
-| `HungerSpeed` | blank | How fast hunger goes down, as a multiplier. `0.1` to `3`. |
-| `Morale` | blank | Points added to morale. `-50` to `50`. |
-| `HealthRegen` | blank | How fast health comes back on its own, as a multiplier. `0` to `3`. |
-| `HealthFromItems` | blank | Health gained from items, as a multiplier. `0` to `3`. |
-| `ZombieDamage` | blank | Zombie damage, as a multiplier. `0.1` to `3`. |
-| `HordeSize` | blank | How many zombies a horde has and how much health each has, as a multiplier. `0.25` to `3`. |
+| `StartingMoney` | blank | Starting money, as a multiplier. `0` to `10`. Paid at the start of a run, so a change during a run applies from the next restart. |
+| `PrepHours` | blank | Hours added to the prep time (take hours away with a minus sign). `-9.5` to `38`. The game never goes under 30 minutes. A change during a run applies from the next restart. |
+| `HungerSpeed` | blank | How fast hunger goes down, as a multiplier. `0` to `5`. At `0` you never get hungry. |
+| `Morale` | blank | Points added to morale. `-100` to `100`. |
+| `HealthRegen` | blank | How fast health comes back on its own, as a multiplier. `0` to `5`. |
+| `HealthFromItems` | blank | Health gained from items, as a multiplier. `0` to `5`. |
+| `ZombieDamage` | blank | Zombie damage, as a multiplier. `0` to `5`. |
+| `HordeSize` | blank | How many zombies a horde has and how much health each has, as a multiplier. `0.05` to `5`. |
 | `Crawlers` | blank | How many crawlers come, as a multiplier. `0.05` to `1`. |
 | `HarsherWeather` | blank | The daily chance the weather turns harsher, from `-1` to `1`. `0.5` is a 50% chance; below 0 it is a chance the weather turns milder. |
 | `ClearWeather` | blank | The daily chance bad weather turns clear, from `0` to `1`. |
-| `ExplorationLoot` | blank | Loot in containers on expeditions, as a multiplier. `0` to `3`. |
-| `GroundLoot` | blank | Loot lying on the ground, as a multiplier. `0` to `3`. |
+| `ExplorationLoot` | blank | Loot in containers on expeditions, as a multiplier. `0` to `5`. |
+| `GroundLoot` | blank | Loot lying on the ground, as a multiplier. `0` to `5`. |
 | `ExtraMajorHordeWaves` | `Default` | `On` or `Off` for the extra major horde waves. `Default` follows Zombie Horde Intensity, which turns them on at its third and fourth levels. |
 
 ## New game

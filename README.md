@@ -1,9 +1,10 @@
 # Customizable Difficulty
 
-Lets you set every number behind Survival Log's six difficulty settings yourself, well past the four levels the game offers. Pick the levels as usual on the new-game screen, then press Fine-tune at the bottom of the screen to set each value on a slider: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot.
+Lets you set every number behind Survival Log's six difficulty settings yourself, well past the four levels the game offers. Pick the levels as usual on the new-game screen, then press Fine-tune under the six levels to open the Fine-tune panel and set each value on a slider: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot. Each slider sits under its level, its notches mark the game's four levels, and a line under it says in plain words what the value does.
 
 - **Each world keeps its own values.** What you set on the new-game screen is saved with that world and stays with it through every restart.
 - **Global defaults.** The same values can be set once in the mod's settings, for every world that has not set its own. A world started before the mod was installed follows them too.
+- **The game's presets as a base.** The panel lists the game's own presets (Fully Stocked, Standard Survival and the rest). Pick one to start from it, then fine-tune from there. Picking one clears the values you had fine-tuned, with an Undo.
 - **Presets.** Save the levels and every value you set, other mods' values included, under a name, and load them again for the next new game. Loading a preset moves the game's level arrows to its levels. Three come with the mod: Builder (easier than Fully Stocked), Scavenger (short on supplies, with weak zombies) and Nightmare (harder than every setting at its hardest).
 - **Custom page.** While any value is fine-tuned, the screen shows its Custom page. Picking one of the game's presets with its arrows clears the fine-tuned values.
 - **Extra major horde waves** can be turned on or off on its own, instead of following Zombie Horde Intensity.
@@ -17,25 +18,27 @@ Each slider starts at the value of the level you picked. Every value is your cho
 
 | Setting | Value | The game's levels 1 / 2 / 3 / 4 | Slider |
 | --- | --- | --- | --- |
-| Starting Funds | Starting money | x1.5 / x1 / x0.7 / x0.4 | x0 to x5 |
-| Prep Time | Hours added to prep time | +3h / 0 / -1.5h / -3h | -9h to +14h |
-| Survival Consumption | Hunger speed | x0.75 / x1 / x1.25 / x1.5 | x0.1 to x3 |
-| Survival Consumption | Morale bonus | +10 / 0 / -10 / -25 | -50 to +50 |
-| Survival Consumption | Health regen speed | x1.25 / x1 / x0.5 / x0 | x0 to x3 |
-| Survival Consumption | Health gained from items | x1.25 / x1 / x0.75 / x0.5 | x0 to x3 |
-| Zombie Horde Intensity | Zombie damage | x0.5 / x1 / x1.25 / x1.5 | x0.1 to x3 |
-| Zombie Horde Intensity | Horde size and zombie health | x0.75 / x1 / x1.25 / x1.5 | x0.25 to x3 |
+| Starting Funds | Starting money | x1.5 / x1 / x0.7 / x0.4 | x0 to x10 |
+| Prep Time | Hours added to prep time | +3h / 0 / -1.5h / -3h | -9.5h to +38h |
+| Survival Consumption | Hunger speed | x0.75 / x1 / x1.25 / x1.5 | x0 to x5 |
+| Survival Consumption | Morale bonus | +10 / 0 / -10 / -25 | -100 to +100 |
+| Survival Consumption | Health regen speed | x1.25 / x1 / x0.5 / x0 | x0 to x5 |
+| Survival Consumption | Health gained from items | x1.25 / x1 / x0.75 / x0.5 | x0 to x5 |
+| Zombie Horde Intensity | Zombie damage | x0.5 / x1 / x1.25 / x1.5 | x0 to x5 |
+| Zombie Horde Intensity | Horde size and zombie health | x0.75 / x1 / x1.25 / x1.5 | x0.05 to x5 |
 | Zombie Horde Intensity | Crawler count | x0.5 / x1 / x1 / x1 | x0.05 to x1 |
 | Extreme Weather | Daily chance of harsher weather | -50% / 0 / +50% / +100% | -100% to +100% |
 | Extreme Weather | Daily chance bad weather clears | 50% / 0 / 0 / 0 | 0 to 100% |
-| Exploration Resources | Loot in exploration containers | x1.3 / x1 / x0.75 / x0.5 | x0 to x3 |
-| Exploration Resources | Loot on the ground | x1.3 / x1 / x0.75 / x0.5 | x0 to x3 |
+| Exploration Resources | Loot in exploration containers | x1.3 / x1 / x0.75 / x0.5 | x0 to x5 |
+| Exploration Resources | Loot on the ground | x1.3 / x1 / x0.75 / x0.5 | x0 to x5 |
 
 A negative chance of harsher weather is a chance the weather turns milder instead. The game's prep time is 10 hours (12 after a restart), and it never goes under 30 minutes however many hours you take away.
 
 ## Changing values during a run
 
 A world's own values are set on the new-game screen. With Exiled's Toolkit 0.17.0 or newer, they can also be changed while playing on the Mod Manager's Mods screen, for that world alone, and set back to global there. A change to the global defaults reaches a running world at once for every value that world did not set itself, except two: starting money is paid at the start of a run and prep time is worked out when the countdown starts, so a change to either applies from the next restart.
+
+On the Fine-tune panel, Esc closes the panel and Enter saves the preset name you typed. Neither does anything while the panel is closed.
 
 ## Settings
 

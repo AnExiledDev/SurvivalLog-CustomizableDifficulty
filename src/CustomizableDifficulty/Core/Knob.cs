@@ -49,7 +49,11 @@ public sealed record Knob(string Key, int Type, int Slot, KnobShape Shape, doubl
     }
 }
 
-/// <summary>The thirteen values the game's difficulty sets, in the order the screen shows them.</summary>
+/// <summary>
+/// The thirteen values the game's difficulty sets, in the order the screen shows them. Each slider goes as far as the
+/// game's own code takes the value: prep time totals at least 30 minutes, hunger never turns into a gain, morale never
+/// aims below 0, a horde of 0 counts as 1, crawlers are a share, and the weather values are chances.
+/// </summary>
 public static class Knobs
 {
     public const int Types = 6;
@@ -73,19 +77,19 @@ public static class Knobs
 
     public static readonly IReadOnlyList<Knob> All = new[]
     {
-        new Knob("StartingMoney", 1, 1, KnobShape.Plain, 0, 5, 0.05, "Starting money", "初始资金", "x"),
-        new Knob("PrepHours", 2, 1, KnobShape.Hours, -9, 14, 0.5, "Hours added to prep time", "准备时间增减（小时）", "h"),
-        new Knob("HungerSpeed", 3, 1, KnobShape.OnePlus, 0.1, 3, 0.05, "Hunger speed", "饱腹消耗速度", "x"),
-        new Knob("Morale", 3, 2, KnobShape.Plain, -50, 50, 1, "Morale bonus", "心态加成", ""),
-        new Knob("HealthRegen", 3, 3, KnobShape.OnePlus, 0, 3, 0.05, "Health regen speed", "生命自愈速度", "x"),
-        new Knob("HealthFromItems", 3, 4, KnobShape.OnePlus, 0, 3, 0.05, "Health gained from items", "物品恢复生命", "x"),
-        new Knob("ZombieDamage", 4, 1, KnobShape.Plain, 0.1, 3, 0.05, "Zombie damage", "丧尸伤害", "x"),
-        new Knob("HordeSize", 4, 2, KnobShape.Plain, 0.25, 3, 0.05, "Horde size and zombie health", "尸潮数量与血量", "x"),
+        new Knob("StartingMoney", 1, 1, KnobShape.Plain, 0, 10, 0.05, "Starting money", "初始资金", "x"),
+        new Knob("PrepHours", 2, 1, KnobShape.Hours, -9.5, 38, 0.5, "Hours added to prep time", "准备时间增减（小时）", "h"),
+        new Knob("HungerSpeed", 3, 1, KnobShape.OnePlus, 0, 5, 0.05, "Hunger speed", "饱腹消耗速度", "x"),
+        new Knob("Morale", 3, 2, KnobShape.Plain, -100, 100, 1, "Morale bonus", "心态加成", ""),
+        new Knob("HealthRegen", 3, 3, KnobShape.OnePlus, 0, 5, 0.05, "Health regen speed", "生命自愈速度", "x"),
+        new Knob("HealthFromItems", 3, 4, KnobShape.OnePlus, 0, 5, 0.05, "Health gained from items", "物品恢复生命", "x"),
+        new Knob("ZombieDamage", 4, 1, KnobShape.Plain, 0, 5, 0.05, "Zombie damage", "丧尸伤害", "x"),
+        new Knob("HordeSize", 4, 2, KnobShape.Plain, 0.05, 5, 0.05, "Horde size and zombie health", "尸潮数量与血量", "x"),
         new Knob("Crawlers", 4, 3, KnobShape.Crawler, 0.05, 1, 0.05, "Crawler count", "爬行者数量", "x"),
         new Knob("HarsherWeather", 5, 1, KnobShape.Plain, -1, 1, 0.05, "Daily chance of harsher weather (below 0: milder)", "每日天气变恶劣的几率（低于 0 为变温和）", ""),
         new Knob("ClearWeather", 5, 2, KnobShape.Plain, 0, 1, 0.05, "Daily chance bad weather clears", "每日坏天气转晴的几率", ""),
-        new Knob("ExplorationLoot", 6, 1, KnobShape.Plain, 0, 3, 0.05, "Loot in exploration containers", "探索容器物资", "x"),
-        new Knob("GroundLoot", 6, 2, KnobShape.Plain, 0, 3, 0.05, "Loot on the ground", "地面物资", "x")
+        new Knob("ExplorationLoot", 6, 1, KnobShape.Plain, 0, 5, 0.05, "Loot in exploration containers", "探索容器物资", "x"),
+        new Knob("GroundLoot", 6, 2, KnobShape.Plain, 0, 5, 0.05, "Loot on the ground", "地面物资", "x")
     };
 
     /// <summary>Prep Time: the game reads it once, as a countdown starts.</summary>

@@ -2,730 +2,1319 @@
 // sees the screen's own `state` (the levels picked) and `core` (the screen's line to the game). Every change is sent
 // to the plugin at once; the plugin keeps the last one and writes it into the new world when it starts.
 (function () {
-    'use strict';
+  'use strict';
 
-    if (window.__slcdiff) return;
+  if (window.__slcdiff) return;
+  if (typeof state === 'undefined' || typeof core === 'undefined' || typeof Vue === 'undefined') throw new Error('not the difficulty screen');
 
-    if (typeof state === 'undefined' || typeof core === 'undefined' || typeof Vue === 'undefined') throw new Error('not the difficulty screen');
+  const screen = state;
+  const gameCore = core;
+  const doc = document;
+  const TYPES = [1, 2, 3, 4, 5, 6];
+  const STANDARD = 2;
+  const PREP_BASE = 10;
+  const PREP_RESTART_BASE = 12;
+  const MAX_PRESETS = 50;
+  const PREFIX = 'slmod|cdiff|';
 
-    var screenState = state;
-    var screenCore = core;
-    var doc = document;
-    var TYPES = 6;
-    var STANDARD = 2;
-    var PREFIX = 'slmod|cdiff|';
+  const TEXT = {
+    en: {
+      tabDiff: 'DIFFICULTY', tabMods: 'OTHER MODS', deco: '// FINE-TUNE', changedN: '<b>{n}</b> CHANGED', onlyChanged: 'Changed only', close: 'CLOSE',
+      grpGame: "The game's presets", grpMod: 'More presets', grpYours: 'Yours', grpSave: 'Save these settings', yoursEmpty: 'Presets you save show up here, ready for your next world.',
+      builtIn: 'BUILT IN', pmeta: '{v} values \u00b7 {r} rules', pmeta11: '{v} value \u00b7 {r} rule', pmeta10: '{v} value \u00b7 {r} rules', pmeta01: '{v} values \u00b7 {r} rule', pmetaNone: 'The levels only',
+      saveNote: "Saves the six levels, every changed value and other mods' rules.", replaceNote: 'Replaces your preset with this name.',
+      saved: 'Saved "{name}".', loaded: 'Loaded "{name}".', deleted: 'Deleted "{name}".', undo: 'Undo',
+      levelToast1: '{type} is now {level}. Its fine-tuned value went back to {level}.',
+      levelToast: '{type} is now {level}. Its {n} fine-tuned values went back to {level}.',
+      presetToast1: 'Picked "{name}". The fine-tuned value was cleared.',
+      presetToast: 'Picked "{name}". The {n} fine-tuned values were cleared.',
+      resetToast: 'Every value is back to its level.', sectionToast: '{type}: every value is back to {level}.',
+      intro: "<b>Pick a level for each setting, then drag any slider to set just that value.</b> The notches on a slider are the game's four levels; click one to snap to it. Everything here is saved with this world.",
+      score: '<b>Score</b> follows the six levels. Fine-tuned values don\'t change it.',
+      emptyBig: 'NOTHING CHANGED', emptyText: 'Every value matches its level.', emptyMods: 'No rule is set for this world. Every mod uses its own setting.',
+      tuned: '{n} fine-tuned', resetSection: 'Reset section \u21ba', fineNote: 'Fine-tuned. {level} gives {v}.', globalNote: 'Fine-tuned. Your global setting gives {v}.', fromGlobal: 'From your global setting, in place of {level}.', past: "Past the game's own levels.",
+      hordeWarn: 'Above x2 can drop the frame rate.', prepRestart: 'After a game over, the next run counts from 12 h: {t} h.',
+      follow: 'Follow level ({v})', wavesFollow: 'Follows the level: {v} at {level}.', milder: 'MILDER', harsher: 'HARSHER',
+      modsSub: '{n} rules \u00b7 {s} set for this world', modsSub1: '{n} rule \u00b7 {s} set for this world', worldOnly: 'This world only. Global is {g}.', globalChip: 'Global \u00b7 {g}', usesGlobal: 'Uses the mod\'s own setting: {g}.',
+      tagMark: '\u25c6 {n} tuned', resetAll: 'Reset all', done: 'Done', rules: '{n} RULES SET', rules1: '{n} RULE SET'
+    },
+    zh: {
+      tabDiff: '难度', tabMods: '其他模组', deco: '// 微调', changedN: '已改 <b>{n}</b> 项', onlyChanged: '只看已改', close: '关闭',
+      grpGame: '游戏预设', grpMod: '更多预设', grpYours: '我的预设', grpSave: '保存当前设置', yoursEmpty: '保存的预设会显示在这里，下次开新档时直接选用。',
+      builtIn: '内置', pmeta: '{v} 项数值 \u00b7 {r} 条规则', pmetaNone: '只有档位',
+      saveNote: '保存六个档位、所有改动的数值和其他模组的规则。', replaceNote: '会覆盖同名的预设。',
+      saved: '已保存「{name}」。', loaded: '已载入「{name}」。', deleted: '已删除「{name}」。', undo: '撤销',
+      levelToast1: '{type}已改为「{level}」，微调的数值已回到该档位。',
+      levelToast: '{type}已改为「{level}」，{n} 项微调已回到该档位的数值。',
+      presetToast1: '已选择「{name}」，微调的数值已清除。',
+      presetToast: '已选择「{name}」，{n} 项微调已清除。',
+      resetToast: '所有数值已回到各自档位。', sectionToast: '{type}：所有数值已回到「{level}」。',
+      intro: '<b>先为每项设置选一个档位，再拖动滑块单独调整某个数值。</b>滑块上的刻度是游戏的四个档位，点击即可对齐。这里的一切都随这个存档保存。',
+      score: '<b>评分</b>只看六个档位，微调的数值不影响评分。',
+      emptyBig: '没有改动', emptyText: '所有数值都与档位一致。', emptyMods: '这个存档没有单独设置任何规则，各模组都使用自己的设置。',
+      tuned: '已微调 {n} 项', resetSection: '重置本节 \u21ba', fineNote: '已微调。「{level}」档为 {v}。', globalNote: '已微调。全局设置为 {v}。', fromGlobal: '来自全局设置，代替「{level}」档的数值。', past: '超出游戏自带档位的范围。',
+      hordeWarn: '超过 x2 可能会降低帧率。', prepRestart: '游戏结束后重新开始时从 12 小时算起：{t} 小时。',
+      follow: '跟随档位（{v}）', wavesFollow: '跟随档位：「{level}」为{v}。', milder: '更温和', harsher: '更恶劣',
+      modsSub: '{n} 条规则 \u00b7 已设 {s} 条', worldOnly: '仅对这个存档生效。全局为 {g}。', globalChip: '全局 \u00b7 {g}', usesGlobal: '使用该模组自己的设置：{g}。',
+      tagMark: '\u25c6 已调 {n}', resetAll: '全部重置', done: '完成', rules: '已设 <b>{n}</b> 条规则'
+    }
+  };
 
-    var data = null;
-    var words = {};
-    var knobs = [];
-    var set = {};
-    var waves = null;
-    var others = {};
-    var loading = null;
-    var isOpen = false;
-    var lastLevels = currentLevels();
-    var rows = {};
-    var ui = null;
-    var message = '';
+  // One plain sentence per value, always against Standard, so a number never has to be read on its own.
+  // [more, less, same, at zero]
+  const SAY = {
+    StartingMoney: { en: ['{p}% more starting money than Standard.', '{p}% less starting money than Standard.', 'The same starting money as Standard.', 'No starting money at all.'],
+      zh: ['初始资金比标准多 {p}%。', '初始资金比标准少 {p}%。', '初始资金与标准相同。', '开局没有任何资金。'] },
+    HungerSpeed: { en: ['You get hungry {p}% faster than Standard.', 'You get hungry {p}% slower than Standard.', 'You get hungry as fast as Standard.', 'You never get hungry.'],
+      zh: ['饱腹下降比标准快 {p}%。', '饱腹下降比标准慢 {p}%。', '饱腹下降速度与标准相同。', '永远不会饿。'] },
+    HealthRegen: { en: ['Health comes back {p}% faster than Standard.', 'Health comes back {p}% slower than Standard.', 'Health comes back as fast as Standard.', 'Health never comes back on its own.'],
+      zh: ['生命自愈比标准快 {p}%。', '生命自愈比标准慢 {p}%。', '生命自愈速度与标准相同。', '生命不会自己恢复。'] },
+    HealthFromItems: { en: ['Items heal {p}% more than Standard.', 'Items heal {p}% less than Standard.', 'Items heal as much as Standard.', 'Items heal nothing.'],
+      zh: ['物品恢复的生命比标准多 {p}%。', '物品恢复的生命比标准少 {p}%。', '物品恢复的生命与标准相同。', '物品不再恢复生命。'] },
+    ZombieDamage: { en: ['Zombies hit {p}% harder than Standard.', 'Zombies hit {p}% softer than Standard.', 'Zombies hit as hard as Standard.', 'Zombies do no damage at all.'],
+      zh: ['丧尸伤害比标准高 {p}%。', '丧尸伤害比标准低 {p}%。', '丧尸伤害与标准相同。', '丧尸完全不造成伤害。'] },
+    HordeSize: { en: ['Hordes are {p}% bigger and tougher than Standard.', 'Hordes are {p}% smaller and weaker than Standard.', 'Hordes match Standard.'],
+      zh: ['尸潮数量与血量比标准多 {p}%。', '尸潮数量与血量比标准少 {p}%。', '尸潮与标准相同。'] },
+    Crawlers: { en: ['{p}% more crawlers than Standard.', '{p}% fewer crawlers than Standard.', 'As many crawlers as Standard.'],
+      zh: ['爬行者比标准多 {p}%。', '爬行者比标准少 {p}%。', '爬行者数量与标准相同。'] },
+    ExplorationLoot: { en: ['{p}% more loot in exploration containers than Standard.', '{p}% less loot in exploration containers than Standard.', 'The same loot in containers as Standard.', 'Exploration containers are always empty.'],
+      zh: ['探索容器物资比标准多 {p}%。', '探索容器物资比标准少 {p}%。', '探索容器物资与标准相同。', '探索容器永远是空的。'] },
+    GroundLoot: { en: ['{p}% more loot on the ground than Standard.', '{p}% less loot on the ground than Standard.', 'The same loot on the ground as Standard.', 'Nothing ever lies on the ground.'],
+      zh: ['地面物资比标准多 {p}%。', '地面物资比标准少 {p}%。', '地面物资与标准相同。', '地上永远不会有物资。'] }
+  };
 
-    function send(verb, payload) {
-        var target = (window.top && window.top.vuplex) || window.vuplex;
+  // The panel shows Prep Time as total hours and the weather values as two-way sliders, so their row names say that.
+  const LABEL = {
+    PrepHours: { en: 'Prep time', zh: '准备时间' },
+    HarsherWeather: { en: 'Weather turning harsher or milder', zh: '天气变恶劣或变温和' },
+    ClearWeather: { en: 'Bad weather clearing up', zh: '坏天气转晴' }
+  };
+  const knobLabel = knob => LABEL[knob.key] ? LABEL[knob.key][lang] : knob.name;
 
-        if (target) target.postMessage(PREFIX + verb + '|' + payload);
+  // A player's preset may not take a built-in name, in either language.
+  const BUILT_IN_NAMES = ['builder', 'scavenger', 'nightmare', '\u5b89\u5fc3\u5efa\u9020', '\u62fe\u8352\u6c42\u751f', '\u5669\u68a6'];
+
+  const MOD_LOOK = { 'Game Rules': ['GR', '#3c5a2a'], 'Loot Restock': ['LR', '#5a3a1a'], 'Day Length': ['DL', '#30305a'] };
+
+  let lang = 'en';
+  let T = TEXT.en;
+  let data = null;
+  let words = {};
+  let knobs = [];
+  let rules = [];
+  let builtIn = [];
+  let yours = [];
+  let set = {};
+  let waves = null;
+  let others = {};
+  let pending = null;
+  let lastLevels = currentLevels();
+  let ui = null;
+  const view = { open: false, tab: 'diff', onlyChanged: false, mod: null, saveName: '', bad: {}, toast: null, toastTimer: 0 };
+
+  // ---- the plugin's side ----
+
+  function send(verb, payload) {
+    const target = (window.top && window.top.vuplex) || window.vuplex;
+
+    if (target) target.postMessage(PREFIX + verb + '|' + payload);
+  }
+
+  function sendValues() {
+    send('values', JSON.stringify({ values: set, extraWaves: waves, rules: others }));
+  }
+
+  // ---- values ----
+
+  function currentLevels() {
+    const parts = String(screen.selection.levels || '').split(';');
+
+    return TYPES.map(t => {
+      const n = Number(parts[t - 1]);
+
+      return n >= 1 && n <= 4 ? n : STANDARD;
+    });
+  }
+
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const same = (a, b) => Math.abs(a - b) < 1e-6;
+  const levelOf = type => lastLevels[type - 1];
+  // A value set in the plugin's config for every world takes the place of the level's own value.
+  const hasGlobal = knob => knob.global !== null && knob.global !== undefined;
+  const baseAt = (knob, level) => hasGlobal(knob) ? knob.global : knob.levels[level - 1];
+  const base = knob => baseAt(knob, levelOf(knob.type));
+  const valueOf = knob => has(set, knob.key) ? set[knob.key] : base(knob);
+  const wavesAt = level => data && data.globalWaves !== null && data.globalWaves !== undefined ? data.globalWaves : level >= 3;
+  const wavesNow = () => waves === null ? wavesAt(levelOf(4)) : waves;
+
+  function tunedIn(type) {
+    let n = knobs.filter(k => k.type === type && has(set, k.key)).length;
+
+    if (type === 4 && waves !== null) n++;
+
+    return n;
+  }
+
+  const countValues = () => TYPES.reduce((n, t) => n + tunedIn(t), 0);
+  const countRules = () => Object.keys(others).length;
+
+  function snapshot() {
+    return { set: Object.assign({}, set), waves, others: Object.assign({}, others), levels: lastLevels.slice() };
+  }
+
+  // Values for a level go in once the screen shows that level; until then a level change is not the player's.
+  function restore(snap) {
+    set = {};
+    waves = null;
+    others = Object.assign({}, snap.others);
+    startPending({ levels: snap.levels, values: snap.set, waves: snap.waves, exact: true });
+  }
+
+  function startPending(p) {
+    pending = { levels: p.levels, values: p.values || {}, waves: p.waves === undefined ? null : p.waves, exact: !!p.exact, done: {} };
+    TYPES.forEach(t => {
+      if (p.levels[t - 1] !== levelOf(t)) gameCore.UnitySendEvent('SET_PARAM', { index: t * 10 + p.levels[t - 1] });
+    });
+    applyPending();
+  }
+
+  function applyPending() {
+    if (!pending) return;
+
+    let waiting = false;
+
+    for (const type of TYPES) {
+      if (pending.done[type]) continue;
+
+      if (levelOf(type) !== pending.levels[type - 1]) {
+        waiting = true;
+        continue;
+      }
+
+      pending.done[type] = true;
+      knobs.forEach(k => {
+        if (k.type === type && has(pending.values, k.key) && !same(pending.values[k.key], base(k))) set[k.key] = pending.values[k.key];
+      });
+
+      if (type === 4) setWaves(pending.waves);
     }
 
-    function sendValues() {
-        send('values', JSON.stringify({ values: set, extraWaves: waves, rules: others }));
+    if (!waiting) pending = null;
+  }
+
+  // Extra waves the same as the level gives are not a change.
+  function setWaves(choice) {
+    waves = choice === null || choice === undefined || choice === wavesAt(levelOf(4)) ? null : choice;
+  }
+
+  function onLevels() {
+    const levels = currentLevels();
+    const before = snapshot();
+    const cleared = [];
+
+    TYPES.forEach(t => {
+      if (levels[t - 1] === lastLevels[t - 1]) return;
+
+      const loading = pending && pending.levels[t - 1] === levels[t - 1];
+      const n = tunedIn(t);
+
+      if (!loading && n > 0) cleared.push({ type: t, n });
+      if (!loading) clearType(t);
+    });
+
+    lastLevels = levels;
+    applyPending();
+
+    if (cleared.length === 1) {
+      const c = cleared[0];
+      toast(fill(c.n === 1 ? T.levelToast1 : T.levelToast, { type: typeName(c.type), level: levelName(c.type, levelOf(c.type)), n: c.n }), () => restore(before));
     }
 
-    function currentLevels() {
-        var parts = String(screenState.selection.levels || '').split(';');
-        var levels = [];
+    changed();
+  }
 
-        for (var i = 0; i < TYPES; i++) {
-            var n = Number(parts[i]);
-            levels.push(n >= 1 && n <= 4 ? n : STANDARD);
-        }
+  function clearType(type) {
+    knobs.forEach(k => { if (k.type === type) delete set[k.key]; });
 
-        return levels;
+    if (type === 4) waves = null;
+  }
+
+  function changed() {
+    sendValues();
+    render();
+    refreshScreen();
+  }
+
+  // ---- the game's texts ----
+
+  function param(type, level) {
+    return (screen.params || []).find(p => p.paramType === type && p.level === level) || {};
+  }
+
+  const typeName = type => param(type, STANDARD).paramName || data.types[type - 1] || '';
+  const levelName = (type, level) => param(type, level).levelName || String(level);
+
+  // ---- how a value reads ----
+
+  const trim = v => String(Math.round(v * 100) / 100);
+  const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => has(o, k) ? o[k] : m);
+  const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const prepTotal = v => Math.max(0.5, PREP_BASE + v);
+
+  function fmt(knob, v) {
+    if (knob.key === 'PrepHours') return trim(prepTotal(v)) + ' h';
+    if (knob.key === 'Morale') return (v > 0 ? '+' : '') + trim(v);
+    if (knob.key === 'HarsherWeather') return (v > 0 ? '+' : '') + Math.round(v * 100) + '%';
+    if (knob.key === 'ClearWeather') return Math.round(v * 100) + '%';
+
+    return 'x' + trim(v);
+  }
+
+  // The slider and the number box show Prep Time as the total hours, not the hours added.
+  const toShown = (knob, v) => knob.key === 'PrepHours' ? PREP_BASE + v : v;
+  const fromShown = (knob, v) => knob.key === 'PrepHours' ? v - PREP_BASE : v;
+  const shownMin = knob => toShown(knob, knob.min);
+  const shownMax = knob => toShown(knob, knob.max);
+
+  function parseShown(knob, text) {
+    let n = Number(String(text).replace(/[x\u00d7h%+\s小时]/gi, ''));
+
+    if (!isFinite(n) || String(text).trim() === '') return null;
+    if (knob.key === 'HarsherWeather' || knob.key === 'ClearWeather') n = n / 100;
+
+    const v = fromShown(knob, n);
+
+    if (v < knob.min - 1e-9 || v > knob.max + 1e-9) return null;
+
+    return Math.round(Math.round(v / knob.step) * knob.step * 10000) / 10000;
+  }
+
+  function sayValue(knob, v) {
+    const zh = lang === 'zh';
+
+    if (knob.key === 'PrepHours') return { text: fill(zh ? '灾难前有 {t} 小时准备（标准为 10 小时）。' : '{t} h to get ready before the disaster (Standard: 10 h).', { t: trim(prepTotal(v)) }) };
+    if (knob.key === 'Morale') {
+      if (same(v, 0)) return { text: zh ? '心态与标准相同。' : 'Morale settles where it does on Standard.' };
+
+      return { text: fill(zh ? (v > 0 ? '心态会稳定在比标准高 {p} 点的位置。' : '心态会稳定在比标准低 {p} 点的位置。') : (v > 0 ? 'Morale settles {p} points higher than Standard.' : 'Morale settles {p} points lower than Standard.'), { p: trim(Math.abs(v)) }) };
     }
 
-    function levelOf(type) {
-        return lastLevels[type - 1];
+    if (knob.key === 'HarsherWeather') {
+      if (same(v, 0)) return { text: zh ? '天气不会每天额外变恶劣或变温和。' : 'No daily push toward harsher or milder weather.' };
+
+      return { text: fill(zh ? (v > 0 ? '每天有 {p}% 的几率天气变得更恶劣一级。' : '每天有 {p}% 的几率天气变得更温和一级。') : (v > 0 ? 'Each day, a {p}% chance the weather turns one step harsher.' : 'Each day, a {p}% chance the weather turns one step milder.'), { p: Math.round(Math.abs(v) * 100) }) };
     }
 
-    function base(knob) {
-        return knob.global !== null && knob.global !== undefined ? knob.global : knob.levels[levelOf(knob.type) - 1];
+    if (knob.key === 'ClearWeather') {
+      if (same(v, 0)) return { text: zh ? '坏天气没有每天转晴的几率。' : 'Bad weather gets no daily chance to clear.' };
+
+      return { text: fill(zh ? '每天有 {p}% 的几率坏天气转晴。' : 'Each day, a {p}% chance bad weather turns clear.', { p: Math.round(v * 100) }) };
     }
 
-    function valueOf(knob) {
-        return Object.prototype.hasOwnProperty.call(set, knob.key) ? set[knob.key] : base(knob);
+    const lines = SAY[knob.key][lang];
+    const standard = knob.levels[STANDARD - 1];
+
+    if (same(v, 0) && lines[3]) return { text: lines[3], warn: knob.key.indexOf('Loot') >= 0 };
+
+    const p = Math.round(Math.abs(v / standard - 1) * 100);
+
+    if (p === 0) return { text: lines[2] };
+
+    return { text: fill(v > standard ? lines[0] : lines[1], { p }) };
+  }
+
+  function fineNote(knob) {
+    if (hasGlobal(knob)) return fill(T.globalNote, { v: fmt(knob, base(knob)) });
+
+    return fill(T.fineNote, { level: levelName(knob.type, levelOf(knob.type)), v: fmt(knob, base(knob)) });
+  }
+
+  function notesFor(knob, v) {
+    const notes = [];
+    const lo = Math.min.apply(null, knob.levels);
+    const hi = Math.max.apply(null, knob.levels);
+
+    if (has(set, knob.key)) notes.push({ cls: 'note', text: fineNote(knob) });
+    else if (hasGlobal(knob)) notes.push({ cls: 'note', text: fill(T.fromGlobal, { level: levelName(knob.type, levelOf(knob.type)) }) });
+    if (knob.key === 'HordeSize' && v > 2) notes.push({ cls: 'warn', text: T.hordeWarn });
+    if ((v < lo - 1e-6 || v > hi + 1e-6) && !(knob.key === 'HordeSize' && v > 2)) notes.push({ cls: 'dim', text: T.past });
+    if (knob.key === 'PrepHours') notes.push({ cls: 'dim', text: fill(T.prepRestart, { t: trim(Math.max(0.5, PREP_RESTART_BASE + v)) }) });
+
+    return notes;
+  }
+
+  // ---- drawing: the panel ----
+
+  function render() {
+    if (!ui) return;
+
+    ui.root.classList.toggle('on', view.open);
+
+    if (!view.open) return;
+
+    const pane = ui.root.querySelector('.pane');
+    const keep = pane && pane.dataset.tab === view.tab ? pane.scrollTop : 0;
+    const keepRail = ui.root.querySelector('.list') ? ui.root.querySelector('.list').scrollTop : 0;
+    const nValues = countValues();
+    const nRules = countRules();
+    const focused = doc.activeElement && ui.root.contains(doc.activeElement) && doc.activeElement.dataset.act ? doc.activeElement : null;
+    const refocus = focused ? '[data-act="' + focused.dataset.act + '"]' + (focused.dataset.key ? '[data-key="' + focused.dataset.key + '"]' : '') + (focused.dataset.id ? '[data-id="' + focused.dataset.id + '"]' : '') : null;
+
+    ui.root.innerHTML = '<div class="win">'
+      + '<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>'
+      + '<div class="hd"><div class="hd-tabs">'
+      + '<div class="hd-title' + (view.tab === 'diff' ? ' on' : '') + '" data-act="tab" data-tab="diff">' + T.tabDiff + (nValues ? ' <i>' + nValues + '</i>' : '') + '</div>'
+      + (rules.length ? '<div class="hd-title' + (view.tab === 'mods' ? ' on' : '') + '" data-act="tab" data-tab="mods">' + T.tabMods + (nRules ? ' <i>' + nRules + '</i>' : '') + '</div>' : '')
+      + '</div><div class="hd-deco"><span>' + T.deco + '</span><span>' + fill(T.changedN, { n: nValues }) + '</span>' + (nRules ? '<span>' + fill(nRules === 1 && T.rules1 ? T.rules1 : T.rules, { n: nRules }) + '</span>' : '') + '</div><div class="hd-sp"></div>'
+      + '<span class="chip' + (view.onlyChanged ? ' on' : '') + '" data-act="only">' + T.onlyChanged + '</span>'
+      + '<div class="hint-k"><span class="kbd">ESC</span> ' + T.close + '</div><div class="close-btn" data-act="close">&#x2715;</div></div>'
+      + '<div class="bd"><div class="rail"><div class="list">' + (view.tab === 'diff' ? presetRail() : modRail()) + '</div>' + (view.tab === 'diff' ? saveBox() : '') + '</div>'
+      + '<div class="pane" data-tab="' + view.tab + '">' + (view.tab === 'diff' ? diffPane() : modsPane()) + '</div></div>'
+      + '<div class="ft"><div class="status-dot' + (nValues ? ' warn' : '') + '"></div><div class="ft-t"><span>' + T.score + '</span></div>'
+      + '<div class="ft-acts"><span class="key-btn' + (nValues || nRules ? '' : ' dim') + '" data-act="reset-all">' + T.resetAll + '</span><span class="key-btn primary" data-act="close">' + T.done + '</span></div></div>'
+      + (view.toast ? toastHtml('toast') : '')
+      + '</div>';
+
+    ui.root.querySelector('.pane').scrollTop = keep;
+    ui.root.querySelector('.list').scrollTop = keepRail;
+
+    // Arrow keys on a slider commit each step; keep the slider focused through the redraw.
+    const again = refocus && focused.tagName === 'INPUT' && focused.type === 'range' ? ui.root.querySelector(refocus) : null;
+
+    if (again) again.focus();
+  }
+
+  function toastHtml(cls) {
+    return '<div class="' + cls + '"><span>' + esc(view.toast.text) + '</span>' + (view.toast.undo ? '<span class="' + (cls === 'toast' ? 'key-btn' : 'undo') + '" data-act="undo">' + T.undo + '</span>' : '') + '</div>';
+  }
+
+  function bars(levels) {
+    return '<div class="bars">' + levels.map(l => '<span class="l' + l + '"></span>').join('') + '</div>';
+  }
+
+  function presetValue(p, knob) {
+    return p.values && has(p.values, knob.key) ? p.values[knob.key] : baseAt(knob, p.levels[knob.type - 1]);
+  }
+
+  function matches(p) {
+    if (p.levels.some((l, i) => l !== lastLevels[i])) return false;
+    if (!knobs.every(k => same(presetValue(p, k), valueOf(k)))) return false;
+
+    const pw = p.extraWaves === null || p.extraWaves === undefined ? wavesAt(p.levels[3]) : p.extraWaves;
+
+    return pw === wavesNow();
+  }
+
+  function changedIn(p) {
+    return knobs.filter(k => !same(presetValue(p, k), baseAt(k, p.levels[k.type - 1]))).length;
+  }
+
+  // The game's own presets, as the screen lists them: picking one is that preset as it is, a base to fine-tune from.
+  function gamePresets() {
+    return (screen.presets || []).filter(p => p && Array.isArray(p.levels) && p.levels.length === TYPES.length);
+  }
+
+  function presetRail() {
+    const games = gamePresets();
+    let out = '';
+
+    if (games.length) out += '<div class="grp">' + T.grpGame + '</div>';
+
+    games.forEach(g => {
+      const on = g.levels.every((l, i) => l === lastLevels[i]) && countValues() === 0;
+      out += '<div class="pc' + (on ? ' sel' : '') + '" data-act="game" data-id="' + esc(g.presetId) + '">' + bars(g.levels)
+        + '<div><div class="pname">' + esc(g.name) + '</div><div class="psub clip">' + esc(g.desc) + '</div></div><span></span></div>';
+    });
+
+    out += '<div class="grp">' + T.grpMod + '</div>';
+
+    builtIn.forEach(b => {
+      out += '<div class="pc' + (matches(b) ? ' sel' : '') + '" data-act="load" data-id="' + b.id + '">' + bars(b.levels)
+        + '<div><div class="pname">' + esc(b.name) + '</div><div class="psub">' + esc(b.desc) + '</div></div>'
+        + '<span class="pip bi">' + T.builtIn + '</span></div>';
+    });
+
+    out += '<div class="grp">' + T.grpYours + '</div>';
+
+    if (!yours.length) out += '<div class="rail-empty">' + T.yoursEmpty + '</div>';
+
+    yours.forEach(p => {
+      const nr = p.rules ? Object.keys(p.rules).length : 0;
+      const nv = changedIn(p);
+      const form = T['pmeta' + (nv === 1 ? 1 : 0) + (nr === 1 ? 1 : 0)] || T.pmeta;
+      const meta = nv || nr ? fill(form, { v: nv, r: nr }) : T.pmetaNone;
+      out += '<div class="pc' + (matches(p) ? ' sel' : '') + '" data-act="load" data-id="' + esc(p.id) + '">' + bars(p.levels)
+        + '<div><div class="pname">' + esc(p.name) + '</div><div class="pmeta">' + esc(meta) + '</div></div>'
+        + '<span class="pdel" data-act="delete" data-id="' + esc(p.id) + '" title="' + esc(words['delete']) + '">&#x2715;</span></div>';
+    });
+
+    return out;
+  }
+
+  function saveState() {
+    const name = view.saveName.trim();
+
+    if (!name) return { ok: false, cls: '', text: T.saveNote };
+    if (BUILT_IN_NAMES.indexOf(name.toLowerCase()) >= 0) return { ok: false, cls: 'warn', text: words.nameTaken };
+
+    const exists = yours.some(p => p.name.toLowerCase() === name.toLowerCase());
+
+    if (!exists && yours.length >= MAX_PRESETS) return { ok: false, cls: 'warn', text: words.full };
+    if (exists) return { ok: true, cls: 'note', text: T.replaceNote };
+
+    return { ok: true, cls: '', text: T.saveNote };
+  }
+
+  function saveBox() {
+    const s = saveState();
+
+    return '<div class="save"><div class="grp" style="padding-left:0;padding-right:0">' + T.grpSave + '</div>'
+      + '<div class="save-row"><input class="txt" data-act="save-name" maxlength="40" placeholder="' + esc(words.namePlaceholder) + '" value="' + esc(view.saveName) + '">'
+      + '<span class="key-btn primary' + (s.ok ? '' : ' dim') + '" data-act="save">' + esc(words.save) + '</span></div>'
+      + '<div class="save-note ' + s.cls + '">' + esc(s.text) + '</div></div>';
+  }
+
+  function diffPane() {
+    let out = '';
+    let shown = 0;
+
+    if (!view.onlyChanged) out += '<div class="notice"><span class="ico">i</span><div>' + T.intro + '</div></div>';
+
+    out += '<div class="sets">';
+
+    TYPES.forEach(type => {
+      const list = knobs.filter(k => k.type === type && (!view.onlyChanged || has(set, k.key)));
+      const showWaves = type === 4 && (!view.onlyChanged || waves !== null);
+
+      if (!list.length && !showWaves) return;
+
+      shown++;
+      out += section(type, list, showWaves);
+    });
+
+    out += '</div>';
+
+    if (!shown) return '<div class="empty"><div class="big">' + T.emptyBig + '</div>' + T.emptyText + '</div>';
+
+    return out;
+  }
+
+  function section(type, list, showWaves) {
+    const level = levelOf(type);
+    const n = tunedIn(type);
+    const seg = [1, 2, 3, 4].map(l => '<span class="' + (l === level ? 'on' : '') + '" data-act="level" data-type="' + type + '" data-level="' + l + '">' + esc(levelName(type, l)) + '</span>').join('');
+    const desc = String(param(type, level).effectDesc || '').replace(/\n/g, ' ');
+
+    return '<div class="sec" id="cdx-sec-' + type + '"><div class="sec-hd"><div class="sec-t">' + esc(typeName(type)) + '</div><div class="seg lv">' + seg + '</div></div>'
+      + '<div class="sec-sub"><span>' + esc(levelName(type, level)) + ': ' + esc(desc) + '</span>'
+      + (n ? '<span class="tuned">' + fill(T.tuned, { n }) + '</span><span class="link" data-act="reset-type" data-type="' + type + '">' + T.resetSection + '</span>' : '') + '</div>'
+      + list.map(knobRow).join('') + (showWaves ? wavesRow() : '') + '</div>';
+  }
+
+  function knobRow(knob) {
+    const v = valueOf(knob);
+    const chg = has(set, knob.key);
+    const said = sayValue(knob, v);
+    const notes = notesFor(knob, v);
+
+    return '<div class="row' + (chg ? ' chg' : '') + '" data-key="' + knob.key + '">'
+      + '<div><div class="lab">' + esc(knobLabel(knob)) + '</div>'
+      + '<div class="hint say' + (said.warn ? ' warn' : '') + '">' + esc(said.text) + '</div>'
+      + notes.map(x => '<div class="hint ' + x.cls + '">' + esc(x.text) + '</div>').join('') + '</div>'
+      + '<div class="ctl">' + slider(knob, v) + '<input class="num' + (view.bad[knob.key] ? ' bad' : '') + '" data-act="num" data-key="' + knob.key + '" value="' + esc(view.bad[knob.key] || fmt(knob, v)) + '"></div>'
+      + '<div class="reset" data-act="reset-key" data-key="' + knob.key + '" title="' + esc(fineNote(knob)) + '">&#x21BA;</div></div>';
+  }
+
+  const pct = (knob, shown) => (shown - shownMin(knob)) / (shownMax(knob) - shownMin(knob));
+  const at = p => 'calc(10px + (100% - 20px) * ' + p.toFixed(4) + ')';
+
+  // The fill runs from the middle on a value that goes both ways, from the left on any other.
+  function fillStyle(knob, v) {
+    const p = pct(knob, toShown(knob, v));
+
+    if (knob.key === 'HarsherWeather') {
+      const mid = pct(knob, 0);
+
+      return 'left:' + at(Math.min(p, mid)) + ';width:calc((100% - 20px) * ' + Math.abs(p - mid).toFixed(4) + ')';
     }
 
-    function same(a, b) {
-        return Math.abs(a - b) < 1e-6;
+    return 'left:0;width:' + at(p);
+  }
+
+  function hotZone(knob) {
+    if (knob.key === 'HordeSize') return '<span class="hot" style="left:' + at(pct(knob, 2)) + ';right:0"></span>';
+    if (knob.key === 'ExplorationLoot' || knob.key === 'GroundLoot') return '<span class="hot" style="left:0;width:' + at(pct(knob, 0.02)) + '"></span>';
+
+    return '';
+  }
+
+  function slider(knob, v) {
+    const level = levelOf(knob.type);
+    const groups = [];
+
+    knob.levels.forEach((lv, i) => {
+      const g = groups.find(x => same(x.v, lv));
+
+      if (g) g.levels.push(i + 1);
+      else groups.push({ v: lv, levels: [i + 1] });
+    });
+
+    const notches = groups.map(g => {
+      const p = pct(knob, toShown(knob, g.v));
+      const edge = p < 0.1 ? ' lo' : p > 0.9 ? ' hi' : '';
+      const names = g.levels.map(l => levelName(knob.type, l)).join(' \u00b7 ');
+
+      return '<span class="notch' + (g.levels.indexOf(level) >= 0 ? ' cur' : '') + edge + '" data-act="notch" data-key="' + knob.key + '" data-v="' + g.v + '"'
+        + ' data-cur="' + esc(levelName(knob.type, level)) + '" data-l="' + esc(names + ': ' + fmt(knob, g.v)) + '" style="left:' + at(p) + '"></span>';
+    }).join('');
+    const ends = knob.key === 'HarsherWeather' ? '<div class="ends"><span>' + T.milder + '</span><span>' + T.harsher + '</span></div>' : '';
+
+    return '<div class="slider">' + ends + '<div class="track"><span class="fill" style="' + fillStyle(knob, v) + '"></span>' + hotZone(knob) + '</div>'
+      + '<input type="range" data-act="slide" data-key="' + knob.key + '" min="' + shownMin(knob) + '" max="' + shownMax(knob) + '" step="' + knob.step + '" value="' + toShown(knob, v) + '">' + notches + '</div>';
+  }
+
+  function wavesRow() {
+        const level = levelOf(4);
+    const follow = wavesAt(level) ? words.on : words.off;
+    const opts = [[null, fill(T.follow, { v: follow })], [true, words.on], [false, words.off]];
+    const seg = opts.map(o => '<span class="' + (o[0] === waves ? 'on' : '') + '" data-act="waves" data-v="' + o[0] + '">' + esc(o[1]) + '</span>').join('');
+    const hint = waves === null ? fill(T.wavesFollow, { v: follow, level: levelName(4, level) }) : fill(T.fineNote, { level: levelName(4, level), v: follow });
+
+    return '<div class="row' + (waves !== null ? ' chg' : '') + '"><div><div class="lab">' + esc(words.extraWaves) + '</div><div class="hint ' + (waves !== null ? 'note' : 'say') + '">' + esc(hint) + '</div></div>'
+      + '<div class="ctl"><div class="seg">' + seg + '</div></div><div class="reset" data-act="waves" data-v="null">&#x21BA;</div></div>';
+  }
+
+  // ---- drawing: other mods ----
+
+  function modNames() {
+    return rules.map(r => r.mod).filter((m, i, a) => a.indexOf(m) === i);
+  }
+
+  function modRail() {
+    let out = '<div class="grp">' + T.tabMods + '</div>';
+
+    modNames().forEach(m => {
+      const list = rules.filter(r => r.mod === m);
+      const nSet = list.filter(r => has(others, r.id)).length;
+      const look = MOD_LOOK[m] || [m.slice(0, 2).toUpperCase(), '#444'];
+      out += '<div class="mod' + (m === view.mod ? ' sel' : '') + '" data-act="mod" data-mod="' + esc(m) + '"><div class="mono" style="background:' + look[1] + '">' + look[0] + '</div>'
+        + '<div><div class="mname">' + esc(m) + '</div><div class="msub">' + fill(list.length === 1 && T.modsSub1 ? T.modsSub1 : T.modsSub, { n: list.length, s: nSet }) + '</div></div>'
+        + (nSet ? '<span class="pip chg">' + nSet + '</span>' : '') + '</div>';
+    });
+
+    return out;
+  }
+
+  const labelOf = key => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ ([A-Z])(?=[a-z])/g, (m, c) => ' ' + c.toLowerCase());
+
+  function globalText(rule) {
+    if (rule.kind === 'bool') return rule.global === 'true' ? words.on : words.off;
+
+    return rule.global;
+  }
+
+  // A rule's id is "<plugin guid>/<config section>/<key>".
+  function sectionOf(rule) {
+    const parts = String(rule.id).split('/');
+
+    return parts.length >= 3 ? parts[parts.length - 2] : rule.mod;
+  }
+
+  function modsPane() {
+    const list = rules.filter(r => r.mod === view.mod && (!view.onlyChanged || has(others, r.id)));
+
+    if (!list.length) return '<div class="empty"><div class="big">' + T.emptyBig + '</div>' + T.emptyMods + '</div>';
+
+    let out = view.onlyChanged ? '' : '<div class="notice"><span class="ico">i</span><div>' + esc(words.otherHint) + '</div></div>';
+    let sectionName = '';
+
+    out += '<div class="sets">';
+    list.forEach(r => {
+      const section = sectionOf(r);
+
+      if (section !== sectionName) out += (sectionName ? '</div>' : '') + '<div class="sec"><div class="sec-hd"><div class="sec-t">' + esc(section) + '</div></div>';
+
+      sectionName = section;
+      out += ruleRow(r);
+    });
+
+    return out + '</div></div>';
+  }
+
+  function ruleRow(rule) {
+    const isSet = has(others, rule.id);
+    const g = globalText(rule);
+    const bad = view.bad[rule.id];
+    const note = bad ? '<div class="hint warn">' + esc(words.badNumber) + '</div>' : '<div class="hint ' + (isSet ? 'note' : 'dim') + '">' + esc(isSet ? fill(T.worldOnly, { g }) : fill(T.usesGlobal, { g })) + '</div>';
+    let ctl;
+
+    if (rule.kind === 'bool' || rule.kind === 'choice') {
+      const opts = [['', words.global + ' (' + g + ')']].concat(rule.kind === 'bool' ? [['true', words.on], ['false', words.off]] : (rule.choices || []).map(c => [c, c]));
+      ctl = '<div class="seg">' + opts.map(o => '<span class="' + ((isSet ? others[rule.id] : '') === o[0] ? 'on' : '') + '" data-act="rule" data-id="' + esc(rule.id) + '" data-v="' + o[0] + '">' + esc(o[1]) + '</span>').join('') + '</div>';
+    } else {
+      const value = isSet ? Number(others[rule.id]) : Number(rule.global);
+      const ranged = rule.min !== null && rule.max !== null;
+      const step = rule.kind === 'int' ? 1 : (rule.max - rule.min) / 100;
+      const p = ranged ? (value - rule.min) / (rule.max - rule.min) : 0;
+      ctl = '<span class="chip' + (isSet ? '' : ' on') + '" data-act="rule" data-id="' + esc(rule.id) + '" data-v="">' + esc(fill(T.globalChip, { g })) + '</span>'
+        + (ranged ? '<div class="slider"><div class="track"><span class="fill" style="left:0;width:' + at(Math.max(0, Math.min(1, p))) + '"></span></div><input type="range" data-act="rule-slide" data-id="' + esc(rule.id) + '" min="' + rule.min + '" max="' + rule.max + '" step="' + step + '" value="' + value + '"></div>' : '')
+        + '<input class="num' + (bad ? ' bad' : '') + '" data-act="rule-num" data-id="' + esc(rule.id) + '" placeholder="' + esc(rule.global) + '" value="' + esc(bad || (isSet ? others[rule.id] : '')) + '">';
     }
 
-    function round(value) {
-        return Math.round(value * 10000) / 10000;
+    return '<div class="row' + (isSet ? ' chg' : '') + '"><div><div class="lab">' + esc(labelOf(rule.key)) + '</div>' + (rule.text ? '<div class="hint">' + esc(rule.text) + '</div>' : '') + note + '</div>'
+      + '<div class="ctl">' + ctl + '</div><div class="reset" data-act="rule" data-id="' + esc(rule.id) + '" data-v="">&#x21BA;</div></div>';
+  }
+
+  // ---- drawing: the game's screen ----
+
+  function refreshScreen() {
+    if (!ui) return;
+
+    keepCustom();
+
+    const n = countValues() + countRules();
+    ui.open.classList.toggle('on', n > 0);
+    ui.open.querySelector('.t').textContent = words.open;
+    ui.open.querySelector('.n').textContent = n;
+
+    const tags = doc.querySelector('.ds-tags');
+
+    if (tags && ui.open.previousElementSibling !== tags) tags.after(ui.open);
+    else if (!tags && !ui.open.parentNode) doc.body.appendChild(ui.open);
+
+    doc.querySelectorAll('.ds-tag').forEach((tag, i) => {
+      const t = i + 1;
+      const n = tunedIn(t);
+      let mark = tag.querySelector('.cdx-mark');
+
+      if (!n) {
+        if (mark) mark.remove();
+        return;
+      }
+
+      if (!mark) {
+        mark = doc.createElement('div');
+        mark.className = 'cdx-mark';
+        mark.addEventListener('click', e => { e.stopPropagation(); openAt(Number(mark.dataset.type)); });
+        tag.appendChild(mark);
+      }
+
+      mark.dataset.type = t;
+      mark.textContent = fill(T.tagMark, { n });
+    });
+
+    let screenToast = doc.querySelector('.cdx-screen-toast');
+
+    if (view.toast && !view.open) {
+      if (!screenToast) {
+        screenToast = doc.createElement('div');
+        doc.body.appendChild(screenToast);
+      }
+
+      screenToast.outerHTML = toastHtml('cdx-screen-toast');
+      doc.querySelector('.cdx-screen-toast').addEventListener('click', onClick);
+    } else if (screenToast) {
+      screenToast.remove();
+    }
+  }
+
+  // While any value is fine-tuned the screen shows its own Custom page: the world is no longer one of the game's presets.
+  function keepCustom() {
+    const custom = (screen.presets || []).length;
+
+    if (custom > 0 && countValues() > 0 && screen.focusIdx !== custom) screen.focusIdx = custom;
+  }
+
+  function toast(text, undo) {
+    clearTimeout(view.toastTimer);
+    view.toast = { text, undo };
+    view.toastTimer = setTimeout(() => { view.toast = null; render(); refreshScreen(); }, 8000);
+  }
+
+  function openAt(type) {
+    view.open = true;
+    view.tab = 'diff';
+    view.onlyChanged = false;
+    render();
+    refreshScreen();
+
+    const sec = ui.root.querySelector('#cdx-sec-' + type);
+
+    if (!sec) return;
+
+    ui.root.querySelector('.pane').scrollTop = sec.offsetTop - 14;
+    sec.classList.add('flash');
+  }
+
+  // ---- input ----
+
+  function onClick(e) {
+    const el = e.target.closest('[data-act]');
+
+    if (!el) return;
+
+    const act = el.dataset.act;
+    const knob = knobs.find(k => k.key === el.dataset.key);
+
+    if (act === 'tab') view.tab = el.dataset.tab;
+    else if (act === 'only') view.onlyChanged = !view.onlyChanged;
+    else if (act === 'close') view.open = false;
+    else if (act === 'mod') view.mod = el.dataset.mod;
+    else if (act === 'undo') return undoToast();
+    else if (act === 'level') return pickLevel(Number(el.dataset.type), Number(el.dataset.level));
+    else if (act === 'notch') return setKnob(knob, Number(el.dataset.v));
+    else if (act === 'reset-key') return setKnob(knob, base(knob));
+    else if (act === 'reset-type') return resetType(Number(el.dataset.type));
+    else if (act === 'reset-all') return resetAll();
+    else if (act === 'waves') return setWavesChoice(el.dataset.v);
+    else if (act === 'rule') return setRule(el.dataset.id, el.dataset.v);
+    else if (act === 'load') return loadPreset(el.dataset.id);
+    else if (act === 'game') return loadGamePreset(Number(el.dataset.id));
+    else if (act === 'delete') { e.stopPropagation(); return deletePreset(el.dataset.id); }
+    else if (act === 'save') return savePreset();
+    else return;
+
+    render();
+    refreshScreen();
+  }
+
+  function undoToast() {
+    const undo = view.toast && view.toast.undo;
+    clearTimeout(view.toastTimer);
+    view.toast = null;
+
+    if (undo) undo();
+
+    changed();
+  }
+
+  function pickLevel(type, level) {
+    if (level !== levelOf(type)) gameCore.UnitySendEvent('SET_PARAM', { index: type * 10 + level });
+  }
+
+  function setKnob(knob, v) {
+    delete view.bad[knob.key];
+
+    if (same(v, base(knob))) delete set[knob.key];
+    else set[knob.key] = v;
+
+    pending = null;
+    changed();
+  }
+
+  function resetType(type) {
+    const before = snapshot();
+    clearType(type);
+    toast(fill(T.sectionToast, { type: typeName(type), level: levelName(type, levelOf(type)) }), () => restore(before));
+    changed();
+  }
+
+  function resetAll() {
+    const before = snapshot();
+    set = {};
+    waves = null;
+    others = {};
+    pending = null;
+    toast(T.resetToast, () => restore(before));
+    changed();
+  }
+
+  function setWavesChoice(v) {
+    setWaves(v === 'null' ? null : v === 'true');
+    pending = null;
+    changed();
+  }
+
+  function setRule(id, value) {
+    delete view.bad[id];
+
+    if (value === '' || value === null) delete others[id];
+    else others[id] = value;
+
+    changed();
+  }
+
+  function findPreset(id) {
+    return builtIn.find(b => b.id === id) || yours.find(p => p.id === id) || null;
+  }
+
+  function knownRules(list) {
+    const kept = {};
+
+    rules.forEach(r => { if (list && typeof list[r.id] === 'string' && list[r.id] !== '') kept[r.id] = list[r.id]; });
+
+    return kept;
+  }
+
+  function loadPreset(id) {
+    const p = findPreset(id);
+
+    if (!p) return;
+
+    const before = snapshot();
+    set = {};
+    waves = null;
+
+    if (p.rules) others = knownRules(p.rules);
+    if (id.indexOf('u:') === 0) view.saveName = p.name;
+
+    toast(fill(T.loaded, { name: p.name }), () => restore(before));
+    startPending({ levels: p.levels, values: p.values, waves: p.extraWaves });
+    changed();
+  }
+
+  // The screen's own message for a preset, so its title, text and dots follow, as if picked with its arrows.
+  function loadGamePreset(id) {
+    const g = gamePresets().find(x => x.presetId === id);
+
+    if (!g) return;
+
+    const before = snapshot();
+    set = {};
+    waves = null;
+    pending = null;
+    toast(fill(T.loaded, { name: g.name }), () => restore(before));
+    gameCore.UnitySendEvent('SELECT_PRESET', { index: g.presetId });
+    changed();
+  }
+
+  function savePreset() {
+    const s = saveState();
+    const name = view.saveName.trim();
+
+    if (!s.ok) return;
+
+    const preset = { id: 'u:' + name, name, levels: lastLevels.slice(), values: Object.assign({}, set), extraWaves: waves, rules: Object.assign({}, others) };
+    const i = yours.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+
+    if (i >= 0) yours[i] = preset;
+    else yours.push(preset);
+
+    send('save', JSON.stringify({ name, levels: preset.levels, values: preset.values, extraWaves: waves === null ? undefined : waves, rules: preset.rules }));
+    toast(fill(T.saved, { name }), null);
+    changed();
+  }
+
+  function deletePreset(id) {
+    const i = yours.findIndex(p => p.id === id);
+
+    if (i < 0) return;
+
+    const gone = yours.splice(i, 1)[0];
+    send('delete', gone.name);
+    toast(fill(T.deleted, { name: gone.name }), () => {
+      yours.splice(i, 0, gone);
+      send('save', JSON.stringify({ name: gone.name, levels: gone.levels, values: gone.values, extraWaves: gone.extraWaves === null ? undefined : gone.extraWaves, rules: gone.rules }));
+    });
+    changed();
+  }
+
+  // A slider redraws only its own row while it moves, and the whole panel once it is let go.
+  function onInput(e) {
+    const el = e.target;
+
+    if (el.dataset.act === 'save-name') {
+      view.saveName = el.value;
+      const s = saveState();
+      const note = ui.root.querySelector('.save-note');
+      note.className = 'save-note ' + s.cls;
+      note.textContent = s.text;
+      ui.root.querySelector('[data-act=save]').classList.toggle('dim', !s.ok);
+      return;
     }
 
-    function sign(value, text) {
-        return (value > 0 ? '+' : '') + text;
+    if (el.dataset.act === 'rule-slide') {
+      const num = el.closest('.row').querySelector('.num');
+      num.value = trim(Number(el.value));
+      return;
     }
 
-    function show(knob, value) {
-        if (knob.unit === 'x') return 'x' + value.toFixed(2);
-        if (knob.unit === 'h') return sign(value, String(round(value))) + 'h';
-        if (knob.step < 1) return (knob.min < 0 ? sign(value, '') : '') + Math.round(value * 100) + '%';
+    if (el.dataset.act !== 'slide') return;
 
-        return sign(value, String(Math.round(value)));
+    const knob = knobs.find(k => k.key === el.dataset.key);
+    const v = Math.round(fromShown(knob, Number(el.value)) * 10000) / 10000;
+    const row = el.closest('.row');
+    const said = sayValue(knob, v);
+    row.querySelector('.num').value = fmt(knob, v);
+    row.querySelector('.fill').setAttribute('style', fillStyle(knob, v));
+    row.querySelector('.say').textContent = said.text;
+    row.querySelector('.say').classList.toggle('warn', !!said.warn);
+    row.classList.toggle('chg', !same(v, base(knob)));
+  }
+
+  function onChange(e) {
+    const el = e.target;
+    const act = el.dataset.act;
+
+    if (act === 'slide') {
+      const knob = knobs.find(k => k.key === el.dataset.key);
+      return setKnob(knob, Math.round(fromShown(knob, Number(el.value)) * 10000) / 10000);
     }
 
-    function count() {
-        var n = waves === null ? 0 : 1;
+    if (act === 'num') {
+      const knob = knobs.find(k => k.key === el.dataset.key);
+      const v = parseShown(knob, el.value);
 
-        for (var key in set) {
-            if (Object.prototype.hasOwnProperty.call(set, key)) n++;
-        }
+      if (v === null) {
+        view.bad[knob.key] = el.value;
+        render();
+        return;
+      }
 
-        return n;
+      return setKnob(knob, v);
     }
 
-    function levelName(type) {
-        var level = levelOf(type);
-        var params = screenState.params || [];
+    if (act === 'rule-slide') return setRule(el.dataset.id, trim(Number(el.value)));
 
-        for (var i = 0; i < params.length; i++) {
-            if (params[i].paramType === type && params[i].level === level) return params[i].levelName || '';
-        }
+    if (act === 'rule-num') {
+      const rule = rules.find(r => r.id === el.dataset.id);
+      const text = el.value.trim();
 
-        return '';
+      if (text === '') return setRule(rule.id, '');
+      if (!okNumber(rule, text)) {
+        view.bad[rule.id] = text;
+        render();
+        return;
+      }
+
+      setRule(rule.id, text);
+    }
+  }
+
+  function okNumber(rule, text) {
+    const n = Number(text);
+
+    if (text === '' || !isFinite(n)) return false;
+    if (rule.kind === 'int' && Math.floor(n) !== n) return false;
+    if (rule.min !== null && n < rule.min) return false;
+    if (rule.max !== null && n > rule.max) return false;
+
+    return true;
+  }
+
+  function onKey(e) {
+    if (!view.open) return;
+    if (e.key === 'Escape') {
+      view.open = false;
+      render();
+      refreshScreen();
+      return;
     }
 
-    function clearType(type) {
-        for (var i = 0; i < knobs.length; i++) {
-            if (knobs[i].type === type) delete set[knobs[i].key];
-        }
+    if (e.key === 'Enter' && e.target.dataset && e.target.dataset.act === 'save-name') savePreset();
+    else if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('num')) e.target.blur();
+  }
 
-        if (type === 4) waves = null;
+  // ---- the screen's own buttons ----
+
+  // Picking one of the game's presets (arrows, dots or Restore Defaults) means that preset as it is, so tuned values go,
+  // with an Undo.
+  function pickedPresetIndex(target) {
+    const custom = (screen.presets || []).length;
+    const pages = custom + 1;
+
+    if (!custom) return -1;
+    if (target.closest('.ds-corner-btn.right')) return screen.presets.findIndex(p => p.isDefault === 1);
+
+    const arrow = target.closest('.ds-hero-arrow');
+
+    if (arrow) {
+      const dir = arrow.parentNode.firstElementChild === arrow ? -1 : 1;
+      const next = (screen.focusIdx + dir + pages) % pages;
+
+      return next === custom ? -1 : next;
     }
 
-    // A preset's values for one setting go in once the screen shows that setting at the preset's level.
-    function applyLoading() {
-        if (!loading) return;
+    const dot = target.closest('.ds-dot');
 
-        var waiting = false;
+    if (dot) {
+      const i = Array.prototype.indexOf.call(dot.parentNode.children, dot);
 
-        for (var type = 1; type <= TYPES; type++) {
-            if (loading.done[type]) continue;
-
-            if (levelOf(type) !== loading.levels[type - 1]) {
-                waiting = true;
-                continue;
-            }
-
-            loading.done[type] = true;
-
-            for (var i = 0; i < knobs.length; i++) {
-                var knob = knobs[i];
-                if (knob.type === type && Object.prototype.hasOwnProperty.call(loading.values, knob.key) && !same(loading.values[knob.key], base(knob))) set[knob.key] = loading.values[knob.key];
-            }
-
-            if (type === 4) waves = loading.extraWaves === undefined ? null : loading.extraWaves;
-        }
-
-        if (!waiting) loading = null;
+      return i === custom ? -1 : i;
     }
 
-    function onLevels() {
-        var levels = currentLevels();
+    return -1;
+  }
 
-        for (var type = 1; type <= TYPES; type++) {
-            if (levels[type - 1] !== lastLevels[type - 1]) clearType(type);
-        }
+  function onScreenClick(e) {
+    const target = e.target;
 
-        lastLevels = levels;
-        applyLoading();
-        sendValues();
-        refresh();
+    if (!target || !target.closest || target.closest('#cdx')) return;
+
+    const index = pickedPresetIndex(target);
+    const n = countValues();
+
+    if (index < 0 || n === 0) return;
+
+    const before = snapshot();
+    set = {};
+    waves = null;
+    pending = null;
+    toast(fill(n === 1 ? T.presetToast1 : T.presetToast, { name: screen.presets[index].name, n }), () => restore(before));
+    sendValues();
+    refreshScreen();
+  }
+
+  // The window, rail, rows and controls copy the Mod Manager's look; the two additions to the game's screen copy the
+  // game's own buttons.
+  const STYLE = `
+/* ---- on the game's screen ---- */
+.ds-tags { margin-bottom: 64px; }
+.cdx-open { display: flex; align-items: center; gap: 12px; margin-bottom: 44px; padding: 10px 26px; cursor: pointer; border: 1px solid rgba(255, 179, 0, 0.35); border-radius: 3px; background: rgba(255, 179, 0, 0.05); color: #cfc9bd; font-size: 16px; letter-spacing: 3px; text-shadow: none; transition: border-color .18s, background .18s, color .18s; opacity: 0; animation: contentRiseIn 0.45s ease-out 0.44s forwards; }
+.cdx-open:hover { border-color: var(--accent-light); background: rgba(255, 179, 0, 0.12); color: #fff; }
+.cdx-open .gear { color: var(--accent-color); font-size: 18px; }
+.cdx-open .n { display: none; padding: 2px 9px; border-radius: 2px; background: var(--accent-color); color: var(--text-on-accent); font-size: 13px; font-weight: 800; letter-spacing: 1px; }
+.cdx-open.on { border-color: var(--accent-color); color: var(--accent-light); }
+.cdx-open.on .n { display: inline-block; }
+.cdx-mark { position: absolute; left: 50%; top: calc(100% + 2px); transform: translateX(-50%); white-space: nowrap; cursor: pointer; padding: 2px 8px; font-size: 12px; letter-spacing: 1px; color: var(--accent-color); border-radius: 2px; text-shadow: 0 0 8px rgba(255, 179, 0, 0.35); }
+.cdx-mark:hover { background: rgba(255, 179, 0, 0.14); color: #fff; }
+.ds-tag:hover .cdx-mark { opacity: 0; pointer-events: none; }
+.cdx-screen-toast { position: fixed; left: 50%; bottom: 112px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 16px; max-width: 980px; padding: 10px 12px 10px 18px; background: rgba(10, 12, 16, 0.96); border: 1px solid rgba(255, 179, 0, 0.45); border-radius: 3px; color: #e8e6e0; font-size: 15px; letter-spacing: .5px; text-shadow: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); animation: cdx-rise .25s both; }
+.cdx-screen-toast .undo { cursor: pointer; padding: 5px 14px; border: 1px solid var(--accent-color); border-radius: 2px; color: var(--accent-light); white-space: nowrap; }
+.cdx-screen-toast .undo:hover { background: rgba(255, 179, 0, 0.18); color: #fff; }
+@keyframes cdx-rise { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* ---- the panel: the Mod Manager window ---- */
+#cdx { --amber: #EBA308; --teal: #8fc7bf; --red: #ff5a5a; --ink: #121214; --line: rgba(255,255,255,0.08); --mono: Consolas, "Cascadia Mono", monospace; --display: Impact, "Arial Black", "Microsoft YaHei", sans-serif; --body: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); font-family: var(--body); color: #ddd; text-shadow: none; user-select: none; }
+#cdx.on { display: flex; }
+#cdx * { box-sizing: border-box; }
+#cdx input { user-select: text; }
+#cdx .win { position: relative; width: 1640px; height: 940px; display: grid; grid-template-rows: 70px 1fr 56px; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 20px 20px; border: 1px solid #3a3a3a; box-shadow: 0 30px 80px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.05); animation: cdx-pop .3s cubic-bezier(.2,.8,.2,1); }
+@keyframes cdx-pop { from { transform: scale(.96); } }
+#cdx .corner { position: absolute; width: 18px; height: 18px; border-color: #777; border-style: solid; pointer-events: none; z-index: 5; }
+#cdx .corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+#cdx .corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+#cdx .corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+#cdx .corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+#cdx .hd { display: flex; align-items: center; gap: 22px; padding: 0 30px; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.1); }
+#cdx .hd-tabs { display: flex; align-items: center; gap: 28px; }
+#cdx .hd-title { font-family: var(--display); font-size: 2.3rem; color: #fff; letter-spacing: 3px; line-height: 1; cursor: pointer; transition: color .2s; display: flex; align-items: center; gap: 10px; }
+#cdx .hd-title:not(.on) { color: #555; }
+#cdx .hd-title:not(.on):hover { color: #999; }
+#cdx .hd-title i { font-style: normal; font-family: var(--mono); font-size: .85rem; letter-spacing: 0; color: #111; background: var(--amber); border-radius: 3px; padding: 2px 7px; }
+#cdx .hd-title:not(.on) i { background: #6a5410; color: #ddd; }
+#cdx .hd-deco { font-family: var(--mono); font-size: .85rem; color: var(--amber); opacity: .75; letter-spacing: 1px; display: flex; gap: 14px; }
+#cdx .hd-deco b { color: #fff; font-weight: 400; opacity: .8; }
+#cdx .hd-sp { flex: 1; }
+#cdx .hint-k { font-family: var(--mono); font-size: .8rem; color: #666; display: flex; gap: 8px; align-items: center; }
+#cdx .kbd { font-family: var(--mono); font-size: .8rem; color: #aaa; border: 1px solid #555; border-bottom-width: 2px; border-radius: 3px; padding: 1px 7px; }
+#cdx .close-btn { cursor: pointer; font-size: 1.7rem; color: #888; transition: color .2s; line-height: 1; padding: 4px; }
+#cdx .close-btn:hover { color: #fff; }
+
+#cdx .chip { font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; padding: 4px 9px; border: 1px solid rgba(255,255,255,0.12); color: #999; border-radius: 2px; cursor: pointer; text-transform: uppercase; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+#cdx .chip:hover { border-color: rgba(235,163,8,0.6); color: #ddd; }
+#cdx .chip.on { background: rgba(235,163,8,0.15); border-color: var(--amber); color: var(--amber); }
+#cdx .chip i { font-style: normal; color: #fff; opacity: .55; }
+
+#cdx .bd { display: grid; grid-template-columns: 400px 1fr; min-height: 0; }
+#cdx .rail { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: rgba(0,0,0,0.25); }
+#cdx .list { overflow-y: auto; flex: 1; padding: 8px 0 20px; }
+#cdx .list::-webkit-scrollbar, #cdx .pane::-webkit-scrollbar { width: 6px; }
+#cdx .list::-webkit-scrollbar-thumb, #cdx .pane::-webkit-scrollbar-thumb { background: rgba(235,163,8,0.35); border-radius: 3px; }
+#cdx .list::-webkit-scrollbar-track, #cdx .pane::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+#cdx .grp { font-family: var(--mono); font-size: .75rem; color: var(--amber); opacity: .75; letter-spacing: 3px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; padding: 14px 18px 6px; }
+#cdx .grp::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(235,163,8,0.25), transparent); }
+
+/* Preset cards in the rail: a Mod Manager list row with the six levels drawn as bars. */
+#cdx .pc { position: relative; display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 10px 16px 10px 15px; border-left: 3px solid transparent; cursor: pointer; transition: background .15s; animation: cdx-rin .35s both; }
+#cdx .pc:hover { background: linear-gradient(90deg, rgba(235,163,8,0.07), transparent); }
+#cdx .pc.sel { border-left-color: var(--amber); background: linear-gradient(90deg, rgba(235,163,8,0.16), transparent 90%); }
+@keyframes cdx-rin { from { opacity: 0; transform: translateX(-10px); } }
+#cdx .bars { width: 52px; height: 40px; display: flex; align-items: flex-end; gap: 3px; padding: 5px 5px 4px; border: 1px solid rgba(255,255,255,0.14); border-radius: 3px; background: rgba(0,0,0,0.35); }
+#cdx .bars span { flex: 1; border-radius: 1px; }
+#cdx .bars .l1 { height: 25%; background: var(--teal); }
+#cdx .bars .l2 { height: 50%; background: #8a8a8a; }
+#cdx .bars .l3 { height: 75%; background: var(--amber); }
+#cdx .bars .l4 { height: 100%; background: var(--red); }
+#cdx .pname { font-size: 1.02rem; font-weight: 700; color: #ddd; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cdx .pc.sel .pname { color: #fff; }
+#cdx .psub { font-size: .8rem; color: #7d7d7d; line-height: 1.4; margin-top: 2px; }
+#cdx .psub.clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#cdx .pmeta { font-family: var(--mono); font-size: .72rem; color: #6f6f6f; letter-spacing: .5px; margin-top: 3px; }
+#cdx .pip { font-family: var(--mono); font-size: .7rem; line-height: 1; padding: 3px 5px; border-radius: 2px; letter-spacing: .5px; white-space: nowrap; }
+#cdx .pip.bi { color: #aaa; border: 1px solid #666; }
+#cdx .pip.chg { color: var(--amber); border: 1px solid rgba(235,163,8,0.45); }
+#cdx .pdel { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 2px; color: #777; font-size: .95rem; opacity: 0; transition: opacity .15s, color .15s, background .15s; }
+#cdx .pc:hover .pdel { opacity: 1; }
+#cdx .pdel:hover { color: #ff6b6b; background: rgba(200,50,50,0.15); }
+#cdx .rail-empty { padding: 6px 18px 10px 21px; font-size: .86rem; color: #666; line-height: 1.5; }
+#cdx .save { padding: 4px 18px 18px; border-top: 1px solid var(--line); }
+#cdx .save-row { display: flex; gap: 8px; margin-top: 4px; }
+#cdx .save-row .txt { flex: 1; }
+#cdx .save-note { font-size: .8rem; color: #777; line-height: 1.45; margin-top: 8px; }
+#cdx .save-note.warn { color: var(--red); opacity: .9; }
+#cdx .save-note.note { color: var(--teal); }
+
+/* Mod rows in the Other mods rail. */
+#cdx .mod { position: relative; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 8px 16px 8px 15px; border-left: 3px solid transparent; cursor: pointer; transition: background .15s; animation: cdx-rin .35s both; }
+#cdx .mod:hover { background: linear-gradient(90deg, rgba(235,163,8,0.07), transparent); }
+#cdx .mod.sel { border-left-color: var(--amber); background: linear-gradient(90deg, rgba(235,163,8,0.16), transparent 90%); }
+#cdx .mono { width: 40px; height: 40px; display: grid; place-items: center; font-family: var(--display); font-size: 1.05rem; letter-spacing: 1px; color: #fff; border: 1px solid rgba(255,255,255,0.14); border-radius: 3px; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+#cdx .mname { font-size: 1.02rem; font-weight: 700; color: #ddd; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cdx .mod.sel .mname { color: #fff; }
+#cdx .msub { font-family: var(--mono); font-size: .75rem; color: #6f6f6f; letter-spacing: .5px; margin-top: 2px; white-space: nowrap; }
+
+#cdx .pane { overflow-y: auto; min-height: 0; position: relative; }
+#cdx .pane > * { animation: cdx-pin .3s both; }
+@keyframes cdx-pin { from { opacity: 0; transform: translateY(6px); } }
+#cdx .sets { padding: 6px 40px 40px; }
+#cdx .notice { margin: 22px 40px 0; padding: 14px 18px; border: 1px dashed rgba(255,255,255,0.15); color: #999; font-size: .95rem; line-height: 1.6; display: flex; gap: 14px; align-items: flex-start; }
+#cdx .notice b { color: #ddd; font-weight: 700; }
+#cdx .notice .ico { font-family: var(--mono); color: var(--amber); font-size: 1.1rem; }
+#cdx .empty { padding: 70px 40px; text-align: center; color: #777; }
+#cdx .empty .big { font-family: var(--display); font-size: 2rem; color: #555; letter-spacing: 3px; margin-bottom: 10px; }
+
+/* A section per difficulty setting: its title, the game's four levels, the game's own line for the level. */
+#cdx .sec { margin-top: 26px; scroll-margin-top: 14px; }
+#cdx .sec.flash { animation: cdx-flash 1.1s ease-out; }
+@keyframes cdx-flash { from { background: rgba(143,199,191,0.14); } to { background: transparent; } }
+#cdx .sec-hd { display: flex; align-items: center; gap: 16px; }
+#cdx .sec-t { flex: 1; font-family: var(--mono); font-size: .78rem; color: var(--amber); opacity: .75; letter-spacing: 3px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+#cdx .sec-t::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(235,163,8,0.25), transparent); }
+#cdx .sec-sub { display: flex; align-items: baseline; gap: 14px; margin: 6px 0 2px; padding-left: 18px; font-size: .86rem; color: var(--teal); }
+#cdx .sec-sub .tuned { color: var(--amber); font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; }
+#cdx .sec-sub .link { cursor: pointer; color: #888; font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; }
+#cdx .sec-sub .link:hover { color: var(--amber); }
+#cdx .seg { display: flex; border: 1px solid #444; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+#cdx .seg span { font-family: var(--mono); font-size: .85rem; padding: 5px 12px; color: #888; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+#cdx .seg span + span { border-left: 1px solid #333; }
+#cdx .seg span:hover { color: #ddd; background: rgba(255,255,255,0.04); }
+#cdx .seg span.on { background: rgba(235,163,8,0.18); color: var(--amber); }
+#cdx .seg.lv span { font-family: var(--body); font-size: .86rem; padding: 5px 14px; }
+
+#cdx .row { position: relative; display: grid; grid-template-columns: 1fr 600px 34px; gap: 22px; align-items: center; padding: 14px 10px 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.035); transition: background .15s; }
+#cdx .row:hover { background: rgba(255,255,255,0.025); }
+#cdx .row.chg::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: var(--amber); box-shadow: 0 0 8px rgba(235,163,8,0.6); }
+#cdx .lab { font-size: 1.05rem; font-weight: 700; color: #ddd; letter-spacing: .5px; }
+#cdx .hint { font-size: .86rem; color: rgba(200,200,200,0.6); letter-spacing: .3px; margin-top: 3px; line-height: 1.45; white-space: pre-line; }
+#cdx .hint.say { color: #c8c2b4; font-size: .92rem; }
+#cdx .hint.note { color: var(--teal); }
+#cdx .hint.warn { color: var(--red); opacity: .9; }
+#cdx .hint.dim { color: #777; }
+#cdx .ctl { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+#cdx .reset { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 2px; color: var(--amber); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .15s, background .15s; font-size: 1.15rem; }
+#cdx .row.chg .reset { opacity: .8; pointer-events: auto; }
+#cdx .reset:hover { background: rgba(235,163,8,0.15); opacity: 1; }
+#cdx .num { width: 104px; background: #000; border: 1px solid #444; border-radius: 3px; color: var(--amber); font: 700 .98rem var(--mono); text-align: right; padding: 6px 9px; outline: none; }
+#cdx .row:not(.chg) .num { color: #ccc; }
+#cdx .num:focus, #cdx .txt:focus { border-color: var(--amber); box-shadow: 0 0 10px rgba(235,163,8,0.2); }
+#cdx .num.bad { border-color: var(--red); color: var(--red); }
+#cdx .txt { width: 100%; background: #000; border: 1px solid #444; border-radius: 3px; color: #eee; font: 700 .95rem var(--body); padding: 7px 10px; outline: none; }
+#cdx .txt::placeholder { color: #666; font-weight: 400; }
+#cdx .key-btn { font-family: var(--mono); cursor: pointer; padding: 7px 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #ccc; font-size: .85rem; letter-spacing: 1px; transition: all .15s; border-radius: 2px; white-space: nowrap; }
+#cdx .key-btn:hover { background: rgba(235,163,8,0.15); border-color: var(--amber); color: var(--amber); }
+#cdx .key-btn.primary { background: rgba(235,163,8,0.18); border-color: var(--amber); color: var(--amber); }
+#cdx .key-btn.primary:hover { background: rgba(235,163,8,0.32); color: #fff; }
+#cdx .key-btn.dim { opacity: .4; pointer-events: none; }
+
+/* The slider: the Mod Manager's, with the game's four levels marked on the track. */
+#cdx .slider { position: relative; flex: 1; height: 44px; display: flex; align-items: center; }
+#cdx .slider input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; margin: 0; border-radius: 4px; cursor: pointer; outline: none; position: relative; z-index: 2; background: transparent; }
+#cdx .slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,0.6); transition: transform .1s; }
+#cdx .slider input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+#cdx .slider input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,0.6); }
+#cdx .track { position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: #444; overflow: hidden; z-index: 0; }
+#cdx .track .fill { position: absolute; top: 0; bottom: 0; background: var(--amber); }
+#cdx .row:not(.chg) .track .fill { background: #9a8a5c; }
+#cdx .track .hot { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(255,90,90,0.55) 0 4px, rgba(255,90,90,0.15) 4px 8px); }
+#cdx .notch { position: absolute; top: 50%; z-index: 3; width: 2px; height: 16px; margin: -8px 0 0 -1px; background: #777; cursor: pointer; }
+#cdx .notch::after { content: attr(data-cur); position: absolute; top: 19px; left: 50%; transform: translateX(-50%); padding: 0 4px; font-size: .72rem; color: #888; white-space: nowrap; letter-spacing: .3px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+#cdx .notch::before { content: ""; position: absolute; inset: -6px -7px; }
+#cdx .notch.lo::after { left: -4px; transform: none; }
+#cdx .notch.hi::after { left: auto; right: -4px; transform: none; }
+#cdx .notch.cur { background: var(--amber); box-shadow: 0 0 6px rgba(235,163,8,0.7); }
+#cdx .notch.cur::after { opacity: 1; color: var(--amber); }
+#cdx .notch:hover { z-index: 4; background: #fff; }
+#cdx .notch:hover::after { content: attr(data-l); opacity: 1; color: #fff; background: #161616; }
+#cdx .ends { position: absolute; left: 0; right: 0; top: -2px; display: flex; justify-content: space-between; font-size: .7rem; color: #666; letter-spacing: 1px; pointer-events: none; }
+
+#cdx .ft { display: flex; align-items: center; gap: 16px; padding: 0 24px 0 26px; background: rgba(0,0,0,0.35); border-top: 1px solid rgba(255,255,255,0.06); }
+#cdx .status-dot { flex-shrink: 0; width: 7px; height: 7px; background: var(--teal); border-radius: 50%; box-shadow: 0 0 5px var(--teal); }
+#cdx .status-dot.warn { background: var(--amber); box-shadow: 0 0 5px var(--amber); }
+#cdx .ft-t { flex: 1; min-width: 0; font-family: var(--mono); font-size: .85rem; color: #999; letter-spacing: .5px; display: flex; gap: 18px; align-items: center; }
+#cdx .ft-t b { color: #fff; font-weight: 400; }
+#cdx .ft-t em { color: var(--amber); font-style: normal; }
+#cdx .ft-acts { display: flex; gap: 10px; }
+#cdx .ft .key-btn { padding: 6px 14px; font-size: .82rem; }
+
+#cdx .toast { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: 1100px; background: #0d1716; border: 1px solid var(--teal); color: #cfe; padding: 9px 10px 9px 18px; font-size: .95rem; z-index: 40; box-shadow: 0 10px 30px rgba(0,0,0,0.7); animation: cdx-pin .25s both; }
+#cdx .toast .key-btn { padding: 4px 12px; font-size: .8rem; border-color: var(--teal); color: var(--teal); }
+`;
+
+  function build() {
+    if (!doc.getElementById('cdx-style')) {
+      const style = doc.createElement('style');
+      style.id = 'cdx-style';
+      style.textContent = STYLE;
+      doc.head.appendChild(style);
     }
 
-    // The panel's Reset all also drops what it set for other mods; the screen's own reset leaves that alone. A preset the
-    // player saved carries its own values for other mods (only those still installed are used); a built-in one has none.
-    function resetAll(alsoOthers) {
-        set = {};
-        waves = null;
-        loading = null;
-
-        if (alsoOthers === true) others = {};
-
-        sendValues();
-        refresh();
+    if (ui) {
+      ui.root.remove();
+      ui.open.remove();
     }
 
-    // ---- drawing ----
+    ui = {};
+    ui.open = doc.createElement('div');
+    ui.open.className = 'cdx-open';
+    ui.open.innerHTML = '<span class="gear">&#x2699;</span><span class="t"></span><span class="n"></span>';
+    ui.open.addEventListener('click', () => { view.open = true; render(); refreshScreen(); });
 
-    var STYLE =
-        '.slcd-open{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);z-index:30;cursor:pointer;color:var(--text-sub);font-size:15px;letter-spacing:1px;padding:10px 6px;transition:color .2s;white-space:nowrap;}' +
-        '.slcd-open:hover{color:var(--accent-light);}' +
-        '.slcd-open.on{color:var(--accent-color);}' +
-        '.slcd-veil{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;}' +
-        '.slcd-veil.shown{display:flex;}' +
-        '.slcd-box{width:980px;max-width:94vw;max-height:88vh;display:flex;flex-direction:column;background:rgba(16,18,24,.97);border:1px solid var(--border-color);border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.6);}' +
-        '.slcd-head{padding:18px 26px 10px;border-bottom:1px solid var(--border-color);}' +
-        '.slcd-title{font-size:20px;letter-spacing:2px;color:var(--text-main);}' +
-        '.slcd-hint{font-size:12.5px;color:var(--text-sub);margin-top:6px;}' +
-        '.slcd-body{overflow-y:auto;padding:8px 26px 14px;display:grid;grid-template-columns:1fr 1fr;column-gap:34px;}' +
-        '.slcd-group{padding:10px 0;}' +
-        '.slcd-gname{font-size:13px;letter-spacing:2px;color:#8f8b83;margin-bottom:6px;}' +
-        '.slcd-gname b{font-weight:normal;color:#cfc9bd;margin-left:8px;}' +
-        '.slcd-gname.changed b{color:var(--accent-color);}' +
-        '.slcd-row{display:grid;grid-template-columns:1fr 64px 58px;align-items:center;column-gap:8px;padding:4px 0;}' +
-        '.slcd-label{grid-column:1/4;font-size:13px;color:var(--text-main);}' +
-        '.slcd-row input[type=range]{width:100%;accent-color:var(--accent-color);cursor:pointer;}' +
-        '.slcd-val{font-size:14px;color:#cfc9bd;text-align:right;}' +
-        '.slcd-row.changed .slcd-val{color:var(--accent-color);}' +
-        '.slcd-def{font-size:12px;color:var(--text-sub);cursor:pointer;text-align:right;visibility:hidden;}' +
-        '.slcd-row.changed .slcd-def{visibility:visible;}' +
-        '.slcd-def:hover{color:var(--accent-light);}' +
-        '.slcd-note{grid-column:1/4;font-size:11.5px;color:var(--text-sub);}' +
-        '.slcd-seg{display:flex;gap:6px;grid-column:1/4;}' +
-        '.slcd-btn{cursor:pointer;font-size:13px;color:var(--text-sub);padding:5px 12px;border:1px solid var(--border-color);border-radius:3px;background:rgba(255,255,255,.04);white-space:nowrap;}' +
-        '.slcd-btn:hover{color:var(--accent-light);border-color:var(--accent-light);}' +
-        '.slcd-btn.on{color:var(--text-on-accent);background:var(--accent-color);border-color:var(--accent-dark);}' +
-        '.slcd-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 26px 16px;border-top:1px solid var(--border-color);}' +
-        '.slcd-foot select,.slcd-foot input{font-size:13px;color:var(--text-main);background:rgba(0,0,0,.4);border:1px solid var(--border-color);border-radius:3px;padding:5px 8px;}' +
-        '.slcd-foot input{width:170px;user-select:text;}' +
-        '.slcd-msg{font-size:12.5px;color:var(--accent-light);min-width:60px;}' +
-        '.slcd-gap{flex:1;}' +
-        '.slcd-wide{grid-column:1/3;}' +
-        '.slcd-orow{display:grid;grid-template-columns:1fr 230px 58px;align-items:center;column-gap:8px;padding:5px 0;}' +
-        '.slcd-orow .slcd-label{grid-column:1/2;}' +
-        '.slcd-orow .slcd-note{grid-column:1/4;}' +
-        '.slcd-orow select,.slcd-orow input{font-size:13px;color:var(--text-main);background:rgba(0,0,0,.4);border:1px solid var(--border-color);border-radius:3px;padding:4px 8px;width:100%;box-sizing:border-box;user-select:text;}' +
-        '.slcd-orow.changed select,.slcd-orow.changed input{border-color:var(--accent-color);color:var(--accent-color);}' +
-        '.slcd-orow.bad input{border-color:#c0504d;}' +
-        '.slcd-orow.changed .slcd-def{visibility:visible;}';
+    ui.root = doc.createElement('div');
+    ui.root.id = 'cdx';
+    ui.root.addEventListener('click', e => {
+      if (e.target === ui.root) {
+        view.open = false;
+        render();
+        refreshScreen();
+        return;
+      }
 
-    function el(tag, className, text) {
-        var node = doc.createElement(tag);
+      onClick(e);
+    });
+    ui.root.addEventListener('input', onInput);
+    ui.root.addEventListener('change', onChange);
+    doc.body.appendChild(ui.root);
+  }
 
-        if (className) node.className = className;
-        if (text !== undefined) node.textContent = text;
+  doc.addEventListener('click', onScreenClick, true);
+  doc.addEventListener('keydown', onKey);
+  Vue.watch(() => screen.selection.levels, onLevels);
+  Vue.watch(() => [screen.focusIdx, (screen.params || []).length, (screen.presets || []).length], () => { render(); refreshScreen(); }, { flush: 'post' });
 
-        return node;
+  // The plugin calls init once the panel is in, and again whenever its data changes (a preset saved or deleted, a
+  // config value changed): what the player set here stays.
+  window.__slcdiff = {
+    init(next) {
+      if (!next || !next.knobs) throw new Error('no data');
+
+      const first = data === null;
+      data = next;
+      lang = next.lang === 'zh' ? 'zh' : 'en';
+      T = TEXT[lang];
+      words = next.words || {};
+      knobs = next.knobs;
+      rules = next.rules || [];
+      builtIn = (next.builtIn || []).map((b, i) => Object.assign({}, b, { id: 'b:' + i, desc: b.desc || '' }));
+      yours = (next.presets || []).map(p => Object.assign({ extraWaves: null, rules: null }, p, { id: 'u:' + p.name }));
+
+      if (!view.mod || modNames().indexOf(view.mod) < 0) view.mod = modNames()[0] || null;
+
+      if (first) lastLevels = currentLevels();
+
+      const kept = set;
+      set = {};
+      knobs.forEach(k => { if (has(kept, k.key) && !same(kept[k.key], base(k))) set[k.key] = kept[k.key]; });
+      setWaves(waves);
+      others = knownRules(others);
+      build();
+
+      if (first && next.open) view.open = true;
+      if (!rules.length) view.tab = 'diff';
+
+      changed();
     }
-
-    function setClass(node, name, on) {
-        if (node.classList.contains(name) !== on) node.classList.toggle(name, on);
-    }
-
-    function setText(node, text) {
-        if (node.textContent !== text) node.textContent = text;
-    }
-
-    function build() {
-        if (ui) {
-            ui.button.remove();
-            ui.veil.remove();
-        }
-
-        if (!doc.getElementById('slcd-style')) {
-            var style = el('style');
-            style.id = 'slcd-style';
-            style.textContent = STYLE;
-            doc.head.appendChild(style);
-        }
-
-        ui = { groups: {} };
-        rows = {};
-
-        ui.button = el('div', 'slcd-open');
-        ui.button.addEventListener('click', function () { setOpen(true); });
-
-        ui.veil = el('div', 'slcd-veil');
-        var box = el('div', 'slcd-box');
-        var head = el('div', 'slcd-head');
-        head.appendChild(el('div', 'slcd-title', words.title));
-        head.appendChild(el('div', 'slcd-hint', words.hint));
-        box.appendChild(head);
-
-        var body = el('div', 'slcd-body');
-
-        for (var type = 1; type <= TYPES; type++) {
-            var group = el('div', 'slcd-group');
-            var name = el('div', 'slcd-gname', data.types[type - 1] || '');
-            var level = el('b');
-            name.appendChild(level);
-            group.appendChild(name);
-            ui.groups[type] = { name: name, level: level };
-
-            for (var i = 0; i < knobs.length; i++) {
-                if (knobs[i].type === type) group.appendChild(buildRow(knobs[i]));
-            }
-
-            if (type === 4) group.appendChild(buildWaves());
-
-            body.appendChild(group);
-        }
-
-        if (data.rules && data.rules.length) body.appendChild(buildOthers(data.rules));
-
-        box.appendChild(body);
-        box.appendChild(buildFoot());
-        ui.veil.appendChild(box);
-
-        doc.body.appendChild(ui.button);
-        doc.body.appendChild(ui.veil);
-    }
-
-    function buildRow(knob) {
-        var row = el('div', 'slcd-row');
-        row.appendChild(el('div', 'slcd-label', knob.name));
-
-        var slider = el('input');
-        slider.type = 'range';
-        slider.min = String(knob.min);
-        slider.max = String(knob.max);
-        slider.step = String(knob.step);
-        row.appendChild(slider);
-
-        var value = el('div', 'slcd-val');
-        row.appendChild(value);
-
-        var reset = el('div', 'slcd-def', words['default']);
-        row.appendChild(reset);
-
-        if (knob.key === 'PrepHours') row.appendChild(el('div', 'slcd-note', words.prepNote));
-
-        slider.addEventListener('input', function () {
-            var v = Number(slider.value);
-            setText(value, show(knob, v));
-            setClass(row, 'changed', !same(v, base(knob)));
-        });
-        slider.addEventListener('change', function () {
-            var v = round(Number(slider.value));
-
-            if (same(v, base(knob))) delete set[knob.key];
-            else set[knob.key] = v;
-
-            loading = null;
-            sendValues();
-            refresh();
-        });
-        reset.addEventListener('click', function () {
-            delete set[knob.key];
-            loading = null;
-            sendValues();
-            refresh();
-        });
-
-        rows[knob.key] = { knob: knob, row: row, slider: slider, value: value };
-
-        return row;
-    }
-
-    function buildWaves() {
-        var row = el('div', 'slcd-row');
-        row.appendChild(el('div', 'slcd-label', words.extraWaves));
-
-        var seg = el('div', 'slcd-seg');
-        var choices = [[null, words['default']], [true, words.on], [false, words.off]];
-        ui.waves = [];
-
-        choices.forEach(function (choice) {
-            var button = el('div', 'slcd-btn', choice[1]);
-            button.addEventListener('click', function () {
-                waves = choice[0];
-                loading = null;
-                sendValues();
-                refresh();
-            });
-            seg.appendChild(button);
-            ui.waves.push({ choice: choice[0], button: button });
-        });
-
-        row.appendChild(seg);
-        ui.wavesRow = row;
-
-        return row;
-    }
-
-    function buildOthers(rules) {
-        var group = el('div', 'slcd-group slcd-wide');
-        var name = el('div', 'slcd-gname', words.otherMods);
-        var changed = el('b');
-        name.appendChild(changed);
-        group.appendChild(name);
-        group.appendChild(el('div', 'slcd-note', words.otherHint));
-        ui.others = { name: name, changed: changed, rows: [] };
-
-        for (var i = 0; i < rules.length; i++) group.appendChild(buildOther(rules[i]));
-
-        return group;
-    }
-
-    function globalText(rule) {
-        if (rule.kind === 'bool') return rule.global === 'true' ? words.on : words.off;
-
-        return rule.global;
-    }
-
-    function okNumber(rule, text) {
-        var n = Number(text);
-
-        if (text === '' || !isFinite(n)) return false;
-        if (rule.kind === 'int' && Math.floor(n) !== n) return false;
-        if (rule.min !== null && rule.min !== undefined && n < rule.min) return false;
-        if (rule.max !== null && rule.max !== undefined && n > rule.max) return false;
-
-        return true;
-    }
-
-    function setOther(rule, text) {
-        if (text === null || text === '') delete others[rule.id];
-        else others[rule.id] = text;
-
-        sendValues();
-        refresh();
-    }
-
-    function buildOther(rule) {
-        var row = el('div', 'slcd-orow');
-        row.appendChild(el('div', 'slcd-label', rule.mod + ': ' + rule.key));
-
-        var control;
-        var label = words.global + ' (' + globalText(rule) + ')';
-
-        if (rule.kind === 'bool' || rule.kind === 'choice') {
-            control = el('select');
-            control.appendChild(new Option(label, ''));
-
-            if (rule.kind === 'bool') {
-                control.appendChild(new Option(words.on, 'true'));
-                control.appendChild(new Option(words.off, 'false'));
-            } else {
-                for (var c = 0; c < rule.choices.length; c++) control.appendChild(new Option(rule.choices[c], rule.choices[c]));
-            }
-
-            control.addEventListener('change', function () { setOther(rule, control.value); });
-        } else {
-            control = el('input');
-            control.type = 'text';
-            control.maxLength = 24;
-            control.placeholder = label;
-            control.addEventListener('change', function () {
-                var text = control.value.trim();
-
-                if (text !== '' && !okNumber(rule, text)) {
-                    setClass(row, 'bad', true);
-                    control.title = words.badNumber;
-                    return;
-                }
-
-                setClass(row, 'bad', false);
-                control.title = '';
-                setOther(rule, text);
-            });
-        }
-
-        row.appendChild(control);
-
-        var reset = el('div', 'slcd-def', words.global);
-        reset.addEventListener('click', function () {
-            setClass(row, 'bad', false);
-            setOther(rule, null);
-        });
-        row.appendChild(reset);
-
-        if (rule.text) row.appendChild(el('div', 'slcd-note', rule.text));
-
-        ui.others.rows.push({ rule: rule, row: row, control: control });
-
-        return row;
-    }
-
-    function refreshOthers() {
-        if (!ui.others) return;
-
-        var n = 0;
-
-        for (var i = 0; i < ui.others.rows.length; i++) {
-            var r = ui.others.rows[i];
-            var has = Object.prototype.hasOwnProperty.call(others, r.rule.id);
-            var value = has ? others[r.rule.id] : '';
-
-            if (has) n++;
-
-            if (r.control.value !== value && !r.row.classList.contains('bad')) r.control.value = value;
-
-            setClass(r.row, 'changed', has);
-        }
-
-        setText(ui.others.changed, n > 0 ? n + ' ' + words.changed : '');
-        setClass(ui.others.name, 'changed', n > 0);
-    }
-
-    function buildFoot() {
-        var foot = el('div', 'slcd-foot');
-
-        foot.appendChild(el('div', 'slcd-label', words.presets));
-        ui.select = el('select');
-        foot.appendChild(ui.select);
-
-        var load = el('div', 'slcd-btn', words.load);
-        load.addEventListener('click', loadPreset);
-        foot.appendChild(load);
-
-        var remove = el('div', 'slcd-btn', words['delete']);
-        remove.addEventListener('click', deletePreset);
-        foot.appendChild(remove);
-
-        ui.name = el('input');
-        ui.name.type = 'text';
-        ui.name.maxLength = 40;
-        ui.name.placeholder = words.namePlaceholder;
-        foot.appendChild(ui.name);
-
-        var save = el('div', 'slcd-btn', words.save);
-        save.addEventListener('click', savePreset);
-        foot.appendChild(save);
-
-        ui.message = el('div', 'slcd-msg');
-        foot.appendChild(ui.message);
-        foot.appendChild(el('div', 'slcd-gap'));
-
-        var resetButton = el('div', 'slcd-btn', words.resetAll);
-        resetButton.addEventListener('click', function () { resetAll(true); });
-        foot.appendChild(resetButton);
-
-        var done = el('div', 'slcd-btn on', words.done);
-        done.addEventListener('click', function () { setOpen(false); });
-        foot.appendChild(done);
-
-        return foot;
-    }
-
-    // Built-in presets go first as "b:<index>", the player's own as "u:<name>", so a player's preset with the same
-    // name as a built-in one still loads and deletes on its own.
-    function fillPresets() {
-        var chosen = ui.select.value;
-        var builtIn = data.builtIn || [];
-        var presets = data.presets || [];
-
-        ui.select.textContent = '';
-        ui.select.appendChild(new Option(words.none, ''));
-
-        for (var b = 0; b < builtIn.length; b++) ui.select.appendChild(new Option(builtIn[b].name + ' (' + words.builtIn + ')', 'b:' + b));
-
-        for (var i = 0; i < presets.length; i++) ui.select.appendChild(new Option(presets[i].name, 'u:' + presets[i].name));
-
-        ui.select.value = chosen;
-
-        if (ui.select.value !== chosen) ui.select.value = '';
-    }
-
-    function findIn(list, name) {
-        for (var i = 0; i < list.length; i++) {
-            if (list[i].name.toLowerCase() === name.toLowerCase()) return list[i];
-        }
-
-        return null;
-    }
-
-    function findChosen(value) {
-        if (value.indexOf('b:') === 0) return (data.builtIn || [])[Number(value.substring(2))] || null;
-        if (value.indexOf('u:') === 0) return findIn(data.presets || [], value.substring(2));
-
-        return null;
-    }
-
-    var BUILT_IN_NAMES = ['builder', 'scavenger', 'nightmare', '\u5b89\u5fc3\u5efa\u9020', '\u62fe\u8352\u6c42\u751f', '\u5669\u68a6'];
-
-    function isBuiltInName(name) {
-        return BUILT_IN_NAMES.indexOf(name.toLowerCase()) >= 0;
-    }
-
-    function say(text) {
-        message = text;
-        setText(ui.message, text);
-    }
-
-    function loadPreset() {
-        var value = ui.select.value;
-        var preset = findChosen(value);
-
-        if (!preset) return;
-
-        set = {};
-        waves = null;
-        loading = { levels: preset.levels, values: preset.values || {}, extraWaves: preset.extraWaves, done: {} };
-
-        if (preset.rules) others = knownRules(preset.rules);
-
-        for (var type = 1; type <= TYPES; type++) {
-            var level = preset.levels[type - 1];
-            if (level !== levelOf(type)) screenCore.UnitySendEvent('SET_PARAM', { index: type * 10 + level });
-        }
-
-        applyLoading();
-        ui.name.value = value.indexOf('u:') === 0 ? preset.name : '';
-        sendValues();
-        refresh();
-    }
-
-    function knownRules(rules) {
-        var kept = {};
-        var list = (data && data.rules) || [];
-
-        for (var i = 0; i < list.length; i++) {
-            var id = list[i].id;
-            if (Object.prototype.hasOwnProperty.call(rules, id) && typeof rules[id] === 'string' && rules[id] !== '') kept[id] = rules[id];
-        }
-
-        return kept;
-    }
-
-    function savePreset() {
-        var name = ui.name.value.trim();
-
-        if (!name) return;
-
-        if (isBuiltInName(name)) {
-            say(words.nameTaken);
-            return;
-        }
-
-        if (!findIn(data.presets || [], name) && (data.presets || []).length >= 50) {
-            say(words.full);
-            return;
-        }
-
-        var preset = { name: name, levels: lastLevels.slice(), values: set, rules: others };
-
-        if (waves !== null) preset.extraWaves = waves;
-
-        send('save', JSON.stringify(preset));
-        say(words.saved);
-    }
-
-    function deletePreset() {
-        var value = ui.select.value;
-
-        if (value.indexOf('u:') !== 0) return;
-
-        send('delete', value.substring(2));
-        say(words.deleted);
-    }
-
-    function setOpen(open) {
-        isOpen = open;
-        setClass(ui.veil, 'shown', open);
-
-        if (open) say('');
-
-        refresh();
-    }
-
-    // While any value is fine-tuned the screen shows its own Custom page: the world is no longer one of the game's presets.
-    function keepCustom() {
-        var custom = (screenState.presets || []).length;
-
-        if (custom > 0 && count() > 0 && screenState.focusIdx !== custom) screenState.focusIdx = custom;
-    }
-
-    // Picking one of the game's presets with its arrows or dots means that preset as it is, so the values set here go.
-    function pickedGamePreset(target) {
-        var custom = (screenState.presets || []).length;
-        var pages = custom + 1;
-
-        if (custom === 0) return false;
-
-        var arrow = target.closest('.ds-hero-arrow');
-
-        if (arrow) {
-            var dir = arrow.parentNode && arrow.parentNode.firstElementChild === arrow ? -1 : 1;
-
-            return (screenState.focusIdx + dir + pages) % pages !== custom;
-        }
-
-        var dot = target.closest('.ds-dot');
-
-        if (dot && dot.parentNode) return Array.prototype.indexOf.call(dot.parentNode.children, dot) !== custom;
-
-        return false;
-    }
-
-    function refresh() {
-        if (!ui) return;
-
-        var n = count() + Object.keys(others).length;
-        keepCustom();
-        setText(ui.button, words.open + (n > 0 ? ' (' + n + ' ' + words.changed + ')' : ''));
-        setClass(ui.button, 'on', n > 0);
-
-        if (!isOpen) return;
-
-        var changedTypes = {};
-
-        for (var key in rows) {
-            var r = rows[key];
-            var v = valueOf(r.knob);
-            var changed = Object.prototype.hasOwnProperty.call(set, key);
-
-            if (Number(r.slider.value) !== v) r.slider.value = String(v);
-
-            setText(r.value, show(r.knob, v));
-            setClass(r.row, 'changed', changed);
-
-            if (changed) changedTypes[r.knob.type] = true;
-        }
-
-        if (waves !== null) changedTypes[4] = true;
-
-        for (var type = 1; type <= TYPES; type++) {
-            setText(ui.groups[type].level, levelName(type));
-            setClass(ui.groups[type].name, 'changed', !!changedTypes[type]);
-        }
-
-        for (var i = 0; i < ui.waves.length; i++) setClass(ui.waves[i].button, 'on', ui.waves[i].choice === waves);
-
-        setClass(ui.wavesRow, 'changed', waves !== null);
-        refreshOthers();
-        fillPresets();
-    }
-
-    // The screen's own reset goes back to the default preset; the values set here go with it.
-    doc.addEventListener('click', function (event) {
-        var target = event.target;
-
-        if (!target || !target.closest) return;
-
-        if (target.closest('.ds-corner-btn.right') || pickedGamePreset(target)) resetAll();
-    }, true);
-
-    Vue.watch(function () { return screenState.selection.levels; }, onLevels);
-    Vue.watch(function () { return screenState.focusIdx; }, keepCustom);
-
-    window.__slcdiff = {
-        init: function (next) {
-            if (!next || !next.knobs) throw new Error('no data');
-
-            var first = data === null;
-
-            data = next;
-            words = next.words || {};
-            knobs = next.knobs;
-            build();
-
-            if (ui && message) setText(ui.message, message);
-
-            if (first && next.open) isOpen = true;
-
-            setClass(ui.veil, 'shown', isOpen);
-            sendValues();
-            refresh();
-        }
-    };
+  };
 })();

@@ -68,5 +68,14 @@ public class BuiltInPresetTests
         Assert.Equal(-4.5, english[2]!["values"]!["PrepHours"]!.GetValue<double>());
         Assert.Equal(new[] { 3, 2, 4, 1, 3, 4 }, english[1]!["levels"]!.AsArray().Select(n => n!.GetValue<int>()).ToArray());
         Assert.True(english[2]!["extraWaves"]!.GetValue<bool>());
+        Assert.StartsWith("Every level at its worst", english[2]!["desc"]!.GetValue<string>());
+        Assert.StartsWith("所有档位最难", chinese[2]!["desc"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Page_data_tells_the_panel_the_game_language()
+    {
+        Assert.Equal("en", JsonNode.Parse(PageData.Build(Tables.Distinct(), Rules.None, new Preset[0], false, false))!["lang"]!.GetValue<string>());
+        Assert.Equal("zh", JsonNode.Parse(PageData.Build(Tables.Distinct(), Rules.None, new Preset[0], true, false))!["lang"]!.GetValue<string>());
     }
 }

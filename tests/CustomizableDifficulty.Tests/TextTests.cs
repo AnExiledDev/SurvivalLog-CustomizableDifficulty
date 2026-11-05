@@ -104,7 +104,7 @@ public class TextTests
 
         Assert.Equal("Mine", preset.Name);
         Assert.Equal(new[] { 2, 1, 2, 2, 2, 2 }, preset.Levels);
-        Assert.Equal(5, preset.Shown["StartingMoney"]);
+        Assert.Equal(10, preset.Shown["StartingMoney"]);
         Assert.False(preset.Shown.ContainsKey("Bogus"));
     }
 

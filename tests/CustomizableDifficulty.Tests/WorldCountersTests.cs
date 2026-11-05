@@ -43,7 +43,7 @@ public class WorldCountersTests
     {
         var rules = WorldCounters.Decode(new Dictionary<string, int> { [WorldCounters.MarkKey] = 1, ["CD.1.1"] = 99000 });
 
-        Assert.Equal(5, rules.Get(Knobs.Find("StartingMoney")!));
+        Assert.Equal(10, rules.Get(Knobs.Find("StartingMoney")!));
     }
 
     [Fact]

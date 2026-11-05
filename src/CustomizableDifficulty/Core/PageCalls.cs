@@ -103,6 +103,7 @@ public static class PageData
 
         var data = new JsonObject
         {
+            ["lang"] = isChinese ? "zh" : "en",
             ["words"] = Words.Json(isChinese),
             ["types"] = types,
             ["knobs"] = knobs,
@@ -152,12 +153,17 @@ public static class PageData
         return array;
     }
 
-    /// <summary>The mod's own presets, named in the game's language.</summary>
+    /// <summary>The mod's own presets, named and described in the game's language.</summary>
     public static JsonArray BuiltInJson(bool isChinese)
     {
         var array = new JsonArray();
 
-        foreach (var builtIn in BuiltInPresets.All) array.Add(Presets.ToJson(builtIn.Preset with { Name = builtIn.Name(isChinese) }));
+        foreach (var builtIn in BuiltInPresets.All)
+        {
+            var item = Presets.ToJson(builtIn.Preset with { Name = builtIn.Name(isChinese) });
+            item["desc"] = builtIn.Desc(isChinese);
+            array.Add(item);
+        }
 
         return array;
     }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- A new Fine-tune panel. The Fine-tune button now sits under the six levels and shows how many things you changed. In the panel, each value sits under its level, its slider marks the game's four levels (click a mark to snap to it), and a line says in plain words what the value does. Other mods' settings have their own tab.
+- The game's own presets are in the panel too: pick one as a base, then fine-tune from there.
+- The three presets that come with the mod now have a short description, and every preset shows a small chart of its six levels.
+- Sliders go much further: up to x10 starting money, prep time from 30 minutes to 48 hours, hunger, health, zombie damage and loot from x0 to x5, horde size from x0.05 to x5, and morale from -100 to +100.
+- Changing a level or picking a preset clears the values fine-tuned under it, and says so with an Undo.
+- The main screen marks the levels that carry fine-tuned values.
+- Made for Survival Log 1.1.20151.
+
 ## 0.2.1
 
 - Presets you save now keep what you set for other mods under Other mods too, and loading one puts those values back. Presets saved before this version and the three that come with the mod leave other mods' values as they are.

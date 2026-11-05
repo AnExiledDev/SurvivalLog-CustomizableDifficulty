@@ -118,7 +118,7 @@ public class WorldRuleTests
 
         difficulty.ChangeWorldRule(OwnRules.IdOf("GroundLoot"), 99000, save, Tables.Distinct());
 
-        Assert.Equal(3, difficulty.World!.Rules.Get(Knobs.Find("GroundLoot")!));
+        Assert.Equal(5, difficulty.World!.Rules.Get(Knobs.Find("GroundLoot")!));
     }
 
     [Theory]
@@ -269,7 +269,7 @@ public class PrepMemoryTests
 
         Assert.Equal(7200, read.Get("save1"));
         Assert.Equal(-1800, read.Get("save2"));
-        Assert.Equal(14 * 3600, PrepMemory.Parse("{\"prepSeconds\":{\"x\":999999,\"y\":\"text\"}}").Get("x"));
+        Assert.Equal(38 * 3600, PrepMemory.Parse("{\"prepSeconds\":{\"x\":999999,\"y\":\"text\"}}").Get("x"));
         Assert.Equal(1, PrepMemory.Parse("{\"prepSeconds\":{\"x\":999999,\"y\":\"text\"}}").Count);
     }
 }
