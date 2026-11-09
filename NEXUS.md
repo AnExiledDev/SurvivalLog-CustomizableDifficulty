@@ -2,6 +2,8 @@ Name: Customizable Difficulty
 Summary: Set every number behind the six difficulty settings yourself, far past the game's four levels: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot. Each world keeps its own values through restarts, global defaults cover every other world, and you can save your own presets, in English and Chinese.
 
 Description (BBCode):
+[center][img]https://sldb.core-directive.com/media/notice/beta.png[/img][/center]
+
 Customizable Difficulty lets you set every value behind Survival Log's six difficulty settings yourself.
 
 [size=5]Main features[/size]
