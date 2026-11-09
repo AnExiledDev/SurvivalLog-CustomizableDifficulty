@@ -32,7 +32,7 @@
       intro: "<b>Pick a level for each setting, then drag any slider to set just that value.</b> The notches on a slider are the game's four levels; click one to snap to it. Everything here is saved with this world.",
       score: '<b>Score</b> follows the six levels. Fine-tuned values don\'t change it.',
       emptyBig: 'NOTHING CHANGED', emptyText: 'Every value matches its level.', emptyMods: 'No rule is set for this world. Every mod uses its own setting.',
-      tuned: '{n} fine-tuned', resetSection: 'Reset section \u21ba', fineNote: 'Fine-tuned. {level} gives {v}.', globalNote: 'Fine-tuned. Your global setting gives {v}.', fromGlobal: 'From your global setting, in place of {level}.', past: "Past the game's own levels.",
+      tuned: '{n} fine-tuned', resetSection: 'Reset section \u21ba', fineNote: 'Fine-tuned. {level} gives {v}.', globalNote: 'Fine-tuned. Your global setting gives {v}.', fromGlobal: 'From your global setting, in place of {level}.', past: "Past the game's levels.",
       hordeWarn: 'Above x2 can drop the frame rate.', prepRestart: 'After a game over, the next run counts from 12 h: {t} h.',
       follow: 'Follow level ({v})', wavesFollow: 'Follows the level: {v} at {level}.', milder: 'MILDER', harsher: 'HARSHER',
       modsSub: '{n} rules \u00b7 {s} set for this world', modsSub1: '{n} rule \u00b7 {s} set for this world', worldOnly: 'This world only. Global is {g}.', globalChip: 'Global \u00b7 {g}', usesGlobal: 'Uses the mod\'s own setting: {g}.',
@@ -409,7 +409,7 @@
     return knobs.filter(k => !same(presetValue(p, k), baseAt(k, p.levels[k.type - 1]))).length;
   }
 
-  // The game's own presets, as the screen lists them: picking one is that preset as it is, a base to fine-tune from.
+  // The game's presets, as the screen lists them: picking one is that preset as it is, a base to fine-tune from.
   function gamePresets() {
     return (screen.presets || []).filter(p => p && Array.isArray(p.levels) && p.levels.length === TYPES.length);
   }
@@ -1052,7 +1052,7 @@
   }
 
   // The window, rail, rows and controls copy the Mod Manager's look; the two additions to the game's screen copy the
-  // game's own buttons.
+  // game's buttons.
   const STYLE = `
 /* ---- on the game's screen ---- */
 .ds-tags { margin-bottom: 64px; }
@@ -1162,7 +1162,7 @@
 #cdx .empty { padding: 70px 40px; text-align: center; color: #777; }
 #cdx .empty .big { font-family: var(--display); font-size: 2rem; color: #555; letter-spacing: 3px; margin-bottom: 10px; }
 
-/* A section per difficulty setting: its title, the game's four levels, the game's own line for the level. */
+/* A section per difficulty setting: its title, the game's four levels, the game's line for the level. */
 #cdx .sec { margin-top: 26px; scroll-margin-top: 14px; }
 #cdx .sec.flash { animation: cdx-flash 1.1s ease-out; }
 @keyframes cdx-flash { from { background: rgba(143,199,191,0.14); } to { background: transparent; } }

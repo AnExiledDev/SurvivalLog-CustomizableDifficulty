@@ -4,12 +4,12 @@ Lets you set every number behind Survival Log's six difficulty settings yourself
 
 - **Each world keeps its own values.** What you set on the new-game screen is saved with that world and stays with it through every restart.
 - **Global defaults.** The same values can be set once in the mod's settings, for every world that has not set its own. A world started before the mod was installed follows them too.
-- **The game's presets as a base.** The panel lists the game's own presets (Fully Stocked, Standard Survival and the rest). Pick one to start from it, then fine-tune from there. Picking one clears the values you had fine-tuned, with an Undo.
+- **The game's presets as a base.** The panel lists the game's presets (Fully Stocked, Standard Survival and the rest). Pick one to start from it, then fine-tune from there. Picking one clears the values you had fine-tuned, with an Undo.
 - **Presets.** Save the levels and every value you set, other mods' values included, under a name, and load them again for the next new game. Loading a preset moves the game's level arrows to its levels. Three come with the mod: Builder (easier than Fully Stocked), Scavenger (short on supplies, with weak zombies) and Nightmare (harder than every setting at its hardest).
 - **Custom page.** While any value is fine-tuned, the screen shows its Custom page. Picking one of the game's presets with its arrows clears the fine-tuned values.
 - **Extra major horde waves** can be turned on or off on its own, instead of following Zombie Horde Intensity.
 - **Other mods' settings for each world.** With Exiled's Toolkit 0.17.0 or newer, the Fine-tune panel also lists the settings other mods let a world keep for itself, under Other mods. Pick a value there and the new world keeps it through every restart; leave it on Global and the world follows that mod's own setting.
-- The tutorial and the challenges always play with the game's own difficulty.
+- The tutorial and the challenges always play with the game's difficulty.
 - Your score is still worked out from the levels you picked, not from the values you set.
 
 ## The values
@@ -50,7 +50,7 @@ The save list's prep time left comes from `BepInEx\config\customizable-difficult
 
 ## Save safety
 
-The mod keeps a world's values in the save next to the game's own counters, where the game without the mod ignores them. Removing the mod leaves every save loadable, and the worlds go back to the game's own difficulty levels.
+The mod keeps a world's values in the save next to the game's counters, where the game without the mod ignores them. Removing the mod leaves every save loadable, and the worlds go back to the game's difficulty levels.
 
 ## Uninstall
 

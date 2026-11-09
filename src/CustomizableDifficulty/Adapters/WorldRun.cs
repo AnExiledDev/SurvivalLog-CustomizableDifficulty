@@ -117,7 +117,7 @@ internal sealed class WorldRun
     }
 
     /// <summary>
-    /// Sets or clears the extra-waves tag after the game's own code has set it from the level. Never clears it while a
+    /// Sets or clears the extra-waves tag after the game's code has set it from the level. Never clears it while a
     /// full horde is under way: the game would lose track of the waves it already planned.
     /// </summary>
     public void SyncWaves(BattleLogicWorld? world)

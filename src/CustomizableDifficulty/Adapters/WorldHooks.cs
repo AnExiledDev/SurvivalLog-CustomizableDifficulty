@@ -125,7 +125,7 @@ internal static class WorldHooks
         }
     }
 
-    /// <summary>The game's own sum (FillSaveInfoFromHistory), with the Prep Time change the save will really start with.</summary>
+    /// <summary>The game's sum (FillSaveInfoFromHistory), with the Prep Time change the save will really start with.</summary>
     private static void AfterSaveInfo(Data_Web_Save data, HistoryChild item)
     {
         try

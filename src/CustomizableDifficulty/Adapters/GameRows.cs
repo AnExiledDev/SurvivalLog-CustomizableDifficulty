@@ -6,7 +6,7 @@ using GameCore.HotUpdate;
 namespace CustomizableDifficulty.Adapters;
 
 /// <summary>
-/// The game's 24 difficulty rows. The game's own values are copied the first time the table is seen, before the mod
+/// The game's 24 difficulty rows. The game's values are copied the first time the table is seen, before the mod
 /// writes any, and copied again only when the game loads a new table (a new dictionary), so a row the mod wrote is never
 /// taken for the game's value.
 /// </summary>

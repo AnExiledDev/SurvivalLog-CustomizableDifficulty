@@ -36,7 +36,7 @@ public sealed class PrepMemory
 
     /// <summary>
     /// The change in seconds the save list should add to the game's prep time for a save: the world's own value, then
-    /// the global default; null when neither is set, so the game's own text, worked out from the level, is right.
+    /// the global default; null when neither is set, so the game's text, worked out from the level, is right.
     /// </summary>
     public int? ShownDelta(string? file, Rules global) => (Get(file) ?? global.Get(Knobs.Prep)) is { } raw ? (int)raw : null;
 

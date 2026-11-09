@@ -38,7 +38,7 @@
   <!-- What the Mod Manager's Mods screen shows about this mod. -->
   <ItemGroup>
     <AssemblyMetadata Include="ModManager.Name" Value="Customizable Difficulty&#10;自定义难度" />
-    <AssemblyMetadata Include="ModManager.Description" Value="Fine-tune every value behind the game's six difficulty settings, past the game's own limits, for each new world. Values are saved with the world and kept through restarts, and you can save your own presets.&#10;微调游戏六项难度设置背后的每个数值，可超出游戏原本的范围，每个新存档单独设置。数值随存档保存，重开本轮也会保留，还可以保存自己的预设。" />
+    <AssemblyMetadata Include="ModManager.Description" Value="Fine-tune every value behind the game's six difficulty settings, past the game's limits, for each new world. Values are saved with the world and kept through restarts, and you can save your own presets.&#10;微调游戏六项难度设置背后的每个数值，可超出游戏原本的范围，每个新存档单独设置。数值随存档保存，重开本轮也会保留，还可以保存自己的预设。" />
     <AssemblyMetadata Include="ModManager.Author" Value="AnExiledDev" />
     <AssemblyMetadata Include="ModManager.Category" Value="Gameplay" />
     <AssemblyMetadata Include="ModManager.GameVersion" Value="1.1.20151" />

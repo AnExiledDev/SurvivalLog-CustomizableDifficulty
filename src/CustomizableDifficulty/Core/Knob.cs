@@ -51,7 +51,7 @@ public sealed record Knob(string Key, int Type, int Slot, KnobShape Shape, doubl
 
 /// <summary>
 /// The thirteen values the game's difficulty sets, in the order the screen shows them. Each slider goes as far as the
-/// game's own code takes the value: prep time totals at least 30 minutes, hunger never turns into a gain, morale never
+/// game's code takes the value: prep time totals at least 30 minutes, hunger never turns into a gain, morale never
 /// aims below 0, a horde of 0 counts as 1, crawlers are a share, and the weather values are chances.
 /// </summary>
 public static class Knobs
@@ -113,6 +113,6 @@ public static class Knobs
         return level is >= 1 and <= Levels ? level : StandardLevel;
     }
 
-    /// <summary>The game's own rule: extra major horde waves at Zombie Horde Intensity 3 or 4.</summary>
+    /// <summary>The game's rule: extra major horde waves at Zombie Horde Intensity 3 or 4.</summary>
     public static bool LevelGivesExtraWaves(IReadOnlyList<int>? levels) => LevelOf(levels, HordeType) >= 3;
 }

@@ -45,7 +45,7 @@ public class KnobTests
     public void Extra_waves_follow_horde_level_three_and_up(int[] levels, bool expected) =>
         Assert.Equal(expected, Knobs.LevelGivesExtraWaves(levels));
 
-    // Past these the game's own code breaks or ignores the value.
+    // Past these the game's code breaks or ignores the value.
     [Theory]
     [InlineData("PrepHours", -9.5, 38)]
     [InlineData("HungerSpeed", 0, 5)]
