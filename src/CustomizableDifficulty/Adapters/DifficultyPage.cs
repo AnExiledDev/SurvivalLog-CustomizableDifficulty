@@ -1,9 +1,8 @@
 using System;
 using System.IO;
 using CustomizableDifficulty.Core;
-using ExiledToolkit.Game;
 using ExiledToolkit.Kit;
-using GameCore.HotUpdate.ReduxUI;
+using ExiledToolkit.Web;
 
 namespace CustomizableDifficulty.Adapters;
 
@@ -24,7 +23,7 @@ internal sealed class DifficultyPage
     private bool _wasInstalled;
     private string? _lastFailure;
 
-    /// <param name="data">Builds the panel's data; called only when the script is being handed it.</param>
+    /// <param name="data">Builds the panel's data; called only when the script is being sent.</param>
     public DifficultyPage(Func<string> data, Action<string> log)
     {
         _data = data;
@@ -48,27 +47,13 @@ internal sealed class DifficultyPage
 
         if (send == PageSend.Nothing) return;
 
-        var webView = GameSingleton.Existing<ReduxUISystem>()?.GetWebUILayer()?.canvasWebViewPrefab?.WebView;
-
-        if (webView == null)
-        {
-            _loop.NotSent(now);
-
-            return;
-        }
-
         var javaScript = send == PageSend.Install ? PageCalls.Install(Script(), _data()) : PageCalls.Probe;
-        var call = _replies.Open();
 
-        try
-        {
-            webView.ExecuteJavaScript(javaScript, (Action<string>)(result => _replies.Offer(call, result ?? "")));
-        }
-        catch (Exception ex)
-        {
-            _loop.NotSent(now);
-            Fail(ex.Message);
-        }
+        if (WebUi.TryRun(javaScript, _replies, out var failure)) return;
+
+        _loop.NotSent(now);
+
+        if (failure != null) Fail(failure.Message);
     }
 
     /// <summary>Anything but the expected answers is an install failure worth one line, once per distinct text.</summary>

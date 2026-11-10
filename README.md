@@ -60,7 +60,7 @@ Delete `CustomizableDifficulty.dll` from the `BepInEx\plugins` folder. For a cle
 
 - Survival Log 1.1.20719.
 - BepInEx for Survival Log.
-- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.19.0 or newer. Customizable Difficulty does not load without it. It applies settings changed on the Mod Manager's Mods screen without restarting the game, lets other mods' settings be kept for each world, and lets a world's values be changed while playing.
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.20.0 or newer. Customizable Difficulty does not load without it. It applies settings changed on the Mod Manager's Mods screen without restarting the game, lets other mods' settings be kept for each world, and lets a world's values be changed while playing.
 
 ## Install
 

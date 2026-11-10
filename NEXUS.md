@@ -31,7 +31,7 @@ This is an early test build.
 [list]
 [*]Survival Log 1.1.20719. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Customizable Difficulty does not load without it. It applies settings changed on the Mod Manager's Mods screen without restarting the game, lets other mods' settings be kept for each world, and lets a world's values be changed while playing. Install it the same way as BepInEx: download its zip and extract it into the game folder.[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.20.0 or newer. Customizable Difficulty does not load without it. It applies settings changed on the Mod Manager's Mods screen without restarting the game, lets other mods' settings be kept for each world, and lets a world's values be changed while playing. Install it the same way as BepInEx: download its zip and extract it into the game folder.[/*]
 [/list]
 
 [size=5]简体中文[/size]
@@ -62,5 +62,5 @@ This is an early test build.
 [list]
 [*]Survival Log 1.1.20719。游戏更新后，在模组更新前可能无法使用。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 或更新版本。没有它本模组不会加载。它让在 Mod Manager 的「模组」界面修改的设置无需重启游戏即可生效，让其他模组的设置可以按存档保存，也让游戏中可以修改存档数值。安装方式和 BepInEx 一样：下载它的压缩包并解压到游戏目录。[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.20.0 或更新版本。没有它本模组不会加载。它让在 Mod Manager 的「模组」界面修改的设置无需重启游戏即可生效，让其他模组的设置可以按存档保存，也让游戏中可以修改存档数值。安装方式和 BepInEx 一样：下载它的压缩包并解压到游戏目录。[/*]
 [/list]
