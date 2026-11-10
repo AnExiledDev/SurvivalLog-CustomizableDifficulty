@@ -1,17 +1,15 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Runtime.CompilerServices;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
 using CustomizableDifficulty.Core;
+using ExiledToolkit;
 
 namespace CustomizableDifficulty.Adapters;
 
 /// <summary>
-/// The Toolkit's world rules (Toolkit 0.17.0 or newer): this mod keeps every world's values in its save and plays
-/// them through the Toolkit as the world starts. Without the Toolkit, or with an older one, every call does nothing
-/// and the mod's own values still work. Only the NoInlining methods name a Toolkit type, so the mod loads without it.
+/// The Toolkit's world rules: this mod keeps every world's values in its save and plays them through the Toolkit as
+/// the world starts.
 /// </summary>
 internal sealed class WorldLink
 {
@@ -20,43 +18,37 @@ internal sealed class WorldLink
 
     private readonly Action<string> _log;
     private readonly Dictionary<string, ConfigEntryBase> _byId = new();
-    private bool _isOff;
 
     public WorldLink(Action<string> log)
     {
         _log = log;
-        _isOff = !OptionalLive.IsToolkitInstalled;
     }
 
-    public bool IsOn => !_isOff;
-
     /// <summary>Calls <paramref name="changed"/> each time a world value is set or cleared while a world plays.</summary>
-    public void Listen(Action<string, int?> changed) => Try(() => ListenWithToolkit(changed));
+    public void Listen(Action<string, int?> changed) => WorldRules.WorldValueChanged += changed;
 
     public void Begin(IReadOnlyDictionary<string, int> values)
     {
-        var played = Try(() => BeginWithToolkit(values));
+        var played = WorldRules.Begin(values);
 
-        if (IsOn && values.Count > 0) _log($"world rules: {played} of the {values.Count} this world sets are in play");
+        if (values.Count > 0) _log($"world rules: {played} of the {values.Count} this world sets are in play");
     }
 
-    public void End() => Try(EndWithToolkit);
+    public void End() => WorldRules.End();
 
-    /// <summary>The global value the cfg holds, even while the world plays its own; the entry's value without the Toolkit.</summary>
-    public string GlobalValue(ConfigEntryBase entry) => (IsOn ? Try(() => GlobalWithToolkit(entry)) : null) ?? entry.GetSerializedValue();
+    /// <summary>The global value the cfg holds, even while the world plays its own.</summary>
+    public string GlobalValue(ConfigEntryBase entry) => WorldRules.GlobalValue(entry) ?? entry.GetSerializedValue();
 
-    /// <summary>Every other mod's world rule, for the new-game panel. Empty without the Toolkit.</summary>
+    /// <summary>Every other mod's world rule, for the new-game panel.</summary>
     public List<OtherRule> Others()
     {
         var rules = new List<OtherRule>();
 
-        if (!IsOn || Try(AllWithToolkit) is not { } entries) return rules;
-
         _byId.Clear();
 
-        foreach (var entry in entries)
+        foreach (var entry in WorldRules.All())
         {
-            if (Try(() => IdWithToolkit(entry)) is not { } id || OwnRules.IsOwn(id)) continue;
+            if (WorldRules.IdOf(entry) is not { } id || OwnRules.IsOwn(id)) continue;
 
             _byId[id] = entry;
             rules.Add(Describe(id, entry));
@@ -70,13 +62,7 @@ internal sealed class WorldLink
     {
         stored = 0;
 
-        if (!IsOn || !_byId.TryGetValue(id, out var entry)) return false;
-
-        var (ok, number) = Try(() => EncodeWithToolkit(entry, serialized));
-
-        stored = number;
-
-        return ok;
+        return _byId.TryGetValue(id, out var entry) && WorldRules.TryEncode(entry, serialized, out stored);
     }
 
     private static OtherRule Describe(string id, ConfigEntryBase entry)
@@ -114,54 +100,5 @@ internal sealed class WorldLink
         }
 
         return new OtherRule(id, mod, entry.Definition.Section, entry.Definition.Key, entry.Description.Description ?? "", kind, choices, entry.GetSerializedValue(), min, max);
-    }
-
-    private T? Try<T>(Func<T> call)
-    {
-        if (_isOff) return default;
-
-        try
-        {
-            return call();
-        }
-        catch (Exception ex) when (ex is TypeLoadException or MissingMethodException or MissingFieldException or FileNotFoundException or FileLoadException)
-        {
-            _isOff = true;
-            _log("Exiled's Toolkit is older than 0.17.0, so other mods' world settings are off: " + ex.Message);
-
-            return default;
-        }
-    }
-
-    private void Try(Action call) => Try(() =>
-    {
-        call();
-        return true;
-    });
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void ListenWithToolkit(Action<string, int?> changed) => ExiledToolkit.WorldRules.WorldValueChanged += changed;
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static int BeginWithToolkit(IReadOnlyDictionary<string, int> values) => ExiledToolkit.WorldRules.Begin(values);
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void EndWithToolkit() => ExiledToolkit.WorldRules.End();
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static string? GlobalWithToolkit(ConfigEntryBase entry) => ExiledToolkit.WorldRules.GlobalValue(entry);
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static IReadOnlyList<ConfigEntryBase> AllWithToolkit() => ExiledToolkit.WorldRules.All();
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static string? IdWithToolkit(ConfigEntryBase entry) => ExiledToolkit.WorldRules.IdOf(entry);
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static (bool Ok, int Stored) EncodeWithToolkit(ConfigEntryBase entry, string serialized)
-    {
-        var ok = ExiledToolkit.WorldRules.TryEncode(entry, serialized, out var stored);
-
-        return (ok, stored);
     }
 }

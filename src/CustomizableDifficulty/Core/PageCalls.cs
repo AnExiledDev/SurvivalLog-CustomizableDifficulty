@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 using System.Text.Json.Nodes;
+using ExiledToolkit.Web;
 
 namespace CustomizableDifficulty.Core;
 
@@ -38,34 +37,7 @@ public static class PageCalls
 
     /// <summary>Runs the panel script inside the frame, so it sees the screen's own state, then hands it its data.</summary>
     public static string Install(string script, string data) =>
-        Wrap($"if(!{Api})w.eval({Quote(script)});if(!{Api})return 'install left nothing';{Api}.init({data});return '{PageAnswer.Ok}';");
-
-    /// <summary>A JavaScript string literal that no quote, backslash, line break or "&lt;/script&gt;" can end early.</summary>
-    public static string Quote(string text)
-    {
-        var literal = new StringBuilder(text.Length + 2).Append('"');
-
-        foreach (var c in text)
-        {
-            switch (c)
-            {
-                case '"':
-                    literal.Append("\\\"");
-                    break;
-                case '\\':
-                    literal.Append("\\\\");
-                    break;
-                case < ' ' or '\u2028' or '\u2029' or '<':
-                    literal.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
-                    break;
-                default:
-                    literal.Append(c);
-                    break;
-            }
-        }
-
-        return literal.Append('"').ToString();
-    }
+        Wrap($"if(!{Api})w.eval({JsText.Literal(script)});if(!{Api})return 'install left nothing';{Api}.init({data});return '{PageAnswer.Ok}';");
 
     private static string Wrap(string body) => "(function(){try{" + FindFrame + body + "}catch(e){return 'error: '+e;}})()";
 }

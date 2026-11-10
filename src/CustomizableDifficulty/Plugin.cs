@@ -5,16 +5,19 @@ using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
 using CustomizableDifficulty.Adapters;
 using CustomizableDifficulty.Core;
+using ExiledToolkit.Game;
+using ExiledToolkit.Web;
 using HarmonyLib;
 
 namespace CustomizableDifficulty;
 
 [BepInPlugin(Guid, "Customizable Difficulty", Version)]
-[BepInDependency(OptionalLive.ToolkitGuid, BepInDependency.DependencyFlags.SoftDependency)]
+[BepInDependency(ToolkitGuid, ">=0.19.0")]
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
-    private const string Version = "0.3.1";
+    private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
+    private const string Version = "0.3.2";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
 
@@ -28,6 +31,7 @@ public sealed class Plugin : BasePlugin
     private bool _usedGlobal;
     private DifficultyPage _page = null!;
     private PresetFile _presets = null!;
+    private PageMailbox _messages = null!;
 
     public override void Load()
     {
@@ -45,16 +49,14 @@ public sealed class Plugin : BasePlugin
 
         Write($"===== Customizable Difficulty {Version} started");
 
-        if (!OptionalLive.IsToolkitInstalled) Write(OptionalLive.MissingNote);
-
         WorldHooks.Apply(harmony, _run, _prep.Memory, Write);
-        PageMessages.Apply(harmony, Write);
+        _messages = PageInbox.Listen(PageCommand.Prefix);
 
         var watched = new List<ConfigEntryBase> { _extraWaves, _openFineTune };
 
         foreach (var (_, entry) in _globalEntries) watched.Add(entry);
 
-        OptionalLive.Watch(UseGlobal, watched.ToArray());
+        ExiledToolkit.LiveSettings.Watch(UseGlobal, watched.ToArray());
 
         Ticker.Tick = Tick;
         Ticker.Log = Write;
@@ -133,7 +135,7 @@ public sealed class Plugin : BasePlugin
 
     private void Tick()
     {
-        while (PageMessages.TryTake(out var command)) Handle(command);
+        while (_messages.TryTake(out var message)) Handle(PageCommand.Parse(message));
 
         _run.TakeChanges();
         _presets.ReportFailure();
@@ -180,5 +182,9 @@ public sealed class Plugin : BasePlugin
         return stored;
     }
 
-    private void Write(string message) => Log.LogInfo(message);
+    private void Write(string message)
+    {
+        if (HookFailure.Is(message)) Log.LogError(message);
+        else Log.LogInfo(message);
+    }
 }

@@ -1,5 +1,3 @@
-using System.Threading;
-
 namespace CustomizableDifficulty.Core;
 
 public enum PageSend
@@ -93,29 +91,4 @@ public sealed class PageLoop
         IsInstalled = answer == PageAnswer.Ok;
         _isInstallWanted = answer == PageAnswer.Missing;
     }
-}
-
-/// <summary>
-/// Holds the page's answer to the call now out. An answer to an older call is dropped instead of being taken for the
-/// newer call's. Safe to offer to from the web view's callback.
-/// </summary>
-public sealed class ReplySlot
-{
-    private int _current;
-    private string? _reply;
-
-    public int Open()
-    {
-        var call = Interlocked.Increment(ref _current);
-        Interlocked.Exchange(ref _reply, null);
-
-        return call;
-    }
-
-    public void Offer(int call, string reply)
-    {
-        if (call == Volatile.Read(ref _current)) Interlocked.Exchange(ref _reply, reply);
-    }
-
-    public string? Take() => Interlocked.Exchange(ref _reply, null);
 }

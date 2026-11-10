@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CustomizableDifficulty.Core;
+using ExiledToolkit.Game;
 using GameCore.HotUpdate;
 
 namespace CustomizableDifficulty.Adapters;

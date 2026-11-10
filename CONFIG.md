@@ -1,10 +1,10 @@
 # Customizable Difficulty settings
 
-Settings live in `BepInEx\config\com.dev.survivallog.customizabledifficulty.cfg`, created the first time the game starts with the mod. Change them in game on the Mod Manager's Mods screen, where they take effect at once, or edit the file while the game is closed. Delete the file to get the defaults back. Without Exiled's Toolkit installed, changes made on the Mods screen take effect at the next game start instead.
+Settings live in `BepInEx\config\com.dev.survivallog.customizabledifficulty.cfg`, created the first time the game starts with the mod. Change them in game on the Mod Manager's Mods screen, where they take effect at once, or edit the file while the game is closed. Delete the file to get the defaults back.
 
 ## Global
 
-The global defaults, for every world that has not set its own value on the new-game screen, worlds started before the mod was installed included. With Exiled's Toolkit 0.17.0 or newer, each of these can also be set for the running world alone on the Mod Manager's Mods screen; the file keeps the global value. Leave a setting blank to follow the difficulty level picked for that world. A value outside the slider's limits is brought inside them.
+The global defaults, for every world that has not set its own value on the new-game screen, worlds started before the mod was installed included. Each of these can also be set for the running world alone on the Mod Manager's Mods screen; the file keeps the global value. Leave a setting blank to follow the difficulty level picked for that world. A value outside the slider's limits is brought inside them.
 
 | Setting | Default | What it does |
 | --- | --- | --- |

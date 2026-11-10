@@ -135,11 +135,11 @@ public class TextTests
     public void Malformed_messages_are_unknown(string message) => Assert.IsType<PageCommand.Unknown>(PageCommand.Parse(message));
 
     [Fact]
-    public void Quote_cannot_be_ended_early()
+    public void The_panel_script_cannot_end_the_install_call_early()
     {
-        var quoted = PageCalls.Quote("a\"b\\c\n</script>" + (char)0x2028);
+        var install = PageCalls.Install("a\"b\\c\n</script>" + (char)0x2028, "{}");
 
-        Assert.Equal("\"a\\\"b\\\\c\\u000a\\u003c/script>\\u2028\"", quoted);
+        Assert.Contains("w.eval(\"a\\\"b\\\\c\\u000a\\u003c/script>\\u2028\")", install);
     }
 
     [Fact]

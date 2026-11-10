@@ -74,17 +74,4 @@ public class PageLoopTests
 
         Assert.False(loop.IsInstalled);
     }
-
-    [Fact]
-    public void A_late_answer_to_an_old_call_is_dropped()
-    {
-        var slot = new ReplySlot();
-        var old = slot.Open();
-        var now = slot.Open();
-
-        slot.Offer(old, "ok");
-        Assert.Null(slot.Take());
-        slot.Offer(now, "ok");
-        Assert.Equal("ok", slot.Take());
-    }
 }

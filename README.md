@@ -8,7 +8,7 @@ Lets you set every number behind Survival Log's six difficulty settings yourself
 - **Presets.** Save the levels and every value you set, other mods' values included, under a name, and load them again for the next new game. Loading a preset moves the game's level arrows to its levels. Three come with the mod: Builder (easier than Fully Stocked), Scavenger (short on supplies, with weak zombies) and Nightmare (harder than every setting at its hardest).
 - **Custom page.** While any value is fine-tuned, the screen shows its Custom page. Picking one of the game's presets with its arrows clears the fine-tuned values.
 - **Extra major horde waves** can be turned on or off on its own, instead of following Zombie Horde Intensity.
-- **Other mods' settings for each world.** With Exiled's Toolkit 0.17.0 or newer, the Fine-tune panel also lists the settings other mods let a world keep for itself, under Other mods. Pick a value there and the new world keeps it through every restart; leave it on Global and the world follows that mod's own setting.
+- **Other mods' settings for each world.** The Fine-tune panel also lists the settings other mods let a world keep for itself, under Other mods. Pick a value there and the new world keeps it through every restart; leave it on Global and the world follows that mod's own setting.
 - The tutorial and the challenges always play with the game's difficulty.
 - Your score is still worked out from the levels you picked, not from the values you set.
 
@@ -36,13 +36,13 @@ A negative chance of harsher weather is a chance the weather turns milder instea
 
 ## Changing values during a run
 
-A world's own values are set on the new-game screen. With Exiled's Toolkit 0.17.0 or newer, they can also be changed while playing on the Mod Manager's Mods screen, for that world alone, and set back to global there. A change to the global defaults reaches a running world at once for every value that world did not set itself, except two: starting money is paid at the start of a run and prep time is worked out when the countdown starts, so a change to either applies from the next restart.
+A world's own values are set on the new-game screen. They can also be changed while playing on the Mod Manager's Mods screen, for that world alone, and set back to global there. A change to the global defaults reaches a running world at once for every value that world did not set itself, except two: starting money is paid at the start of a run and prep time is worked out when the countdown starts, so a change to either applies from the next restart.
 
 On the Fine-tune panel, Esc closes the panel and Enter saves the preset name you typed. Neither does anything while the panel is closed.
 
 ## Settings
 
-Settings live in `BepInEx\config\com.dev.survivallog.customizabledifficulty.cfg`, created the first time the game starts with the mod. Change them in game on the Mod Manager's Mods screen, or edit the file while the game is closed. See [CONFIG.md](CONFIG.md) for every setting. Without Exiled's Toolkit installed, changes made on the Mods screen take effect at the next game start instead.
+Settings live in `BepInEx\config\com.dev.survivallog.customizabledifficulty.cfg`, created the first time the game starts with the mod. Change them in game on the Mod Manager's Mods screen, or edit the file while the game is closed. See [CONFIG.md](CONFIG.md) for every setting.
 
 Presets are kept in `BepInEx\config\customizable-difficulty-presets.json`. A preset you save also keeps what you set for other mods under Other mods; loading it puts back the values of those mods that are still installed.
 
@@ -58,10 +58,11 @@ Delete `CustomizableDifficulty.dll` from the `BepInEx\plugins` folder. For a cle
 
 ## Requirements
 
-- Survival Log 1.1.20151.
+- Survival Log 1.1.20719.
 - BepInEx for Survival Log.
-- Optional: [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.4.0 or newer. With it, settings changed on the Mod Manager's Mods screen take effect without restarting the game. Without it, they take effect at the next game start. Other mods' settings for each world, and changing a world's values while playing, need 0.17.0 or newer.
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.19.0 or newer. Customizable Difficulty does not load without it. It applies settings changed on the Mod Manager's Mods screen without restarting the game, lets other mods' settings be kept for each world, and lets a world's values be changed while playing.
 
 ## Install
 
-Copy `CustomizableDifficulty.dll` into `BepInEx/plugins`.
+1. Install Exiled's Toolkit. Download `ExiledToolkit-x.y.z.zip` from [its latest release](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/survivallog/mods/61), and extract it into the game folder (the folder with `SurvivalLog.exe`).
+2. Copy `CustomizableDifficulty.dll` into `BepInEx/plugins`.

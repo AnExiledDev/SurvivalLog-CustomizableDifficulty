@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Now uses Exiled's Toolkit for its shared parts, so it needs Exiled's Toolkit 0.19.0 or newer.
+- Made for Survival Log 1.1.20719.
+
 ## 0.3.1
 
 - In the Fine-tune panel's tab for other mods, each mod's settings are now grouped under the cfg sections they come from (Combat, Unlocks and so on), instead of all sitting under one heading.

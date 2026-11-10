@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CustomizableDifficulty.Core;
+using ExiledToolkit.Game;
 using GameCore.HotUpdate;
 using GameCore.HotUpdate.Battle.Logic;
 using GameCore.HotUpdate.ReduxUI;
@@ -17,43 +18,33 @@ namespace CustomizableDifficulty.Adapters;
 /// </summary>
 internal static class WorldHooks
 {
+    private const string NewGameLevels = "reading the new game levels";
+    private const string WorldStart = "starting a world";
+    private const string Waves = "setting the extra major horde waves";
+    private const string WorldClose = "closing a world";
+    private const string SaveListPrep = "showing the prep time in the save list";
+
     private static WorldRun? _run;
     private static PrepMemory? _prep;
-    private static Action<string> _log = _ => { };
+    private static PatchKit? _hooks;
     private static GameMode _mode;
     private static int _levelsBefore;
     private static bool _isNewGame;
-    private static readonly HashSet<string> Reported = new();
 
     public static void Apply(Harmony harmony, WorldRun run, PrepMemory prep, Action<string> log)
     {
         _run = run;
         _prep = prep;
-        _log = log;
 
-        Patch(harmony, AccessTools.Method(typeof(BattleLogicWorld), nameof(BattleLogicWorld.Initialize)), nameof(BeforeInitialize), null, "world start");
-        Patch(harmony, AccessTools.Method(typeof(DifficultySelectContext), nameof(DifficultySelectContext.TryConsume)), nameof(BeforeLevels), nameof(AfterLevels), "new game levels");
-        Patch(harmony, AccessTools.Method(typeof(ChallengeSetupContext), nameof(ChallengeSetupContext.TryConsume)), null, nameof(AfterChallenge), "world start");
-        Patch(harmony, AccessTools.Method(typeof(BattleLogicWorld), nameof(BattleLogicWorld.StartBattle)), null, nameof(AfterWaves), "extra major horde waves");
-        Patch(harmony, AccessTools.Method(typeof(BattleLogicWorld), "ApplySiegeWavesTag"), null, nameof(AfterWaves), "extra major horde waves");
-        Patch(harmony, AccessTools.Method(typeof(BattleLogicWorld), "OnDestroy"), null, nameof(AfterDestroy), "world close");
-        Patch(harmony, AccessTools.Method(typeof(Reducer_Web_MainUI), "FillSaveInfoFromHistory"), null, nameof(AfterSaveInfo), "prep time in the save list");
-    }
+        var hooks = _hooks = new PatchKit(harmony, log);
 
-    private static void Patch(Harmony harmony, System.Reflection.MethodBase? target, string? prefix, string? postfix, string what)
-    {
-        try
-        {
-            if (target == null) throw new MissingMethodException("not found");
-
-            harmony.Patch(target,
-                prefix: prefix == null ? null : new HarmonyMethod(typeof(WorldHooks), prefix),
-                postfix: postfix == null ? null : new HarmonyMethod(typeof(WorldHooks), postfix));
-        }
-        catch (Exception ex)
-        {
-            _log($"could not hook {target?.DeclaringType?.Name}.{target?.Name} ({what} will not work): {ex.Message}");
-        }
+        hooks.Patch(typeof(WorldHooks), typeof(BattleLogicWorld), nameof(BattleLogicWorld.Initialize), prefix: nameof(BeforeInitialize), consequence: "world start will not work");
+        hooks.Patch(typeof(WorldHooks), typeof(DifficultySelectContext), nameof(DifficultySelectContext.TryConsume), prefix: nameof(BeforeLevels), postfix: nameof(AfterLevels), consequence: "new game levels will not work");
+        hooks.Patch(typeof(WorldHooks), typeof(ChallengeSetupContext), nameof(ChallengeSetupContext.TryConsume), postfix: nameof(AfterChallenge), consequence: "world start will not work");
+        hooks.Patch(typeof(WorldHooks), typeof(BattleLogicWorld), nameof(BattleLogicWorld.StartBattle), postfix: nameof(AfterWaves), consequence: "extra major horde waves will not work");
+        hooks.Patch(typeof(WorldHooks), typeof(BattleLogicWorld), "ApplySiegeWavesTag", postfix: nameof(AfterWaves), consequence: "extra major horde waves will not work");
+        hooks.Patch(typeof(WorldHooks), typeof(BattleLogicWorld), "OnDestroy", postfix: nameof(AfterDestroy), consequence: "world close will not work");
+        hooks.Patch(typeof(WorldHooks), typeof(Reducer_Web_MainUI), "FillSaveInfoFromHistory", postfix: nameof(AfterSaveInfo), consequence: "prep time in the save list will not work");
     }
 
     private static void BeforeInitialize(GameMode gameMode) => _mode = gameMode;
@@ -67,7 +58,7 @@ internal static class WorldHooks
         }
         catch (Exception ex)
         {
-            ReportOnce("new game levels", ex);
+            _hooks?.Fail(NewGameLevels, ex);
         }
     }
 
@@ -80,7 +71,7 @@ internal static class WorldHooks
         }
         catch (Exception ex)
         {
-            ReportOnce("new game levels", ex);
+            _hooks?.Fail(NewGameLevels, ex);
         }
     }
 
@@ -97,7 +88,7 @@ internal static class WorldHooks
         }
         catch (Exception ex)
         {
-            ReportOnce("world start", ex);
+            _hooks?.Fail(WorldStart, ex);
         }
     }
 
@@ -109,7 +100,7 @@ internal static class WorldHooks
         }
         catch (Exception ex)
         {
-            ReportOnce("extra major horde waves", ex);
+            _hooks?.Fail(Waves, ex);
         }
     }
 
@@ -121,7 +112,7 @@ internal static class WorldHooks
         }
         catch (Exception ex)
         {
-            ReportOnce("world close", ex);
+            _hooks?.Fail(WorldClose, ex);
         }
     }
 
@@ -141,7 +132,7 @@ internal static class WorldHooks
         }
         catch (Exception ex)
         {
-            ReportOnce("prep time in the save list", ex);
+            _hooks?.Fail(SaveListPrep, ex);
         }
     }
 
@@ -156,10 +147,5 @@ internal static class WorldHooks
         for (var i = 0; i < levels.Count; i++) copy.Add(levels[i]);
 
         return copy;
-    }
-
-    private static void ReportOnce(string what, Exception ex)
-    {
-        if (Reported.Add(what)) _log($"{what} failed (reported once): {ex}");
     }
 }

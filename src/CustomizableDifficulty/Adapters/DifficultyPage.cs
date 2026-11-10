@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using CustomizableDifficulty.Core;
+using ExiledToolkit.Game;
+using ExiledToolkit.Kit;
 using GameCore.HotUpdate.ReduxUI;
 
 namespace CustomizableDifficulty.Adapters;
