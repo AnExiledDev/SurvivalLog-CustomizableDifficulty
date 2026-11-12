@@ -103,11 +103,11 @@ public class EndlessTests
             new List<int> { 10, 0, 20, 0, 99 },
             new List<int> { 0, 0, 0, 0, 0 }
         };
-        var zombies = new Dictionary<int, int> { [10] = 5, [20] = 10 };
+        var zombies = new Dictionary<int, int> { [10] = 10, [20] = 20 };
 
         var ratios = Endless.SizeRatios(patterns, zombies);
 
-        // The first tier has no pattern, so the second is the base: 1 zombie a day. The third brings 15 over 5 days
+        // The first tier has no pattern, so the second is the base: 2 zombies a day. The third brings 30 over 5 days
         // (template 99 is unknown and counts none), the fourth only calm days.
         Assert.Equal(new[] { 0.0, 1, 3, 0 }, ratios);
     }
