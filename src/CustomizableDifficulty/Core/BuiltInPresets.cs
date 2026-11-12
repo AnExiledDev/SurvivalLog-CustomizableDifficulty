@@ -21,16 +21,16 @@ public static class BuiltInPresets
     public static readonly IReadOnlyList<BuiltInPreset> All = new[]
     {
         Make("Builder", "安心建造",
-            "For building and the stories: lots of money and prep time, gentle zombies, calm weather, double loot.",
-            "适合安心建造和看故事：资金和准备时间充足，丧尸温和，天气平稳，物资翻倍。", new[] { 1, 1, 1, 1, 1, 1 }, false,
+            "For building and playing the story: lots of money and prep time, weak zombies, calm weather and double loot.",
+            "适合安心建造和玩剧情：资金和准备时间充足，丧尸很弱，天气平稳，物资翻倍。", new[] { 1, 1, 1, 1, 1, 1 }, false,
             3, 3, 0.5, 20, 1.5, 1.5, 0.35, 0.5, 0.5, -0.75, 0.75, 2, 2),
         Make("Scavenger", "拾荒求生",
             "Weak zombies, but half the money, fast hunger and thin loot. Every trip out counts.",
             "丧尸较弱，但资金减半、饿得快、物资稀少。每次出门都要算好。", new[] { 3, 2, 4, 1, 3, 4 }, false,
             0.5, 0, 1.5, -10, 0.75, 0.75, 0.6, 0.6, 0.5, 0.5, 0, 0.4, 0.6),
         Make("Nightmare", "噩梦",
-            "Every level at its worst and past it: 5.5 h to prepare, hordes at double strength, no healing on its own.",
-            "所有档位最难并且更难：只有 5.5 小时准备，尸潮强度翻倍，生命不会自愈。", new[] { 4, 4, 4, 4, 4, 4 }, true,
+            "Every level at its worst and past it: 5.5 h to prepare, hordes at double strength, and health never comes back on its own.",
+            "所有档位最难，还要更难：只有 5.5 小时准备，尸潮强度翻倍，生命不会自己恢复。", new[] { 4, 4, 4, 4, 4, 4 }, true,
             0.2, -4.5, 1.75, -35, 0, 0.25, 2, 2, 1, 1, 0, 0.35, 0.35)
     };
 

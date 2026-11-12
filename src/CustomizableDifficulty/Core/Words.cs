@@ -26,7 +26,7 @@ public static class Words
         ("saved", "Preset saved", "预设已保存"),
         ("deleted", "Preset deleted", "预设已删除"),
         ("builtIn", "Built in", "内置"),
-        ("nameTaken", "That name belongs to a built-in preset.", "这个名称属于内置预设。"),
+        ("nameTaken", "A built-in preset already has that name.", "已有内置预设使用这个名称。"),
         ("full", "Too many presets. Delete one first.", "预设太多了，请先删除一个。"),
         ("copyCode", "Copy code", "复制代码"),
         ("pasteCode", "Paste code", "粘贴代码"),
@@ -39,12 +39,12 @@ public static class Words
         ("codeNotACode", "That isn't a preset code. Use Copy code on a preset to make one.", "这不是预设代码。在预设上点「复制代码」即可生成。"),
         ("codeModManager", "That is a Mod Manager profile code. Paste it on the Mods screen.", "这是 Mod Manager 的配置方案代码，请粘贴到「模组」界面。"),
         ("codeBroken", "This code is broken or cut short. Copy it again.", "这个代码已损坏或不完整，请重新复制。"),
-        ("codeTooBig", "This code is too big to be a preset.", "这个代码太大，不可能是预设。"),
+        ("codeTooBig", "This code is too long to be a preset code.", "这个代码太长，不是预设代码。"),
         ("otherMods", "Other mods", "其他模组"),
-        ("otherHint", "Settings other mods let a world set for itself. Changes here go to this world only; Global uses the mod's own setting.", "其他模组允许每个存档单独设置的选项。在这里的改动只对这个存档生效；「全局」使用该模组自己的设置。"),
+        ("otherHint", "Settings from other mods that each world can have on its own. A change here applies to this world only. Leave one on Global and the world uses that mod's normal setting.", "其他模组里可以按存档单独设置的选项。在这里的改动只对这个存档生效。选「全局」则使用该模组平时的设置。"),
         ("global", "Global", "全局"),
-        ("badNumber", "Not a number this setting takes", "这个设置不接受这个数值"),
-        ("prepNote", "The game adds this to its prep time and never goes under 30 minutes.", "在游戏的准备时间上增减，总时长不会少于 30 分钟。")
+        ("badNumber", "This setting does not take that value.", "这个设置不接受这个值。"),
+        ("prepNote", "This is added to the base prep time, and the total never goes under 30 minutes.", "在基础准备时间上增减，总时长不会少于 30 分钟。")
     };
 
     public static JsonObject Json(bool isChinese)

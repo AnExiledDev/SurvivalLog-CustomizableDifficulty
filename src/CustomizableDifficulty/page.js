@@ -21,28 +21,28 @@
     en: {
       tabDiff: 'DIFFICULTY', tabMods: 'OTHER MODS', deco: '// FINE-TUNE', changedN: '<b>{n}</b> CHANGED', onlyChanged: 'Changed only', close: 'CLOSE',
       grpGame: "The game's presets", grpMod: 'More presets', grpYours: 'Yours', grpSave: 'Save these settings', yoursEmpty: 'Presets you save show up here, ready for your next world.',
-      builtIn: 'BUILT IN', pmeta: '{v} values \u00b7 {r} rules', pmeta11: '{v} value \u00b7 {r} rule', pmeta10: '{v} value \u00b7 {r} rules', pmeta01: '{v} values \u00b7 {r} rule', pmetaNone: 'The levels only',
-      saveNote: "Saves the six levels, every changed value and other mods' rules.", replaceNote: 'Replaces your preset with this name.',
+      builtIn: 'BUILT IN', pmeta: '{v} values \u00b7 {r} mod settings', pmeta11: '{v} value \u00b7 {r} mod setting', pmeta10: '{v} value \u00b7 {r} mod settings', pmeta01: '{v} values \u00b7 {r} mod setting', pmetaNone: 'The levels only',
+      saveNote: 'Saves the six levels, every changed value and what you set for other mods.', replaceNote: 'You already have a preset with this name. Saving replaces it.',
       saved: 'Saved "{name}".', loaded: 'Loaded "{name}".', deleted: 'Deleted "{name}".', undo: 'Undo',
       levelToast1: '{type} is now {level}. Its fine-tuned value went back to {level}.',
       levelToast: '{type} is now {level}. Its {n} fine-tuned values went back to {level}.',
       presetToast1: 'Picked "{name}". The fine-tuned value was cleared.',
       presetToast: 'Picked "{name}". The {n} fine-tuned values were cleared.',
       resetToast: 'Every value is back to its level.', sectionToast: '{type}: every value is back to {level}.',
-      intro: "<b>Pick a level for each setting, then drag any slider to set just that value.</b> The notches on a slider are the game's four levels; click one to snap to it. Everything here is saved with this world.",
-      score: '<b>Score</b> follows the six levels. Fine-tuned values don\'t change it.',
-      emptyBig: 'NOTHING CHANGED', emptyText: 'Every value matches its level.', emptyMods: 'No rule is set for this world. Every mod uses its own setting.',
-      tuned: '{n} fine-tuned', resetSection: 'Reset section \u21ba', fineNote: 'Fine-tuned. {level} gives {v}.', globalNote: 'Fine-tuned. Your global setting gives {v}.', fromGlobal: 'From your global setting, in place of {level}.', past: "Past the game's levels.",
-      hordeWarn: 'Above x2 can drop the frame rate.', prepRestart: 'After a game over, the next run counts from 12 h: {t} h.',
+      intro: "<b>Pick a level for each setting, then drag any slider to set just that value.</b> The notches on a slider are the game's four levels. Click one to snap to it. Everything here is saved with this world.",
+      score: '<b>Score</b> comes from the six levels only. Fine-tuned values don\'t change it.',
+      emptyBig: 'NOTHING CHANGED', emptyText: 'Every value matches its level.', emptyMods: 'Nothing from other mods is set for this world. Every mod uses its global setting.',
+      tuned: '{n} fine-tuned', resetSection: 'Reset section \u21ba', fineNote: 'Fine-tuned. {level} gives {v}.', globalNote: 'Fine-tuned. Your global setting gives {v}.', fromGlobal: 'From your global setting, in place of {level}.', past: "Beyond the game's four levels.",
+      hordeWarn: 'Hordes above x2 can lower the frame rate.', prepRestart: 'After a game over, the next run starts from 12 h instead of 10, so you get {t} h.',
       follow: 'Follow level ({v})', wavesFollow: 'Follows the level: {v} at {level}.', milder: 'MILDER', harsher: 'HARSHER',
-      modsSub: '{n} rules \u00b7 {s} set for this world', modsSub1: '{n} rule \u00b7 {s} set for this world', worldOnly: 'This world only. Global is {g}.', globalChip: 'Global \u00b7 {g}', usesGlobal: 'Uses the mod\'s own setting: {g}.',
-      tagMark: '\u25c6 {n} tuned', resetAll: 'Reset all', done: 'Done', rules: '{n} RULES SET', rules1: '{n} RULE SET'
+      modsSub: '{n} settings \u00b7 {s} set for this world', modsSub1: '{n} setting \u00b7 {s} set for this world', worldOnly: 'This world only. Global is {g}.', globalChip: 'Global \u00b7 {g}', usesGlobal: 'Uses the global setting: {g}.',
+      tagMark: '\u25c6 {n} tuned', resetAll: 'Reset all', done: 'Done', rules: '{n} MOD SETTINGS', rules1: '{n} MOD SETTING'
     },
     zh: {
       tabDiff: '难度', tabMods: '其他模组', deco: '// 微调', changedN: '已改 <b>{n}</b> 项', onlyChanged: '只看已改', close: '关闭',
       grpGame: '游戏预设', grpMod: '更多预设', grpYours: '我的预设', grpSave: '保存当前设置', yoursEmpty: '保存的预设会显示在这里，下次开新档时直接选用。',
-      builtIn: '内置', pmeta: '{v} 项数值 \u00b7 {r} 条规则', pmetaNone: '只有档位',
-      saveNote: '保存六个档位、所有改动的数值和其他模组的规则。', replaceNote: '会覆盖同名的预设。',
+      builtIn: '内置', pmeta: '{v} 项数值 \u00b7 {r} 项模组设置', pmetaNone: '只有档位',
+      saveNote: '保存六个档位、所有改动的数值和你为其他模组设的值。', replaceNote: '已有同名的预设，保存会覆盖它。',
       saved: '已保存「{name}」。', loaded: '已载入「{name}」。', deleted: '已删除「{name}」。', undo: '撤销',
       levelToast1: '{type}已改为「{level}」，微调的数值已回到该档位。',
       levelToast: '{type}已改为「{level}」，{n} 项微调已回到该档位的数值。',
@@ -51,12 +51,12 @@
       resetToast: '所有数值已回到各自档位。', sectionToast: '{type}：所有数值已回到「{level}」。',
       intro: '<b>先为每项设置选一个档位，再拖动滑块单独调整某个数值。</b>滑块上的刻度是游戏的四个档位，点击即可对齐。这里的一切都随这个存档保存。',
       score: '<b>评分</b>只看六个档位，微调的数值不影响评分。',
-      emptyBig: '没有改动', emptyText: '所有数值都与档位一致。', emptyMods: '这个存档没有单独设置任何规则，各模组都使用自己的设置。',
-      tuned: '已微调 {n} 项', resetSection: '重置本节 \u21ba', fineNote: '已微调。「{level}」档为 {v}。', globalNote: '已微调。全局设置为 {v}。', fromGlobal: '来自全局设置，代替「{level}」档的数值。', past: '超出游戏自带档位的范围。',
-      hordeWarn: '超过 x2 可能会降低帧率。', prepRestart: '游戏结束后重新开始时从 12 小时算起：{t} 小时。',
+      emptyBig: '没有改动', emptyText: '所有数值都与档位一致。', emptyMods: '这个存档没有单独设置其他模组的选项，各模组都使用全局设置。',
+      tuned: '已微调 {n} 项', resetSection: '重置本节 \u21ba', fineNote: '已微调。「{level}」档为 {v}。', globalNote: '已微调。全局设置为 {v}。', fromGlobal: '来自全局设置，代替「{level}」档的数值。', past: '超出游戏四个档位的范围。',
+      hordeWarn: '尸潮超过 x2 可能会降低帧率。', prepRestart: '游戏结束后，下一轮从 12 小时算起，而不是 10 小时，所以你会有 {t} 小时。',
       follow: '跟随档位（{v}）', wavesFollow: '跟随档位：「{level}」为{v}。', milder: '更温和', harsher: '更恶劣',
-      modsSub: '{n} 条规则 \u00b7 已设 {s} 条', worldOnly: '仅对这个存档生效。全局为 {g}。', globalChip: '全局 \u00b7 {g}', usesGlobal: '使用该模组自己的设置：{g}。',
-      tagMark: '\u25c6 已调 {n}', resetAll: '全部重置', done: '完成', rules: '已设 <b>{n}</b> 条规则'
+      modsSub: '{n} 项设置\u00b7 已设 {s} 项',worldOnly: '仅对这个存档生效。全局为 {g}。', globalChip: '全局 \u00b7 {g}', usesGlobal: '使用全局设置：{g}。',
+      tagMark: '\u25c6 已调 {n}', resetAll: '全部重置', done: '完成', rules: '已设 <b>{n}</b> 项模组设置'
     }
   };
 
@@ -71,15 +71,15 @@
       zh: ['生命自愈比标准快 {p}%。', '生命自愈比标准慢 {p}%。', '生命自愈速度与标准相同。', '生命不会自己恢复。'] },
     HealthFromItems: { en: ['Items heal {p}% more than Standard.', 'Items heal {p}% less than Standard.', 'Items heal as much as Standard.', 'Items heal nothing.'],
       zh: ['物品恢复的生命比标准多 {p}%。', '物品恢复的生命比标准少 {p}%。', '物品恢复的生命与标准相同。', '物品不再恢复生命。'] },
-    ZombieDamage: { en: ['Zombies hit {p}% harder than Standard.', 'Zombies hit {p}% softer than Standard.', 'Zombies hit as hard as Standard.', 'Zombies do no damage at all.'],
+    ZombieDamage: { en: ['Zombies hit {p}% harder than Standard.', 'Zombies do {p}% less damage than Standard.', 'Zombies hit as hard as Standard.', 'Zombies do no damage at all.'],
       zh: ['丧尸伤害比标准高 {p}%。', '丧尸伤害比标准低 {p}%。', '丧尸伤害与标准相同。', '丧尸完全不造成伤害。'] },
-    HordeSize: { en: ['Hordes are {p}% bigger and tougher than Standard.', 'Hordes are {p}% smaller and weaker than Standard.', 'Hordes match Standard.'],
+    HordeSize: { en: ['Hordes are {p}% bigger and tougher than Standard.', 'Hordes are {p}% smaller and weaker than Standard.', 'Hordes are the same as Standard.'],
       zh: ['尸潮数量与血量比标准多 {p}%。', '尸潮数量与血量比标准少 {p}%。', '尸潮与标准相同。'] },
     Crawlers: { en: ['{p}% more crawlers than Standard.', '{p}% fewer crawlers than Standard.', 'As many crawlers as Standard.'],
       zh: ['爬行者比标准多 {p}%。', '爬行者比标准少 {p}%。', '爬行者数量与标准相同。'] },
     ExplorationLoot: { en: ['{p}% more loot in exploration containers than Standard.', '{p}% less loot in exploration containers than Standard.', 'The same loot in containers as Standard.', 'Exploration containers are always empty.'],
       zh: ['探索容器物资比标准多 {p}%。', '探索容器物资比标准少 {p}%。', '探索容器物资与标准相同。', '探索容器永远是空的。'] },
-    GroundLoot: { en: ['{p}% more loot on the ground than Standard.', '{p}% less loot on the ground than Standard.', 'The same loot on the ground as Standard.', 'Nothing ever lies on the ground.'],
+    GroundLoot: { en: ['{p}% more loot on the ground than Standard.', '{p}% less loot on the ground than Standard.', 'The same loot on the ground as Standard.', 'There is never any loot on the ground.'],
       zh: ['地面物资比标准多 {p}%。', '地面物资比标准少 {p}%。', '地面物资与标准相同。', '地上永远不会有物资。'] }
   };
 
@@ -315,15 +315,15 @@
     }
 
     if (knob.key === 'HarsherWeather') {
-      if (same(v, 0)) return { text: zh ? '天气不会每天额外变恶劣或变温和。' : 'No daily push toward harsher or milder weather.' };
+      if (same(v, 0)) return { text: zh ? '天气不会每天额外变恶劣或变温和。' : 'No daily chance of the weather turning harsher or milder.' };
 
-      return { text: fill(zh ? (v > 0 ? '每天有 {p}% 的几率天气变得更恶劣一级。' : '每天有 {p}% 的几率天气变得更温和一级。') : (v > 0 ? 'Each day, a {p}% chance the weather turns one step harsher.' : 'Each day, a {p}% chance the weather turns one step milder.'), { p: Math.round(Math.abs(v) * 100) }) };
+      return { text: fill(zh ? (v > 0 ? '每天有 {p}% 的几率天气变得更恶劣一级。' : '每天有 {p}% 的几率天气变得更温和一级。') : (v > 0 ? 'Each day there is a {p}% chance the weather turns one step harsher.' : 'Each day there is a {p}% chance the weather turns one step milder.'), { p: Math.round(Math.abs(v) * 100) }) };
     }
 
     if (knob.key === 'ClearWeather') {
-      if (same(v, 0)) return { text: zh ? '坏天气没有每天转晴的几率。' : 'Bad weather gets no daily chance to clear.' };
+      if (same(v, 0)) return { text: zh ? '坏天气没有每天转晴的几率。' : 'Bad weather has no daily chance to clear up.' };
 
-      return { text: fill(zh ? '每天有 {p}% 的几率坏天气转晴。' : 'Each day, a {p}% chance bad weather turns clear.', { p: Math.round(v * 100) }) };
+      return { text: fill(zh ? '每天有 {p}% 的几率坏天气转晴。' : 'Each day there is a {p}% chance bad weather clears up.', { p: Math.round(v * 100) }) };
     }
 
     const lines = SAY[knob.key][lang];
