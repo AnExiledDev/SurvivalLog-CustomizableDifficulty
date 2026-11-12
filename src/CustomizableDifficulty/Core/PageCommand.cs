@@ -18,6 +18,9 @@ public abstract record PageCommand
 
     public sealed record DeletePreset(string Name) : PageCommand;
 
+    /// <summary>A box on the panel took focus (true) or let it go (false), sent as <c>focus|1</c> or <c>focus|0</c>.</summary>
+    public sealed record Focus(bool IsTyping) : PageCommand;
+
     public sealed record Unknown(string Text) : PageCommand;
 
     public static bool IsOurs(string? message) => message != null && message.StartsWith(Prefix, StringComparison.Ordinal);
@@ -38,6 +41,7 @@ public abstract record PageCommand
                 "values" => (PageCommand?)ParseValues(payload) ?? new Unknown(message),
                 "save" => JsonNode.Parse(payload) is JsonObject item && Presets.Read(item) is { } preset ? new SavePreset(preset) : new Unknown(message),
                 "delete" => Presets.Clean(payload) is { } name ? new DeletePreset(name) : new Unknown(message),
+                "focus" => payload is "1" or "0" ? new Focus(payload == "1") : new Unknown(message),
                 _ => new Unknown(message)
             };
         }

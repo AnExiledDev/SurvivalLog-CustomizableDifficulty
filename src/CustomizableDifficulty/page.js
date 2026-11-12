@@ -110,6 +110,7 @@
   let pending = null;
   let lastLevels = currentLevels();
   let ui = null;
+  let isTyping = false;
   const view = { open: false, tab: 'diff', onlyChanged: false, mod: null, saveName: '', bad: {}, toast: null, toastTimer: 0 };
 
   // ---- the plugin's side ----
@@ -122,6 +123,19 @@
 
   function sendValues() {
     send('values', JSON.stringify({ values: set, extraWaves: waves, rules: others }));
+  }
+
+  // The game sends keys to the page only while it is told a box has focus, and nothing on this screen tells it, so
+  // without this a box here takes focus and gets nothing typed. Checked when focus moves and after every redraw, since
+  // a redraw or closing the panel takes the box away without a blur.
+  function syncTyping() {
+    const field = doc.activeElement;
+    const typing = view.open && !!ui && !!field && field.tagName === 'INPUT' && ui.root.contains(field);
+
+    if (typing === isTyping) return;
+
+    isTyping = typing;
+    send('focus', typing ? '1' : '0');
   }
 
   // ---- values ----
@@ -350,7 +364,10 @@
 
     ui.root.classList.toggle('on', view.open);
 
-    if (!view.open) return;
+    if (!view.open) {
+      syncTyping();
+      return;
+    }
 
     const pane = ui.root.querySelector('.pane');
     const keep = pane && pane.dataset.tab === view.tab ? pane.scrollTop : 0;
@@ -382,6 +399,8 @@
     const again = refocus && focused.tagName === 'INPUT' && focused.type === 'range' ? ui.root.querySelector(refocus) : null;
 
     if (again) again.focus();
+
+    syncTyping();
   }
 
   function toastHtml(cls) {
@@ -1272,6 +1291,12 @@
     });
     ui.root.addEventListener('input', onInput);
     ui.root.addEventListener('change', onChange);
+
+    // Focus has settled only after the event: in focusout, activeElement is still the box being left.
+    const syncLater = () => setTimeout(syncTyping, 0);
+
+    ui.root.addEventListener('focusin', syncLater);
+    ui.root.addEventListener('focusout', syncLater);
     doc.body.appendChild(ui.root);
   }
 

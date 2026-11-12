@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Typing in the Fine-tune panel's boxes works now: a preset name, or a number beside a slider. Before, a box could show the cursor but nothing you typed came through. The arrow keys on a slider you clicked now work too.
+- Made for Survival Log 1.1.20719.
+
 ## 0.4.0
 
 - New endless mode settings, in a new Endless section. Every one starts at what the game does, so nothing changes until you change it:

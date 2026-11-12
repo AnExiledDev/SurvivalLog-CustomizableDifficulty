@@ -17,7 +17,7 @@ public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.4.0";
+    private const string Version = "0.4.1";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
@@ -184,6 +184,7 @@ public sealed class Plugin : BasePlugin
         _prep.ReportFailure();
 
         if (!_run.IsInWorld) _page.Tick();
+        else _page.ReleaseKeyboard();
     }
 
     private void Handle(PageCommand command)
@@ -204,6 +205,9 @@ public sealed class Plugin : BasePlugin
                 if (_presets.Remove(delete.Name)) Write($"preset \"{delete.Name}\" deleted");
 
                 _page.Refresh();
+                break;
+            case PageCommand.Focus focus:
+                _page.Typing(focus.IsTyping && !_run.IsInWorld);
                 break;
             case PageCommand.Unknown unknown:
                 Write("unknown message from the difficulty screen: " + unknown.Text);

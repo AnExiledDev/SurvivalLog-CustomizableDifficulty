@@ -16,6 +16,7 @@ internal sealed class DifficultyPage
 
     private readonly PageLoop _loop = new();
     private readonly ReplySlot _replies = new();
+    private readonly WebKeyboard _keyboard = new();
     private readonly Func<string> _data;
     private readonly Action<string> _log;
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
@@ -33,6 +34,19 @@ internal sealed class DifficultyPage
     /// <summary>The panel's data changed; an open screen gets it again.</summary>
     public void Refresh() => _loop.Refresh();
 
+    /// <summary>
+    /// A box on the panel took focus or let it go. The game sends keys to the page only while it is told a box has
+    /// focus, and its own code never says so on this screen.
+    /// </summary>
+    public void Typing(bool isTyping)
+    {
+        if (isTyping) _keyboard.Claim();
+        else _keyboard.Release();
+    }
+
+    /// <summary>The screen went away (a world started, or the game dropped the page) while a box held the keyboard.</summary>
+    public void ReleaseKeyboard() => _keyboard.Release();
+
     public void Tick()
     {
         var now = _clock.Elapsed.TotalSeconds;
@@ -43,6 +57,7 @@ internal sealed class DifficultyPage
             _wasInstalled = _loop.IsInstalled;
 
             if (_wasInstalled) _log("fine-tune panel added to the difficulty screen");
+            else ReleaseKeyboard();
         }
 
         if (send == PageSend.Nothing) return;

@@ -127,11 +127,21 @@ public class TextTests
         Assert.True(rules.IsEmpty);
     }
 
+    [Fact]
+    public void A_box_taking_or_leaving_focus_takes_or_gives_back_the_keyboard()
+    {
+        // Without the keyboard the game sends nothing typed to the panel's boxes.
+        Assert.True(Assert.IsType<PageCommand.Focus>(PageCommand.Parse("slmod|cdiff|focus|1")).IsTyping);
+        Assert.False(Assert.IsType<PageCommand.Focus>(PageCommand.Parse("slmod|cdiff|focus|0")).IsTyping);
+    }
+
     [Theory]
     [InlineData("other|thing")]
     [InlineData("slmod|cdiff|values|not json")]
     [InlineData("slmod|cdiff|delete|   ")]
     [InlineData("slmod|cdiff|launch|x")]
+    [InlineData("slmod|cdiff|focus|yes")]
+    [InlineData("slmod|cdiff|focus")]
     public void Malformed_messages_are_unknown(string message) => Assert.IsType<PageCommand.Unknown>(PageCommand.Parse(message));
 
     [Fact]
