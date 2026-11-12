@@ -19,16 +19,21 @@ internal sealed class WorldRun
     private readonly GameRows _rows;
     private readonly WorldLink _link;
     private readonly PrepFile _prep;
+    private readonly EndlessRows _endless;
+    private readonly Func<EndlessRules> _endlessRules;
     private readonly Action<string> _log;
     private readonly ConcurrentQueue<(string Id, int? Stored)> _changes = new();
     private GameSaveData? _save;
 
-    public WorldRun(Difficulty difficulty, GameRows rows, WorldLink link, PrepFile prep, Action<string> log)
+    /// <param name="endlessRules">The endless settings in play: the world's own where it sets them, else global.</param>
+    public WorldRun(Difficulty difficulty, GameRows rows, WorldLink link, PrepFile prep, EndlessRows endless, Func<EndlessRules> endlessRules, Action<string> log)
     {
         _difficulty = difficulty;
         _rows = rows;
         _link = link;
         _prep = prep;
+        _endless = endless;
+        _endlessRules = endlessRules;
         _log = log;
         _link.Listen((id, stored) => _changes.Enqueue((id, stored)));
     }
@@ -58,6 +63,7 @@ internal sealed class WorldRun
         if (_difficulty.World is not { } world)
         {
             _link.End();
+            _endless.Reset();
             _log(facts.IsChallenge ? "a challenge world: the game's values" : "the tutorial: the game's values");
 
             return;
@@ -67,6 +73,22 @@ internal sealed class WorldRun
         _link.Begin(_difficulty.WorldRuleValues()!);
         _prep.Set(save.FileName, _difficulty.WorldPrep());
         _log($"world started with {world.Rules.Count} values of its own and {world.Others.Count} for other mods, {_difficulty.Global.Count} global defaults (levels {Levels(facts.Levels)})");
+
+        // Now, not on the next frame as the settings' watch would: EndlessManager.Initialize runs later in this same
+        // BattleLogicWorld.Initialize and drops the map points of every tier reached so far.
+        UseEndless();
+    }
+
+    /// <summary>The endless settings in play go into the endless rows; outside a world the mod runs, the rows keep the game's values.</summary>
+    public void UseEndless()
+    {
+        if (_difficulty.World == null) return;
+
+        var rules = _endlessRules();
+
+        _endless.Apply(rules);
+
+        if (rules != EndlessRules.Game) _log($"endless: {rules}");
     }
 
     /// <summary>Called each frame: stores each world rule change in the save and, for this mod's own values, the rows.</summary>
@@ -101,6 +123,7 @@ internal sealed class WorldRun
         if (_difficulty.World == null) return;
 
         _save = null;
+        _endless.Reset();
 
         if (_rows.Table() is { } table) _rows.Write(_difficulty.Close(table));
         else _difficulty.Close(new Table());

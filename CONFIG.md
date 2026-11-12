@@ -28,3 +28,18 @@ The global defaults, for every world that has not set its own value on the new-g
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `OpenFineTune` | `false` | Opens the Fine-tune panel as soon as the new-game difficulty screen opens. When off, the panel opens with its Fine-tune button. |
+
+## Endless
+
+Endless mode, pure endless and endless after the story alike. Every setting starts at what the game does. Like the Global values, each one can be set for one world alone, on the Fine-tune panel's Other mods tab (under Customizable Difficulty) or on the Mod Manager's Mods screen, and each one applies at once.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `MapPointsFall` | `true` | Map areas fall as the threat level goes up. Turn it off and no more areas fall, the ones the game put off for later included. Areas that already fell stay fallen. Turn it back on and the areas of every threat level reached so far fall the next time the save loads. |
+| `WaveCountGrowth` | `1` | How fast waves get bigger with each threat level. `1` is the game's pace, `0` keeps every wave about the size of threat level 1's, `2` grows twice as fast. `0` to `3`. Applies from the next wave. |
+| `WaveHpGrowth` | `1` | How fast zombies get tougher with each threat level. `1` is the game's pace, `0` keeps threat level 1's health, `2` grows twice as fast. `0` to `3`. Applies from the next wave. |
+| `Crises` | `true` | Crises start from threat level 4. Turn it off and no new crises start; one already under way runs its course. |
+| `CrisesAtOnce` | `0` | How many crises can run at once. `0` follows the game: none before threat level 4, then 1, 2 from level 8 and 3 from level 12. `1` to `4` sets that number from threat level 4 on. |
+| `DronePowerGrowth` | `1` | How fast a drone trade trip's power cost grows with the threat level, in pure endless only. `1` is the game's pace (up to 1.8 times the power, back to normal from threat level 21), `0` keeps the normal cost. `0` to `3`. |
+
+Crisis waves keep their own size and health whatever these say. The six difficulty levels still apply on top: a pure endless world has none of its own, so it plays at the game's second level of each, with your global defaults on top.

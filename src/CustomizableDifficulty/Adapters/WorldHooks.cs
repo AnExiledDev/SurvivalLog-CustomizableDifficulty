@@ -23,6 +23,7 @@ internal static class WorldHooks
     private const string Waves = "setting the extra major horde waves";
     private const string WorldClose = "closing a world";
     private const string SaveListPrep = "showing the prep time in the save list";
+    private const string DeferredFalls = "holding the map points the game put off";
 
     private static WorldRun? _run;
     private static PrepMemory? _prep;
@@ -45,6 +46,29 @@ internal static class WorldHooks
         hooks.Patch(typeof(WorldHooks), typeof(BattleLogicWorld), "ApplySiegeWavesTag", postfix: nameof(AfterWaves), consequence: "extra major horde waves will not work");
         hooks.Patch(typeof(WorldHooks), typeof(BattleLogicWorld), "OnDestroy", postfix: nameof(AfterDestroy), consequence: "world close will not work");
         hooks.Patch(typeof(WorldHooks), typeof(Reducer_Web_MainUI), "FillSaveInfoFromHistory", postfix: nameof(AfterSaveInfo), consequence: "prep time in the save list will not work");
+        hooks.Patch(typeof(WorldHooks), typeof(EndlessManager), "TakeDeferredFallsUpToTier", prefix: nameof(HoldDeferredFalls), consequence: "a map point the game put off may still fall while map points are set not to fall");
+    }
+
+    /// <summary>
+    /// A map point the game put off for later (a tag, <c>TradePointDeferredFall_</c>) falls through this method, not
+    /// the tier rows. While falls are off it hands back none and leaves the tags, so they wait until falls are on again.
+    /// </summary>
+    private static bool HoldDeferredFalls(ref Il2CppSystem.Collections.Generic.List<int> __result)
+    {
+        try
+        {
+            if (!EndlessRows.FallsStopped) return true;
+
+            __result = new Il2CppSystem.Collections.Generic.List<int>();
+
+            return false;
+        }
+        catch (Exception ex)
+        {
+            _hooks?.Fail(DeferredFalls, ex);
+
+            return true;
+        }
     }
 
     private static void BeforeInitialize(GameMode gameMode) => _mode = gameMode;

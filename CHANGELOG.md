@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- New endless mode settings, in a new Endless section. Every one starts at what the game does, so nothing changes until you change it:
+  - `MapPointsFall`: turn it off and no more map areas fall as the threat level goes up.
+  - `WaveCountGrowth` and `WaveHpGrowth`: how fast waves get bigger and zombies get tougher with each threat level. 1 is the game's pace, 0 keeps every level like the first, up to 3.
+  - `Crises` and `CrisesAtOnce`: turn crises off, or set how many can run at once.
+  - `DronePowerGrowth`: how fast a drone trade trip's power cost grows in pure endless.
+- Each one applies at once, and each world can keep its own: set them on the Fine-tune panel's Other mods tab, under Customizable Difficulty, or on the Mod Manager's Mods screen while playing.
+- Made for Survival Log 1.1.20719.
+
 ## 0.3.3
 
 - Now needs Exiled's Toolkit 0.20.0 or newer.

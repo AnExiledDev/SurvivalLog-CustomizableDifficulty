@@ -9,6 +9,7 @@ Lets you set every number behind Survival Log's six difficulty settings yourself
 - **Custom page.** While any value is fine-tuned, the screen shows its Custom page. Picking one of the game's presets with its arrows clears the fine-tuned values.
 - **Extra major horde waves** can be turned on or off on its own, instead of following Zombie Horde Intensity.
 - **Other mods' settings for each world.** The Fine-tune panel also lists the settings other mods let a world keep for itself, under Other mods. Pick a value there and the new world keeps it through every restart; leave it on Global and the world follows that mod's own setting.
+- **Endless mode settings.** Stop map areas from falling, set how fast waves grow and zombies get tougher with each threat level, turn crises off or set how many run at once, and set how fast a drone trade trip's power cost grows. All of them start at what the game does. See [Endless mode](#endless-mode).
 - The tutorial and the challenges always play with the game's difficulty.
 - Your score is still worked out from the levels you picked, not from the values you set.
 
@@ -34,6 +35,17 @@ Each slider starts at the value of the level you picked. Every value is your cho
 
 A negative chance of harsher weather is a chance the weather turns milder instead. The game's prep time is 10 hours (12 after a restart), and it never goes under 30 minutes however many hours you take away.
 
+## Endless mode
+
+The Endless section of the settings changes endless mode, pure endless and endless after the story alike. Every setting starts at what the game does, so nothing changes until you change it.
+
+- **Map areas fall** (`MapPointsFall`): turn it off and no more map areas fall as the threat level goes up. Areas that already fell stay fallen. Turn it back on and the areas of every threat level reached so far fall the next time the save loads.
+- **Wave size** (`WaveCountGrowth`) and **zombie health** (`WaveHpGrowth`): how fast each grows with the threat level. `1` is the game's pace, `0` keeps every threat level like the first, `2` grows twice as fast, up to `3`.
+- **Crises** (`Crises`, `CrisesAtOnce`): turn new crises off, or set how many can run at once (1 to 4) from threat level 4 on. `0` follows the game.
+- **Drone power** (`DronePowerGrowth`): how fast a drone trade trip's power cost grows with the threat level, in pure endless. `0` keeps the normal cost.
+
+Each one applies at once: waves from the next wave, crises and drone trips straight away. Each world can keep its own, on the Fine-tune panel's Other mods tab under Customizable Difficulty, or on the Mod Manager's Mods screen while playing. See [CONFIG.md](CONFIG.md) for the details.
+
 ## Changing values during a run
 
 A world's own values are set on the new-game screen. They can also be changed while playing on the Mod Manager's Mods screen, for that world alone, and set back to global there. A change to the global defaults reaches a running world at once for every value that world did not set itself, except two: starting money is paid at the start of a run and prep time is worked out when the countdown starts, so a change to either applies from the next restart.
@@ -50,7 +62,7 @@ The save list's prep time left comes from `BepInEx\config\customizable-difficult
 
 ## Save safety
 
-The mod keeps a world's values in the save next to the game's counters, where the game without the mod ignores them. Removing the mod leaves every save loadable, and the worlds go back to the game's difficulty levels.
+The mod keeps a world's values in the save next to the game's counters, where the game without the mod ignores them. Removing the mod leaves every save loadable, and the worlds go back to the game's difficulty levels. In endless mode, map areas held back while `MapPointsFall` was off fall the next time the save loads without the mod.
 
 ## Uninstall
 

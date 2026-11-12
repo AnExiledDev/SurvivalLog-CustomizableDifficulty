@@ -39,7 +39,7 @@ internal sealed class WorldLink
     /// <summary>The global value the cfg holds, even while the world plays its own.</summary>
     public string GlobalValue(ConfigEntryBase entry) => WorldRules.GlobalValue(entry) ?? entry.GetSerializedValue();
 
-    /// <summary>Every other mod's world rule, for the new-game panel.</summary>
+    /// <summary>Every world rule the panel does not show as its own slider, for the new-game panel: other mods', and this mod's endless settings.</summary>
     public List<OtherRule> Others()
     {
         var rules = new List<OtherRule>();
@@ -48,7 +48,7 @@ internal sealed class WorldLink
 
         foreach (var entry in WorldRules.All())
         {
-            if (WorldRules.IdOf(entry) is not { } id || OwnRules.IsOwn(id)) continue;
+            if (WorldRules.IdOf(entry) is not { } id || OwnRules.IsGlobal(id)) continue;
 
             _byId[id] = entry;
             rules.Add(Describe(id, entry));

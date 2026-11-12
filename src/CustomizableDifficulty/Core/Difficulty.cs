@@ -175,9 +175,13 @@ public static class OwnRules
 
     public static string IdOf(string key) => Guid + "|" + Section + "|" + key;
 
-    public static bool IsOwn(string id) => id.StartsWith(Guid + "|", System.StringComparison.Ordinal);
+    /// <summary>
+    /// One of the values in the mod's Global section, which the panel shows as its own sliders. The mod's other world
+    /// rules (the Endless section) are kept and shown like another mod's.
+    /// </summary>
+    public static bool IsGlobal(string id) => id.StartsWith(IdOf(""), System.StringComparison.Ordinal);
 
-    public static Knob? KnobOf(string id) => IsOwn(id) && id.StartsWith(IdOf(""), System.StringComparison.Ordinal) ? Knobs.Find(id.Substring(IdOf("").Length)) : null;
+    public static Knob? KnobOf(string id) => IsGlobal(id) ? Knobs.Find(id.Substring(IdOf("").Length)) : null;
 
     public static bool IsWaves(string id) => id == IdOf(WavesKey);
 

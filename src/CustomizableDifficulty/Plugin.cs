@@ -17,14 +17,21 @@ public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.3.3";
+    private const string Version = "0.4.0";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
+    private const string EndlessSection = "Endless";
 
     private readonly List<(Knob Knob, ConfigEntry<string> Entry)> _globalEntries = new();
     private readonly HashSet<string> _reportedBadText = new();
     private ConfigEntry<string> _extraWaves = null!;
     private ConfigEntry<bool> _openFineTune = null!;
+    private ConfigEntry<bool> _mapPointsFall = null!;
+    private ConfigEntry<float> _waveCountGrowth = null!;
+    private ConfigEntry<float> _waveHpGrowth = null!;
+    private ConfigEntry<bool> _crises = null!;
+    private ConfigEntry<int> _crisesAtOnce = null!;
+    private ConfigEntry<float> _dronePowerGrowth = null!;
     private WorldRun _run = null!;
     private WorldLink _link = null!;
     private PrepFile _prep = null!;
@@ -43,7 +50,7 @@ public sealed class Plugin : BasePlugin
 
         _link = new WorldLink(Write);
         _prep = new PrepFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-prep.json"), Write);
-        _run = new WorldRun(difficulty, rows, _link, _prep, Write);
+        _run = new WorldRun(difficulty, rows, _link, _prep, new EndlessRows(Write), EndlessInPlay, Write);
         _presets = new PresetFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-presets.json"), Write);
         _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value, _link.Others()), Write);
 
@@ -57,6 +64,7 @@ public sealed class Plugin : BasePlugin
         foreach (var (_, entry) in _globalEntries) watched.Add(entry);
 
         ExiledToolkit.LiveSettings.Watch(UseGlobal, watched.ToArray());
+        ExiledToolkit.LiveSettings.Watch(_run.UseEndless, _mapPointsFall, _waveCountGrowth, _waveHpGrowth, _crises, _crisesAtOnce, _dronePowerGrowth);
 
         Ticker.Tick = Tick;
         Ticker.Log = Write;
@@ -79,7 +87,41 @@ public sealed class Plugin : BasePlugin
         _openFineTune = Config.Bind(NewGameSection, "OpenFineTune", false,
             "Open the fine-tune panel as soon as the difficulty screen opens. Off by default: the panel opens with its button.\n" +
             "打开难度界面时直接打开「微调」面板。默认关闭：点按钮打开面板。");
+        BindEndless();
     }
+
+    // World rules, like the Global values: a world can keep its own, set in the fine-tune panel's other mods tab or
+    // in the Mod Manager. Each applies live.
+    private void BindEndless()
+    {
+        _mapPointsFall = Config.Bind(EndlessSection, "MapPointsFall", true, new ConfigDescription(
+            "In endless mode, map areas fall as the threat level goes up, as the game does. Off: no more areas fall. Areas that already fell stay fallen. Turning it back on lets the areas of every threat level reached so far fall the next time the save loads.\n" +
+            "无尽模式中，威胁等级上升时地图区域会沦陷，与游戏一致。关闭后不再有区域沦陷。已沦陷的区域不会恢复。重新开启后，下次读档时已达到的各威胁等级的区域会沦陷。",
+            null, WorldLink.Tag));
+        _waveCountGrowth = Config.Bind(EndlessSection, "WaveCountGrowth", 1f, new ConfigDescription(
+            "How fast endless waves get bigger as the threat level goes up. 1 is the game's pace, 0 keeps every wave about the size of threat level 1's, 2 makes them grow twice as fast. Applies from the next wave.\n" +
+            "无尽模式中，尸潮人数随威胁等级增长的速度。1 与游戏一致，0 让每波大约保持威胁等级 1 的人数，2 则增长快一倍。从下一波起生效。",
+            new AcceptableValueRange<float>(0f, (float)Endless.MaxGrowth), WorldLink.Tag));
+        _waveHpGrowth = Config.Bind(EndlessSection, "WaveHpGrowth", 1f, new ConfigDescription(
+            "How fast endless zombies get tougher as the threat level goes up. 1 is the game's pace, 0 keeps every level at threat level 1's health, 2 grows twice as fast. Applies from the next wave.\n" +
+            "无尽模式中，丧尸生命值随威胁等级增长的速度。1 与游戏一致，0 让每级都保持威胁等级 1 的生命值，2 则增长快一倍。从下一波起生效。",
+            new AcceptableValueRange<float>(0f, (float)Endless.MaxGrowth), WorldLink.Tag));
+        _crises = Config.Bind(EndlessSection, "Crises", true, new ConfigDescription(
+            "In endless mode, crises start from threat level 4, as the game does. Off: no new crises start. A crisis already under way runs its course.\n" +
+            "无尽模式中，从威胁等级 4 起会出现危机，与游戏一致。关闭后不再出现新的危机。正在进行的危机会照常结束。",
+            null, WorldLink.Tag));
+        _crisesAtOnce = Config.Bind(EndlessSection, "CrisesAtOnce", 0, new ConfigDescription(
+            "How many crises can run at once in endless mode. 0 follows the game: none before threat level 4, then 1, 2 from level 8 and 3 from level 12. 1 to 4 sets that number from threat level 4 on.\n" +
+            "无尽模式中同时进行的危机数量上限。0 与游戏一致：威胁等级 4 之前没有，之后为 1，8 级起为 2，12 级起为 3。1 到 4 则从威胁等级 4 起固定为该数量。",
+            new AcceptableValueRange<int>(0, Endless.MaxCrisesAtOnce), WorldLink.Tag));
+        _dronePowerGrowth = Config.Bind(EndlessSection, "DronePowerGrowth", 1f, new ConfigDescription(
+            "How fast a drone trade trip's power cost grows with the threat level in pure endless. 1 is the game's pace (up to 1.8 times, back to normal from threat level 21), 0 keeps the normal cost. Applies to the next trip.\n" +
+            "纯净无尽中，无人机交易出行的耗电随威胁等级增长的速度。1 与游戏一致（最多 1.8 倍，威胁等级 21 起恢复正常），0 保持正常耗电。从下一次出行起生效。",
+            new AcceptableValueRange<float>(0f, (float)Endless.MaxGrowth), WorldLink.Tag));
+    }
+
+    // The values in play: while a world keeps its own, the Toolkit plays them in the entries.
+    private EndlessRules EndlessInPlay() => Endless.From(_mapPointsFall.Value, _waveCountGrowth.Value, _waveHpGrowth.Value, _crises.Value, _crisesAtOnce.Value, _dronePowerGrowth.Value);
 
     private static string Describe(Knob knob)
     {
