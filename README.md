@@ -6,6 +6,7 @@ Lets you set every number behind Survival Log's six difficulty settings yourself
 - **Global defaults.** The same values can be set once in the mod's settings, for every world that has not set its own. A world started before the mod was installed follows them too.
 - **The game's presets as a base.** The panel lists the game's presets (Fully Stocked, Standard Survival and the rest). Pick one to start from it, then fine-tune from there. Picking one clears the values you had fine-tuned, with an Undo.
 - **Presets.** Save the levels and every value you set, other mods' values included, under a name, and load them again for the next new game. Loading a preset moves the game's level arrows to its levels. Three come with the mod: Builder (easier than Fully Stocked), Scavenger (short on supplies, with weak zombies) and Nightmare (harder than every setting at its hardest).
+- **Share presets as codes.** Each of your presets gets a Copy code button that puts the preset on the clipboard as one line of text, ready to paste in a chat. Paste a code someone sent you into the box under Yours and press Add, and the preset joins your list. If you already have a preset with that name, the new one gets a number after it. Adding a code never loads it; pick it in the list when you want it. To hide both, turn off `ShareCodes` in the Presets section of the settings.
 - **Custom page.** While any value is fine-tuned, the screen shows its Custom page. Picking one of the game's presets with its arrows clears the fine-tuned values.
 - **Extra major horde waves** can be turned on or off on its own, instead of following Zombie Horde Intensity.
 - **Other mods' settings for each world.** The Fine-tune panel also lists the settings other mods let a world keep for itself, under Other mods. Pick a value there and the new world keeps it through every restart; leave it on Global and the world follows that mod's own setting.
@@ -50,7 +51,7 @@ Each one applies at once: waves from the next wave, crises and drone trips strai
 
 A world's own values are set on the new-game screen. They can also be changed while playing on the Mod Manager's Mods screen, for that world alone, and set back to global there. A change to the global defaults reaches a running world at once for every value that world did not set itself, except two: starting money is paid at the start of a run and prep time is worked out when the countdown starts, so a change to either applies from the next restart.
 
-On the Fine-tune panel, Esc closes the panel and Enter saves the preset name you typed. Neither does anything while the panel is closed.
+On the Fine-tune panel, Esc closes the panel and Enter saves the preset name you typed. In the box for pasting a code, Enter only starts a new line. None of these keys do anything while the panel is closed.
 
 ## Settings
 
@@ -72,7 +73,7 @@ Delete `CustomizableDifficulty.dll` from the `BepInEx\plugins` folder. For a cle
 
 - Survival Log 1.1.20719.
 - BepInEx for Survival Log.
-- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.20.0 or newer. Customizable Difficulty does not load without it. It applies settings changed on the Mod Manager's Mods screen without restarting the game, lets other mods' settings be kept for each world, and lets a world's values be changed while playing.
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.21.0 or newer. Customizable Difficulty does not load without it. It applies settings changed on the Mod Manager's Mods screen without restarting the game, lets other mods' settings be kept for each world, and lets a world's values be changed while playing.
 
 ## Install
 

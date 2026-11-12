@@ -21,6 +21,12 @@ public abstract record PageCommand
     /// <summary>A box on the panel took focus (true) or let it go (false), sent as <c>focus|1</c> or <c>focus|0</c>.</summary>
     public sealed record Focus(bool IsTyping) : PageCommand;
 
+    /// <summary>Copy code on one of the player's presets, by name.</summary>
+    public sealed record CopyCode(string Name) : PageCommand;
+
+    /// <summary>The text in the paste box, as the player pasted it.</summary>
+    public sealed record PasteCode(string Text) : PageCommand;
+
     public sealed record Unknown(string Text) : PageCommand;
 
     public static bool IsOurs(string? message) => message != null && message.StartsWith(Prefix, StringComparison.Ordinal);
@@ -42,6 +48,9 @@ public abstract record PageCommand
                 "save" => JsonNode.Parse(payload) is JsonObject item && Presets.Read(item) is { } preset ? new SavePreset(preset) : new Unknown(message),
                 "delete" => Presets.Clean(payload) is { } name ? new DeletePreset(name) : new Unknown(message),
                 "focus" => payload is "1" or "0" ? new Focus(payload == "1") : new Unknown(message),
+                "copy" => Presets.Clean(payload) is { } copied ? new CopyCode(copied) : new Unknown(message),
+                // A JSON string, so the pasted text may hold anything, bars and line breaks included.
+                "paste" => JsonNode.Parse(payload) is JsonValue pasted && pasted.TryGetValue<string>(out var text) ? new PasteCode(text) : new Unknown(message),
                 _ => new Unknown(message)
             };
         }

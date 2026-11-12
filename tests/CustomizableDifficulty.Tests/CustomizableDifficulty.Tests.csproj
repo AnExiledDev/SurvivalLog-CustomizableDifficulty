@@ -15,6 +15,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\CustomizableDifficulty\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
     <Compile Include="$(ToolkitSrc)\Core\JsText.cs" Link="Toolkit\JsText.cs" />
+    <Compile Include="$(ToolkitSrc)\Core\ShareCodec.cs" Link="Toolkit\ShareCodec.cs" />
   </ItemGroup>
 
   <ItemGroup>

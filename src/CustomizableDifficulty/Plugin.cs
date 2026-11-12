@@ -12,15 +12,16 @@ using HarmonyLib;
 namespace CustomizableDifficulty;
 
 [BepInPlugin(Guid, "Customizable Difficulty", Version)]
-[BepInDependency(ToolkitGuid, ">=0.20.0")]
+[BepInDependency(ToolkitGuid, ">=0.21.0")]
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.4.1";
+    private const string Version = "0.5.0";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
+    private const string PresetsSection = "Presets";
 
     private readonly List<(Knob Knob, ConfigEntry<string> Entry)> _globalEntries = new();
     private readonly HashSet<string> _reportedBadText = new();
@@ -32,6 +33,8 @@ public sealed class Plugin : BasePlugin
     private ConfigEntry<bool> _crises = null!;
     private ConfigEntry<int> _crisesAtOnce = null!;
     private ConfigEntry<float> _dronePowerGrowth = null!;
+    private ConfigEntry<bool> _shareCodes = null!;
+    private PageNote? _note;
     private WorldRun _run = null!;
     private WorldLink _link = null!;
     private PrepFile _prep = null!;
@@ -52,7 +55,7 @@ public sealed class Plugin : BasePlugin
         _prep = new PrepFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-prep.json"), Write);
         _run = new WorldRun(difficulty, rows, _link, _prep, new EndlessRows(Write), EndlessInPlay, Write);
         _presets = new PresetFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-presets.json"), Write);
-        _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value, _link.Others()), Write);
+        _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value, _link.Others(), _shareCodes.Value, _note), Write);
 
         Write($"===== Customizable Difficulty {Version} started");
 
@@ -65,6 +68,7 @@ public sealed class Plugin : BasePlugin
 
         ExiledToolkit.LiveSettings.Watch(UseGlobal, watched.ToArray());
         ExiledToolkit.LiveSettings.Watch(_run.UseEndless, _mapPointsFall, _waveCountGrowth, _waveHpGrowth, _crises, _crisesAtOnce, _dronePowerGrowth);
+        ExiledToolkit.LiveSettings.Watch(_page.Refresh, _shareCodes);
 
         Ticker.Tick = Tick;
         Ticker.Log = Write;
@@ -87,6 +91,10 @@ public sealed class Plugin : BasePlugin
         _openFineTune = Config.Bind(NewGameSection, "OpenFineTune", false,
             "Open the fine-tune panel as soon as the difficulty screen opens. Off by default: the panel opens with its button.\n" +
             "打开难度界面时直接打开「微调」面板。默认关闭：点按钮打开面板。");
+        // On by default: the mod isn't released yet, so no player gets it as a surprise in an update, and it doesn't change how the game plays.
+        _shareCodes = Config.Bind(PresetsSection, "ShareCodes", true,
+            "Show Copy code on your presets and a box under Yours to paste a code into, so you can share presets as text. Turn it off to hide both.\n" +
+            "在你的预设上显示「复制代码」，并在「我的预设」下方显示粘贴代码的输入框，用文字分享预设。关闭后两者都不显示。");
         BindEndless();
     }
 
@@ -209,10 +217,82 @@ public sealed class Plugin : BasePlugin
             case PageCommand.Focus focus:
                 _page.Typing(focus.IsTyping && !_run.IsInWorld);
                 break;
+            case PageCommand.CopyCode copy when _shareCodes.Value:
+                CopyCode(copy.Name);
+                break;
+            case PageCommand.PasteCode paste when _shareCodes.Value:
+                PasteCode(paste.Text);
+                break;
+            case PageCommand.CopyCode or PageCommand.PasteCode:
+                Write("share codes are off, so Copy code and Paste code do nothing");
+                break;
             case PageCommand.Unknown unknown:
                 Write("unknown message from the difficulty screen: " + unknown.Text);
                 break;
         }
+    }
+
+    private void CopyCode(string name)
+    {
+        var preset = FindPreset(name);
+
+        if (preset == null)
+        {
+            Write($"preset \"{name}\" not copied: no preset has that name");
+            Note("copy", false, "copyFailed");
+
+            return;
+        }
+
+        try
+        {
+            UnityEngine.GUIUtility.systemCopyBuffer = PresetCode.Write(preset);
+            Write($"preset \"{preset.Name}\" copied as a code");
+            Note("copy", true, "copied");
+        }
+        catch (System.Exception e)
+        {
+            Write($"preset \"{preset.Name}\" not copied: {e.Message}");
+            Note("copy", false, "copyFailed");
+        }
+    }
+
+    // Adds the pasted preset to Yours and never loads it, so pasting a code can't change the world being set up.
+    private void PasteCode(string text)
+    {
+        var pasted = PresetCode.Paste(text, _presets.All);
+
+        if (pasted.Preset == null)
+        {
+            Write($"pasted code not added: {pasted.WordKey}");
+            Note("paste", false, pasted.WordKey);
+        }
+        else if (_presets.Put(pasted.Preset))
+        {
+            Write($"preset \"{pasted.Preset.Name}\" added from a code");
+            Note("paste", true, pasted.WordKey, pasted.Preset.Name);
+        }
+        else
+        {
+            Write($"pasted preset \"{pasted.Preset.Name}\" not added: {Presets.MaxPresets} presets already");
+            Note("paste", false, "full");
+        }
+    }
+
+    private Preset? FindPreset(string name)
+    {
+        foreach (var preset in _presets.All)
+        {
+            if (string.Equals(preset.Name, name, System.StringComparison.OrdinalIgnoreCase)) return preset;
+        }
+
+        return null;
+    }
+
+    private void Note(string kind, bool isOk, string wordKey, string? name = null)
+    {
+        _note = new PageNote((_note?.Id ?? 0) + 1, kind, isOk, wordKey, name);
+        _page.Refresh();
     }
 
     private Dictionary<string, int> EncodeOthers(IReadOnlyDictionary<string, string> others)

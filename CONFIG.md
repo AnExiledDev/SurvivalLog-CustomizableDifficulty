@@ -29,6 +29,12 @@ The global defaults, for every world that has not set its own value on the new-g
 | --- | --- | --- |
 | `OpenFineTune` | `false` | Opens the Fine-tune panel as soon as the new-game difficulty screen opens. When off, the panel opens with its Fine-tune button. |
 
+## Presets
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `ShareCodes` | `true` | Shows a Copy code button on each of your presets and a box under Yours to paste a code into, so you can share presets as text. Copy code puts the preset on the clipboard as one line starting with `SLCD1-`. A pasted code is added to Yours under a free name and is not loaded. Off hides both. |
+
 ## Endless
 
 Endless mode, pure endless and endless after the story alike. Every setting starts at what the game does. Like the Global values, each one can be set for one world alone, on the Fine-tune panel's Other mods tab (under Customizable Difficulty) or on the Mod Manager's Mods screen, and each one applies at once.

@@ -111,7 +111,8 @@
   let lastLevels = currentLevels();
   let ui = null;
   let isTyping = false;
-  const view = { open: false, tab: 'diff', onlyChanged: false, mod: null, saveName: '', bad: {}, toast: null, toastTimer: 0 };
+  let lastNoteId = 0;
+  const view = { open: false, tab: 'diff', onlyChanged: false, mod: null, saveName: '', pasteText: '', pasteNote: null, bad: {}, toast: null, toastTimer: 0 };
 
   // ---- the plugin's side ----
 
@@ -130,7 +131,7 @@
   // a redraw or closing the panel takes the box away without a blur.
   function syncTyping() {
     const field = doc.activeElement;
-    const typing = view.open && !!ui && !!field && field.tagName === 'INPUT' && ui.root.contains(field);
+    const typing = view.open && !!ui && !!field && (field.tagName === 'INPUT' || field.tagName === 'TEXTAREA') && ui.root.contains(field);
 
     if (typing === isTyping) return;
 
@@ -385,7 +386,7 @@
       + '</div><div class="hd-deco"><span>' + T.deco + '</span><span>' + fill(T.changedN, { n: nValues }) + '</span>' + (nRules ? '<span>' + fill(nRules === 1 && T.rules1 ? T.rules1 : T.rules, { n: nRules }) + '</span>' : '') + '</div><div class="hd-sp"></div>'
       + '<span class="chip' + (view.onlyChanged ? ' on' : '') + '" data-act="only">' + T.onlyChanged + '</span>'
       + '<div class="hint-k"><span class="kbd">ESC</span> ' + T.close + '</div><div class="close-btn" data-act="close">&#x2715;</div></div>'
-      + '<div class="bd"><div class="rail"><div class="list">' + (view.tab === 'diff' ? presetRail() : modRail()) + '</div>' + (view.tab === 'diff' ? saveBox() : '') + '</div>'
+      + '<div class="bd"><div class="rail"><div class="list">' + (view.tab === 'diff' ? presetRail() : modRail()) + '</div>' + (view.tab === 'diff' ? saveBox() + pasteBox() : '') + '</div>'
       + '<div class="pane" data-tab="' + view.tab + '">' + (view.tab === 'diff' ? diffPane() : modsPane()) + '</div></div>'
       + '<div class="ft"><div class="status-dot' + (nValues ? ' warn' : '') + '"></div><div class="ft-t"><span>' + T.score + '</span></div>'
       + '<div class="ft-acts"><span class="key-btn' + (nValues || nRules ? '' : ' dim') + '" data-act="reset-all">' + T.resetAll + '</span><span class="key-btn primary" data-act="close">' + T.done + '</span></div></div>'
@@ -464,7 +465,8 @@
       const meta = nv || nr ? fill(form, { v: nv, r: nr }) : T.pmetaNone;
       out += '<div class="pc' + (matches(p) ? ' sel' : '') + '" data-act="load" data-id="' + esc(p.id) + '">' + bars(p.levels)
         + '<div><div class="pname">' + esc(p.name) + '</div><div class="pmeta">' + esc(meta) + '</div></div>'
-        + '<span class="pdel" data-act="delete" data-id="' + esc(p.id) + '" title="' + esc(words['delete']) + '">&#x2715;</span></div>';
+        + '<span class="pacts">' + (data.shareCodes ? '<span class="pcopy" data-act="copy" data-id="' + esc(p.id) + '">' + esc(words.copyCode) + '</span>' : '')
+        + '<span class="pdel" data-act="delete" data-id="' + esc(p.id) + '" title="' + esc(words['delete']) + '">&#x2715;</span></span></div>';
     });
 
     return out;
@@ -491,6 +493,18 @@
       + '<div class="save-row"><input class="txt" data-act="save-name" maxlength="40" placeholder="' + esc(words.namePlaceholder) + '" value="' + esc(view.saveName) + '">'
       + '<span class="key-btn primary' + (s.ok ? '' : ' dim') + '" data-act="save">' + esc(words.save) + '</span></div>'
       + '<div class="save-note ' + s.cls + '">' + esc(s.text) + '</div></div>';
+  }
+
+  // A pasted code only goes to Yours; loading it is the player's next click, like any other preset.
+  function pasteBox() {
+    if (!data.shareCodes) return '';
+
+    const note = view.pasteNote;
+
+    return '<div class="save paste"><div class="grp" style="padding-left:0;padding-right:0">' + esc(words.pasteCode) + '</div>'
+      + '<div class="save-row"><textarea class="txt code" data-act="paste-text" rows="3" spellcheck="false" placeholder="' + esc(words.pastePlaceholder) + '">' + esc(view.pasteText) + '</textarea>'
+      + '<span class="key-btn primary" data-act="paste-add">' + esc(words.add) + '</span></div>'
+      + (note ? '<div class="save-note paste-note ' + note.cls + '">' + esc(note.text) + '</div>' : '') + '</div>';
   }
 
   function diffPane() {
@@ -786,7 +800,9 @@
     else if (act === 'load') return loadPreset(el.dataset.id);
     else if (act === 'game') return loadGamePreset(Number(el.dataset.id));
     else if (act === 'delete') { e.stopPropagation(); return deletePreset(el.dataset.id); }
+    else if (act === 'copy') { e.stopPropagation(); return copyCode(el.dataset.id); }
     else if (act === 'save') return savePreset();
+    else if (act === 'paste-add') return send('paste', JSON.stringify(view.pasteText));
     else return;
 
     render();
@@ -924,9 +940,40 @@
     changed();
   }
 
+  // The plugin puts the code on the clipboard and says how it went in a note.
+  function copyCode(id) {
+    const p = yours.find(x => x.id === id);
+
+    if (p) send('copy', p.name);
+  }
+
+  // A note from the plugin is shown once: the data that carries it is sent again with every redraw.
+  function takeNote(note, first) {
+    if (!note || note.id === lastNoteId) return;
+
+    lastNoteId = note.id;
+
+    if (first) return;
+    if (note.kind === 'copy') return toast(note.text, null);
+
+    view.pasteNote = { cls: note.ok ? 'note' : 'warn', text: note.text };
+
+    if (note.ok) view.pasteText = '';
+  }
+
   // A slider redraws only its own row while it moves, and the whole panel once it is let go.
   function onInput(e) {
     const el = e.target;
+
+    if (el.dataset.act === 'paste-text') {
+      view.pasteText = el.value;
+      view.pasteNote = null;
+      const note = ui.root.querySelector('.paste-note');
+
+      if (note) note.remove();
+
+      return;
+    }
 
     if (el.dataset.act === 'save-name') {
       view.saveName = el.value;
@@ -1154,6 +1201,12 @@
 #cdx .pdel { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 2px; color: #777; font-size: .95rem; opacity: 0; transition: opacity .15s, color .15s, background .15s; }
 #cdx .pc:hover .pdel { opacity: 1; }
 #cdx .pdel:hover { color: #ff6b6b; background: rgba(200,50,50,0.15); }
+#cdx .pacts { display: flex; align-items: center; gap: 4px; }
+#cdx .pcopy { font-family: var(--mono); font-size: .72rem; letter-spacing: 1px; color: #999; padding: 4px 8px; border: 1px solid rgba(255,255,255,0.12); border-radius: 2px; white-space: nowrap; opacity: 0; transition: opacity .15s, color .15s, border-color .15s; }
+#cdx .pc:hover .pcopy { opacity: 1; }
+#cdx .pcopy:hover { color: var(--amber); border-color: var(--amber); }
+#cdx .paste .save-row { align-items: flex-start; }
+#cdx textarea.txt { resize: none; font: 400 .8rem var(--mono); line-height: 1.4; word-break: break-all; }
 #cdx .rail-empty { padding: 6px 18px 10px 21px; font-size: .86rem; color: #666; line-height: 1.5; }
 #cdx .save { padding: 4px 18px 18px; border-top: 1px solid var(--line); }
 #cdx .save-row { display: flex; gap: 8px; margin-top: 4px; }
@@ -1289,6 +1342,8 @@
 
       onClick(e);
     });
+    // Enter in the paste box is a line break, never a key for the panel or the screen behind it.
+    ui.root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.act === 'paste-text') e.stopPropagation(); });
     ui.root.addEventListener('input', onInput);
     ui.root.addEventListener('change', onChange);
 
@@ -1330,6 +1385,7 @@
       knobs.forEach(k => { if (has(kept, k.key) && !same(kept[k.key], base(k))) set[k.key] = kept[k.key]; });
       setWaves(waves);
       others = knownRules(others);
+      takeNote(next.note, first);
       build();
 
       if (first && next.open) view.open = true;

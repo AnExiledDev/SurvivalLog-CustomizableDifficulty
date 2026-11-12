@@ -42,10 +42,18 @@ public static class PageCalls
     private static string Wrap(string body) => "(function(){try{" + FindFrame + body + "}catch(e){return 'error: '+e;}})()";
 }
 
+/// <summary>
+/// What Copy code or Paste code did, for the panel to show once. Each note has a new id, so the panel shows it only
+/// the first time its data carries it, however often the data is sent again.
+/// </summary>
+/// <param name="Kind">"copy" or "paste".</param>
+/// <param name="WordKey">The words in <see cref="Words"/>; "{name}" in them is filled with <paramref name="Name"/>.</param>
+public sealed record PageNote(int Id, string Kind, bool IsOk, string WordKey, string? Name = null);
+
 /// <summary>Everything the panel draws from, as one JSON object: words, sliders, the game's level values, global defaults and presets.</summary>
 public static class PageData
 {
-    public static string Build(Table table, Rules global, IReadOnlyList<Preset> presets, bool isChinese, bool openFineTune, IReadOnlyList<OtherRule>? others = null)
+    public static string Build(Table table, Rules global, IReadOnlyList<Preset> presets, bool isChinese, bool openFineTune, IReadOnlyList<OtherRule>? others = null, bool shareCodes = false, PageNote? note = null)
     {
         var knobs = new JsonArray();
 
@@ -83,11 +91,21 @@ public static class PageData
             ["builtIn"] = BuiltInJson(isChinese),
             ["presets"] = PresetsJson(presets),
             ["open"] = openFineTune,
-            ["rules"] = OthersJson(others ?? System.Array.Empty<OtherRule>(), isChinese)
+            ["rules"] = OthersJson(others ?? System.Array.Empty<OtherRule>(), isChinese),
+            ["shareCodes"] = shareCodes,
+            ["note"] = note == null ? null : NoteJson(note, isChinese)
         };
 
         return data.ToJsonString();
     }
+
+    public static JsonObject NoteJson(PageNote note, bool isChinese) => new()
+    {
+        ["id"] = note.Id,
+        ["kind"] = note.Kind,
+        ["ok"] = note.IsOk,
+        ["text"] = Words.Pick(note.WordKey, isChinese).Replace("{name}", note.Name ?? "")
+    };
 
     public static JsonArray OthersJson(IReadOnlyList<OtherRule> others, bool isChinese)
     {

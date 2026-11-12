@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- You can now share presets as codes. Each of your presets gets a Copy code button that puts it on the clipboard as one line of text you can paste in a chat. Paste a code into the new box under Yours and press Add to put that preset in your list. A name you already have gets a number after it, and adding a code never loads it. The new `ShareCodes` setting in the Presets section hides both when you turn it off.
+- Now needs Exiled's Toolkit 0.21.0 or newer.
+- Made for Survival Log 1.1.20719.
+
 ## 0.4.1
 
 - Typing in the Fine-tune panel's boxes works now: a preset name, or a number beside a slider. Before, a box could show the cursor but nothing you typed came through. The arrow keys on a slider you clicked now work too.
