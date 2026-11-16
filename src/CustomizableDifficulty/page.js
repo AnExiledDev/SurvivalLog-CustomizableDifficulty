@@ -116,7 +116,7 @@
   const drawn = { open: false, rail: null, pane: null, toast: null };
   // A press on a slider, so a click near a notch can snap to it while a drag never does.
   let press = null;
-  const view = { open: false, tab: 'diff', onlyChanged: false, mod: null, saveName: '', pasteText: '', pasteNote: null, bad: {}, toast: null, toastTimer: 0 };
+  const view = { open: false, tab: 'diff', onlyChanged: false, mod: null, saveName: '', railToTop: false, pasteText: '', pasteNote: null, bad: {}, toast: null, toastTimer: 0 };
 
   // ---- the plugin's side ----
 
@@ -403,7 +403,8 @@
 
     const pane = ui.root.querySelector('.pane');
     const keep = pane && pane.dataset.tab === view.tab ? pane.scrollTop : 0;
-    const keepRail = ui.root.querySelector('.list') ? ui.root.querySelector('.list').scrollTop : 0;
+    const keepRail = ui.root.querySelector('.list') && !view.railToTop ? ui.root.querySelector('.list').scrollTop : 0;
+    view.railToTop = false;
     const nValues = countValues();
     const nRules = countRules();
     const focused = doc.activeElement && ui.root.contains(doc.activeElement) && doc.activeElement.dataset.act ? doc.activeElement : null;
@@ -465,9 +466,23 @@
     return (screen.presets || []).filter(p => p && Array.isArray(p.levels) && p.levels.length === TYPES.length);
   }
 
+  // The player's own presets come first: the list scrolls, and the one just saved should be in sight.
   function presetRail() {
     const games = gamePresets();
-    let out = '';
+    let out = '<div class="grp">' + T.grpYours + '</div>';
+
+    if (!yours.length) out += '<div class="rail-empty">' + T.yoursEmpty + '</div>';
+
+    yours.forEach(p => {
+      const nr = p.rules ? Object.keys(p.rules).length : 0;
+      const nv = changedIn(p);
+      const form = T['pmeta' + (nv === 1 ? 1 : 0) + (nr === 1 ? 1 : 0)] || T.pmeta;
+      const meta = nv || nr ? fill(form, { v: nv, r: nr }) : T.pmetaNone;
+      out += '<div class="pc' + (matches(p) ? ' sel' : '') + '" data-act="load" data-id="' + esc(p.id) + '">' + bars(p.levels)
+        + '<div><div class="pname">' + esc(p.name) + '</div><div class="pmeta">' + esc(meta) + '</div></div>'
+        + '<span class="pacts">' + (data.shareCodes ? '<span class="pcopy" data-act="copy" data-id="' + esc(p.id) + '">' + esc(words.copyCode) + '</span>' : '')
+        + '<span class="pdel" data-act="delete" data-id="' + esc(p.id) + '" title="' + esc(words['delete']) + '">&#x2715;</span></span></div>';
+    });
 
     if (games.length) out += '<div class="grp">' + T.grpGame + '</div>';
 
@@ -483,21 +498,6 @@
       out += '<div class="pc' + (matches(b) ? ' sel' : '') + '" data-act="load" data-id="' + b.id + '">' + bars(b.levels)
         + '<div><div class="pname">' + esc(b.name) + '</div><div class="psub">' + esc(b.desc) + '</div></div>'
         + '<span class="pip bi">' + T.builtIn + '</span></div>';
-    });
-
-    out += '<div class="grp">' + T.grpYours + '</div>';
-
-    if (!yours.length) out += '<div class="rail-empty">' + T.yoursEmpty + '</div>';
-
-    yours.forEach(p => {
-      const nr = p.rules ? Object.keys(p.rules).length : 0;
-      const nv = changedIn(p);
-      const form = T['pmeta' + (nv === 1 ? 1 : 0) + (nr === 1 ? 1 : 0)] || T.pmeta;
-      const meta = nv || nr ? fill(form, { v: nv, r: nr }) : T.pmetaNone;
-      out += '<div class="pc' + (matches(p) ? ' sel' : '') + '" data-act="load" data-id="' + esc(p.id) + '">' + bars(p.levels)
-        + '<div><div class="pname">' + esc(p.name) + '</div><div class="pmeta">' + esc(meta) + '</div></div>'
-        + '<span class="pacts">' + (data.shareCodes ? '<span class="pcopy" data-act="copy" data-id="' + esc(p.id) + '">' + esc(words.copyCode) + '</span>' : '')
-        + '<span class="pdel" data-act="delete" data-id="' + esc(p.id) + '" title="' + esc(words['delete']) + '">&#x2715;</span></span></div>';
     });
 
     return out;
@@ -997,6 +997,8 @@
     else yours.push(preset);
 
     send('save', JSON.stringify({ name, levels: preset.levels, values: preset.values, extraWaves: waves === null ? undefined : waves, rules: preset.rules }));
+    view.saveName = '';
+    view.railToTop = true;
     toast(fill(T.saved, { name }), null);
     changed();
   }
@@ -1033,7 +1035,10 @@
 
     view.pasteNote = { cls: note.ok ? 'note' : 'warn', text: note.text };
 
-    if (note.ok) view.pasteText = '';
+    if (!note.ok) return;
+
+    view.pasteText = '';
+    view.railToTop = true;
   }
 
   // ---- notches ----

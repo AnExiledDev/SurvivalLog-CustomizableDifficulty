@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+- Your own presets now sit at the top of the preset list. Before, a preset you saved landed at the bottom, out of sight until you scrolled.
+- The name box clears after you save, so it no longer says you already have a preset with that name.
+- Made for Survival Log 1.1.21271.
+
 ## 0.6.0
 
 - The Fine-tune panel keeps what you set when you leave the new-game screen. Come back and the levels, the values and other mods' settings are all still there, until you close the game.
