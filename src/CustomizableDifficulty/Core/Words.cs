@@ -29,6 +29,7 @@ public static class Words
         ("nameTaken", "A built-in preset already has that name.", "已有内置预设使用这个名称。"),
         ("full", "Too many presets. Delete one first.", "预设太多了，请先删除一个。"),
         ("copyCode", "Copy code", "复制代码"),
+        ("update", "Update", "更新"),
         ("pasteCode", "Paste code", "粘贴代码"),
         ("pastePlaceholder", "Paste a preset code here", "在这里粘贴预设代码"),
         ("add", "Add", "添加"),

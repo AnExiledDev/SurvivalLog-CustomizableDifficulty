@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.2
+
+- Your presets get an Update button. Set things the way you want and press it to save them into that preset, instead of saving a new one with the same name. It shows when the preset differs from what you have set now, and you get an Undo.
+- Tab jumps to the next number box and Shift+Tab to the one before, so you can fill in a list of values without the mouse.
+- Clicking a number box selects the number in it, so what you type replaces it. Selected text is now highlighted.
+- Settings with lots of choices, like Machine Speed's Preset, wrap onto a second line instead of running over their description.
+- Made for Survival Log 1.1.21271.
+
 ## 0.6.1
 
 - Your own presets now sit at the top of the preset list. Before, a preset you saved landed at the bottom, out of sight until you scrolled.

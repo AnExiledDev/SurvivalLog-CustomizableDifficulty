@@ -23,7 +23,7 @@
       grpGame: "The game's presets", grpMod: 'More presets', grpYours: 'Yours', grpSave: 'Save these settings', yoursEmpty: 'Presets you save show up here, ready for your next world.',
       builtIn: 'BUILT IN', pmeta: '{v} values \u00b7 {r} mod settings', pmeta11: '{v} value \u00b7 {r} mod setting', pmeta10: '{v} value \u00b7 {r} mod settings', pmeta01: '{v} values \u00b7 {r} mod setting', pmetaNone: 'The levels only',
       saveNote: 'Saves the six levels, every changed value and what you set for other mods.', replaceNote: 'You already have a preset with this name. Saving replaces it.',
-      saved: 'Saved "{name}".', loaded: 'Loaded "{name}".', deleted: 'Deleted "{name}".', undo: 'Undo',
+      saved: 'Saved "{name}".', updated: 'Updated "{name}" to these settings.', loaded: 'Loaded "{name}".', deleted: 'Deleted "{name}".', undo: 'Undo',
       levelToast1: '{type} is now {level}. Its fine-tuned value went back to {level}.',
       levelToast: '{type} is now {level}. Its {n} fine-tuned values went back to {level}.',
       presetToast1: 'Picked "{name}". The fine-tuned value was cleared.',
@@ -43,7 +43,7 @@
       grpGame: '游戏预设', grpMod: '更多预设', grpYours: '我的预设', grpSave: '保存当前设置', yoursEmpty: '保存的预设会显示在这里，下次开新档时直接选用。',
       builtIn: '内置', pmeta: '{v} 项数值 \u00b7 {r} 项模组设置', pmetaNone: '只有档位',
       saveNote: '保存六个档位、所有改动的数值和你为其他模组设的值。', replaceNote: '已有同名的预设，保存会覆盖它。',
-      saved: '已保存「{name}」。', loaded: '已载入「{name}」。', deleted: '已删除「{name}」。', undo: '撤销',
+      saved: '已保存「{name}」。', updated: '已把「{name}」更新为当前设置。', loaded: '已载入「{name}」。', deleted: '已删除「{name}」。', undo: '撤销',
       levelToast1: '{type}已改为「{level}」，微调的数值已回到该档位。',
       levelToast: '{type}已改为「{level}」，{n} 项微调已回到该档位的数值。',
       presetToast1: '已选择「{name}」，微调的数值已清除。',
@@ -448,6 +448,13 @@
     return p.values && has(p.values, knob.key) ? p.values[knob.key] : baseAt(knob, p.levels[knob.type - 1]);
   }
 
+  // A saved preset that holds exactly what is set now, other mods' settings included. Its Update button is hidden.
+  function sameAsNow(p) {
+    const mine = p.rules || {};
+
+    return matches(p) && Object.keys(mine).length === Object.keys(others).length && Object.keys(mine).every(id => has(others, id) && String(others[id]) === String(mine[id]));
+  }
+
   function matches(p) {
     if (p.levels.some((l, i) => l !== lastLevels[i])) return false;
     if (!knobs.every(k => same(presetValue(p, k), valueOf(k)))) return false;
@@ -480,7 +487,7 @@
       const meta = nv || nr ? fill(form, { v: nv, r: nr }) : T.pmetaNone;
       out += '<div class="pc' + (matches(p) ? ' sel' : '') + '" data-act="load" data-id="' + esc(p.id) + '">' + bars(p.levels)
         + '<div><div class="pname">' + esc(p.name) + '</div><div class="pmeta">' + esc(meta) + '</div></div>'
-        + '<span class="pacts">' + (data.shareCodes ? '<span class="pcopy" data-act="copy" data-id="' + esc(p.id) + '">' + esc(words.copyCode) + '</span>' : '')
+        + '<span class="pacts">' + (sameAsNow(p) ? '' : '<span class="pcopy" data-act="update" data-id="' + esc(p.id) + '">' + esc(words.update) + '</span>') + (data.shareCodes ? '<span class="pcopy" data-act="copy" data-id="' + esc(p.id) + '">' + esc(words.copyCode) + '</span>' : '')
         + '<span class="pdel" data-act="delete" data-id="' + esc(p.id) + '" title="' + esc(words['delete']) + '">&#x2715;</span></span></div>';
     });
 
@@ -862,6 +869,7 @@
     else if (act === 'load') return loadPreset(el.dataset.id);
     else if (act === 'game') return loadGamePreset(Number(el.dataset.id));
     else if (act === 'delete') { e.stopPropagation(); return deletePreset(el.dataset.id); }
+    else if (act === 'update') { e.stopPropagation(); return updatePreset(el.dataset.id); }
     else if (act === 'copy') { e.stopPropagation(); return copyCode(el.dataset.id); }
     else if (act === 'save') return savePreset();
     else if (act === 'paste-add') return send('paste', JSON.stringify(view.pasteText));
@@ -1000,6 +1008,28 @@
     view.saveName = '';
     view.railToTop = true;
     toast(fill(T.saved, { name }), null);
+    changed();
+  }
+
+  // Update writes what is set now into a saved preset under the same name. Undo puts the old one back.
+  function updatePreset(id) {
+    const i = yours.findIndex(p => p.id === id);
+
+    if (i < 0) return;
+
+    const old = yours[i];
+    const preset = { id: old.id, name: old.name, levels: lastLevels.slice(), values: Object.assign({}, set), extraWaves: waves, rules: Object.assign({}, others) };
+    const write = p => send('save', JSON.stringify({ name: p.name, levels: p.levels, values: p.values, extraWaves: p.extraWaves === null ? undefined : p.extraWaves, rules: p.rules }));
+
+    yours[i] = preset;
+    write(preset);
+    toast(fill(T.updated, { name: old.name }), () => {
+      const at = yours.findIndex(p => p.id === id);
+
+      if (at >= 0) yours[at] = old;
+
+      write(old);
+    });
     changed();
   }
 
@@ -1196,8 +1226,45 @@
       return;
     }
 
+    if (e.key === 'Tab' && e.target.classList && e.target.classList.contains('num')) {
+      e.preventDefault();
+      tabTo(e.target, e.shiftKey ? -1 : 1);
+      return;
+    }
+
     if (e.key === 'Enter' && e.target.dataset && e.target.dataset.act === 'save-name') savePreset();
     else if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('num')) e.target.blur();
+  }
+
+  // Tab and Shift+Tab go to the next or previous number box. Leaving the box commits it first, and that can redraw the
+  // panel, so the next box is found again by name afterwards.
+  function tabTo(box, step) {
+    const boxes = Array.from(ui.root.querySelectorAll('.pane .num'));
+    const next = boxes[boxes.indexOf(box) + step];
+
+    if (!next) return;
+
+    const sel = '.num[data-act="' + next.dataset.act + '"]' + (next.dataset.key ? '[data-key="' + next.dataset.key + '"]' : '') + (next.dataset.id ? '[data-id="' + next.dataset.id + '"]' : '');
+    box.blur();
+    const again = ui.root.querySelector(sel);
+
+    if (!again) return;
+
+    again.focus();
+    again.select();
+    again.scrollIntoView({ block: 'nearest' });
+  }
+
+  // A click into a box selects what is in it, so typing replaces the number. The press is held back so the browser does
+  // not drop the selection when the button comes up. A click in a box that already has focus places the cursor as usual.
+  function onMouseDown(e) {
+    const box = e.target;
+
+    if (!box.classList || !box.classList.contains('num') || doc.activeElement === box) return;
+
+    e.preventDefault();
+    box.focus();
+    box.select();
   }
 
   // ---- the screen's own buttons ----
@@ -1381,8 +1448,8 @@
 #cdx .sec-sub .tuned { color: var(--amber); font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; }
 #cdx .sec-sub .link { cursor: pointer; color: #888; font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; }
 #cdx .sec-sub .link:hover { color: var(--amber); }
-#cdx .seg { display: flex; border: 1px solid #444; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
-#cdx .seg span { font-family: var(--mono); font-size: .85rem; padding: 5px 12px; color: #888; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+#cdx .seg { display: flex; flex-wrap: wrap; max-width: 100%; border: 1px solid #444; border-radius: 3px; overflow: hidden; }
+#cdx .seg span { flex: 1 0 auto; text-align: center; font-family: var(--mono); font-size: .85rem; padding: 5px 12px; color: #888; cursor: pointer; white-space: nowrap; box-shadow: 0 -1px 0 #333; transition: background .15s, color .15s; }
 #cdx .seg span + span { border-left: 1px solid #333; }
 #cdx .seg span:hover { color: #ddd; background: rgba(255,255,255,0.04); }
 #cdx .seg span.on { background: rgba(235,163,8,0.18); color: var(--amber); }
@@ -1397,13 +1464,14 @@
 #cdx .hint.note { color: var(--teal); }
 #cdx .hint.warn { color: var(--red); opacity: .9; }
 #cdx .hint.dim { color: #777; }
-#cdx .ctl { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+#cdx .ctl { min-width: 0; display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
 #cdx .reset { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 2px; color: var(--amber); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .15s, background .15s; font-size: 1.15rem; }
 #cdx .row.chg .reset { opacity: .8; pointer-events: auto; }
 #cdx .reset:hover { background: rgba(235,163,8,0.15); opacity: 1; }
 #cdx .num { width: 104px; background: #000; border: 1px solid #444; border-radius: 3px; color: var(--amber); font: 700 .98rem var(--mono); text-align: right; padding: 6px 9px; outline: none; }
 #cdx .row:not(.chg) .num { color: #ccc; }
 #cdx .num:focus, #cdx .txt:focus { border-color: var(--amber); box-shadow: 0 0 10px rgba(235,163,8,0.2); }
+#cdx .num::selection, #cdx .txt::selection { background: var(--amber); color: #000; }
 #cdx .num.bad { border-color: var(--red); color: var(--red); }
 #cdx .txt { width: 100%; background: #000; border: 1px solid #444; border-radius: 3px; color: #eee; font: 700 .95rem var(--body); padding: 7px 10px; outline: none; }
 #cdx .txt::placeholder { color: #666; font-weight: 400; }
@@ -1483,6 +1551,7 @@
     ui.root.addEventListener('input', onInput);
     ui.root.addEventListener('change', onChange);
     ui.root.addEventListener('pointerdown', onPointerDown);
+    ui.root.addEventListener('mousedown', onMouseDown);
     ui.root.addEventListener('pointerup', onPointerUp);
     ui.root.addEventListener('pointermove', onPointerMove);
     ui.root.addEventListener('pointerleave', onPointerMove);
