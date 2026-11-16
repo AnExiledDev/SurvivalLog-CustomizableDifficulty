@@ -68,8 +68,8 @@ public class BuiltInPresetTests
         Assert.Equal(-4.5, english[2]!["values"]!["PrepHours"]!.GetValue<double>());
         Assert.Equal(new[] { 3, 2, 4, 1, 3, 4 }, english[1]!["levels"]!.AsArray().Select(n => n!.GetValue<int>()).ToArray());
         Assert.True(english[2]!["extraWaves"]!.GetValue<bool>());
-        Assert.StartsWith("Every level at its worst", english[2]!["desc"]!.GetValue<string>());
-        Assert.StartsWith("所有档位最难", chinese[2]!["desc"]!.GetValue<string>());
+        Assert.StartsWith("Harder than every level", english[2]!["desc"]!.GetValue<string>());
+        Assert.StartsWith("比所有档位都调到最难", chinese[2]!["desc"]!.GetValue<string>());
     }
 
     [Fact]

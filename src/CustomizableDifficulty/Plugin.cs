@@ -17,7 +17,7 @@ public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.7.1";
+    private const string Version = "0.7.2";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
@@ -98,19 +98,19 @@ public sealed class Plugin : BasePlugin
         }
 
         _extraWaves = Config.Bind(GlobalSection, OwnRules.WavesKey, CfgText.Default, new ConfigDescription(
-            "Turns the extra major horde waves on or off for every world that has no value of its own from the new-game screen. Default follows Zombie Horde Intensity, which turns them on at its third and fourth levels.\n" +
-            "为没有在新游戏界面单独设置的存档开关「大尸潮波次+1」。Default 跟随「尸潮强度」（第三、四档开启）。",
+            "Turns the extra major horde waves on or off for every world that doesn't have its own value from the new-game screen. With Default you get them at Zombie Horde Intensity's third and fourth levels.\n" +
+            "为没有在新游戏界面单独设置的存档开关「大尸潮波次+1」。选 Default 时，「尸潮强度」第三、四档会开启。",
             new AcceptableValueList<string>(CfgText.WaveChoices), WorldLink.Tag));
         _openFineTune = Config.Bind(NewGameSection, "OpenFineTune", false,
-            "Opens the Fine-tune panel as soon as the difficulty screen opens. When this is off, press the Fine-tune button to open it.\n" +
+            "Opens the Fine-tune panel as soon as the difficulty screen opens. When it's off, press Fine-tune to open it.\n" +
             "打开难度界面时直接打开「微调」面板。关闭时点「微调」按钮打开。");
         // On by default: it only adds a button and a box, and doesn't change how the game plays.
         _shareCodes = Config.Bind(PresetsSection, "ShareCodes", true,
-            "Shows a Copy code button on each of your presets and a box under Yours to paste codes into, so you can share presets as text. Turn it off to hide both.\n" +
+            "Shows a Copy code button on each of your presets and a Paste code box under Yours, so you can share presets as text. Turn it off to hide both.\n" +
             "在你的每个预设上显示「复制代码」按钮，并在「我的预设」下方显示粘贴代码的输入框，用文字分享预设。关闭后两者都不显示。");
         // On by default, like ShareCodes: it only adds a tab, and nothing changes until the player uses it.
         _difficultyTab = Config.Bind(InGameSection, "DifficultyTab", true,
-            "Adds a Difficulty tab to this mod's page on the Mod Manager's Mods screen while you play, so you can change the world's levels and values without leaving the game. Turn it off to hide the tab.\n" +
+            "Adds a Difficulty tab to this mod's page on Mod Manager's Mods screen while you play, so you can change the world's levels and values without leaving the game. Turn it off to hide the tab.\n" +
             "游戏中在 Mod Manager 的「模组」界面本模组的页面上添加「难度」标签页，不用退出就能修改当前存档的难度档位和数值。关闭后不显示该标签页。");
         BindEndless();
     }
@@ -120,28 +120,28 @@ public sealed class Plugin : BasePlugin
     private void BindEndless()
     {
         _mapPointsFall = Config.Bind(EndlessSection, "MapPointsFall", true, new ConfigDescription(
-            "In endless mode, map areas fall as the threat level goes up. Turn it off and no more areas fall. Areas that already fell stay fallen. Turn it back on and the areas of every threat level reached so far fall the next time the save loads.\n" +
+            "In endless mode, map areas fall as the threat level goes up. Turn it off and no more areas fall. Areas that already fell stay fallen. If you turn it back on, the areas for every threat level you've reached fall the next time the save loads.\n" +
             "无尽模式中，威胁等级上升时地图区域会沦陷。关闭后不再有区域沦陷，已沦陷的区域不会恢复。重新开启后，下次读档时，已达到的各威胁等级的区域都会沦陷。",
             null, WorldLink.Tag));
         _waveCountGrowth = Config.Bind(EndlessSection, "WaveCountGrowth", 1f, new ConfigDescription(
-            "How fast endless waves get bigger as the threat level goes up. 1 is the game's pace, 0 keeps every wave about the size of threat level 1's, 2 makes them grow twice as fast. Applies from the next wave.\n" +
-            "无尽模式中，尸潮人数随威胁等级增长的速度。1 与游戏一致，0 让每波大约保持威胁等级 1 的人数，2 则增长快一倍。从下一波起生效。",
+            "How fast endless waves get bigger as the threat level goes up. 1 is normal, 0 keeps waves about the size they are at threat level 1, 2 is twice as fast. Takes effect from the next wave.\n" +
+            "无尽模式中，尸潮人数随威胁等级增长的速度。1 为正常，0 让每波大约保持威胁等级 1 的人数，2 则增长快一倍。从下一波起生效。",
             new AcceptableValueRange<float>(0f, (float)Endless.MaxGrowth), WorldLink.Tag));
         _waveHpGrowth = Config.Bind(EndlessSection, "WaveHpGrowth", 1f, new ConfigDescription(
-            "How fast endless zombies get tougher as the threat level goes up. 1 is the game's pace, 0 keeps zombies at threat level 1's health, 2 makes it grow twice as fast. Applies from the next wave.\n" +
-            "无尽模式中，丧尸生命值随威胁等级增长的速度。1 与游戏一致，0 让丧尸保持威胁等级 1 的生命值，2 则增长快一倍。从下一波起生效。",
+            "How fast endless zombies get tougher as the threat level goes up. 1 is normal, 0 keeps zombie health as it is at threat level 1, 2 is twice as fast. Takes effect from the next wave.\n" +
+            "无尽模式中，丧尸生命值随威胁等级增长的速度。1 为正常，0 让丧尸保持威胁等级 1 的生命值，2 则增长快一倍。从下一波起生效。",
             new AcceptableValueRange<float>(0f, (float)Endless.MaxGrowth), WorldLink.Tag));
         _crises = Config.Bind(EndlessSection, "Crises", true, new ConfigDescription(
-            "In endless mode, crises start from threat level 4. Turn it off and no new crises start. A crisis already under way still runs to its end.\n" +
+            "In endless mode, crises start at threat level 4. Turn it off and no new crises start. A crisis that already started still runs to the end.\n" +
             "无尽模式中，从威胁等级 4 起会出现危机。关闭后不再出现新的危机，正在进行的危机会照常结束。",
             null, WorldLink.Tag));
         _crisesAtOnce = Config.Bind(EndlessSection, "CrisesAtOnce", 0, new ConfigDescription(
-            "How many crises can run at once in endless mode. 0 follows the game: none before threat level 4, then 1, 2 from level 8 and 3 from level 12. 1 to 4 sets that number from threat level 4 on.\n" +
-            "无尽模式中同时进行的危机数量上限。0 与游戏一致：威胁等级 4 之前没有，之后为 1，8 级起为 2，12 级起为 3。1 到 4 则从威胁等级 4 起固定为该数量。",
+            "How many crises can happen at once in endless mode. 0 is normal: none before threat level 4, then 1, then 2 from level 8 and 3 from level 12. 1 to 4 sets the number from threat level 4.\n" +
+            "无尽模式中同时进行的危机数量上限。0 为正常：威胁等级 4 之前没有，之后为 1，8 级起为 2，12 级起为 3。1 到 4 则从威胁等级 4 起固定为该数量。",
             new AcceptableValueRange<int>(0, Endless.MaxCrisesAtOnce), WorldLink.Tag));
         _dronePowerGrowth = Config.Bind(EndlessSection, "DronePowerGrowth", 1f, new ConfigDescription(
-            "How fast a drone trade trip's power cost grows with the threat level in pure endless. 1 is the game's pace (up to 1.8 times the power, back to normal from threat level 21), 0 keeps the normal cost. Applies to the next trip.\n" +
-            "纯净无尽中，无人机交易出行的耗电随威胁等级增长的速度。1 与游戏一致（最多 1.8 倍，威胁等级 21 起恢复正常），0 保持正常耗电。从下一次出行起生效。",
+            "How fast drone trade trips cost more power as the threat level goes up, in pure endless only. 1 is normal (up to 1.8 times the power, then back to normal from threat level 21). 0 keeps the normal cost. Takes effect from the next trip.\n" +
+            "纯净无尽中，无人机交易出行的耗电随威胁等级增长的速度。1 为正常（最多 1.8 倍，威胁等级 21 起恢复正常），0 保持正常耗电。从下一次出行起生效。",
             new AcceptableValueRange<float>(0f, (float)Endless.MaxGrowth), WorldLink.Tag));
     }
 
@@ -152,18 +152,18 @@ public sealed class Plugin : BasePlugin
     {
         var range = $"{CfgText.Shown(knob.Min)} to {CfgText.Shown(knob.Max)}";
         var chineseRange = $"{CfgText.Shown(knob.Min)} 到 {CfgText.Shown(knob.Max)}";
-        var english = $"{knob.English} for every world that has no value of its own from the new-game screen. Leave it blank to follow the difficulty level picked for that world. From {range}.";
-        var chinese = $"{knob.Chinese}，用于没有在新游戏界面单独设置的存档。留空则跟随这个存档所选的难度档位。范围 {chineseRange}。";
+        var english = $"{knob.English} for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From {range}.";
+        var chinese = $"{knob.Chinese}，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 {chineseRange}。";
 
         if (knob.Type == Knobs.FundsType)
         {
-            english += " Paid at the start of a run, so a change during a run applies from the next restart.";
-            chinese += "开局时发放，所以游戏中修改会从下次重开本轮起生效。";
+            english += " You get it when a run starts, so a change during a run takes effect after your next restart.";
+            chinese += "开局时发放，所以游戏中修改要下次重开才生效。";
         }
         else if (knob.Type == Knobs.PrepType)
         {
-            english += " This is added to the base prep time, and the total never goes under 30 minutes. A change during a run applies from the next restart.";
-            chinese += "在基础准备时间上增减，总时长不会少于 30 分钟。游戏中修改会从下次重开本轮起生效。";
+            english += " Prep time never goes below 30 minutes. A change during a run takes effect after your next restart.";
+            chinese += "准备时间最少 30 分钟。游戏中修改要下次重开才生效。";
         }
 
         return english + "\n" + chinese;

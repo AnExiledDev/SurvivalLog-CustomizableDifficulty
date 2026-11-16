@@ -42,10 +42,10 @@ public static class Words
         ("codeBroken", "This code is broken or cut short. Copy it again.", "这个代码已损坏或不完整，请重新复制。"),
         ("codeTooBig", "This code is too long to be a preset code.", "这个代码太长，不是预设代码。"),
         ("otherMods", "Other mods", "其他模组"),
-        ("otherHint", "Settings from other mods that each world can have on its own. A change here applies to this world only. Leave one on Global and the world uses that mod's normal setting.", "其他模组里可以按存档单独设置的选项。在这里的改动只对这个存档生效。选「全局」则使用该模组平时的设置。"),
+        ("otherHint", "Settings from other mods that this world can have its own value for. Changes here only apply to this world. Leave one on Global to use that mod's normal setting.", "其他模组里可以按存档单独设置的选项。在这里的改动只对这个存档生效。选「全局」则使用该模组平时的设置。"),
         ("global", "Global", "全局"),
         ("badNumber", "This setting does not take that value.", "这个设置不接受这个值。"),
-        ("prepNote", "This is added to the base prep time, and the total never goes under 30 minutes.", "在基础准备时间上增减，总时长不会少于 30 分钟。")
+        ("prepNote", "Prep time never goes below 30 minutes.", "准备时间最少 30 分钟。")
     };
 
     public static JsonObject Json(bool isChinese)
