@@ -1,16 +1,18 @@
 Name: Customizable Difficulty
-Summary: Set every number behind the six difficulty settings yourself, far past the game's four levels: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot. Change them while you play from the Mods screen, keep them for each world through restarts, and save presets or share them as codes.
+Summary: Set every number behind the six difficulty settings yourself, far past the game's four levels: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot. Works in endless mode too, with settings for waves, crises and falling map areas. Change it all while you play, and save or share presets as codes.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/2-changes-stay.png[/img]
 [img]https://sldb.core-directive.com/media/notice/beta.png[/img][/center]
 
-Set every number behind Survival Log's six difficulty settings yourself.
+Set every number behind Survival Log's six difficulty settings yourself, in story games and in endless mode.
 
 [size=5]Main features[/size]
 [list]
 [*][b]Fine-tune on the new-game screen[/b]: pick your levels as usual, then press Fine-tune under them. Each value has a slider under its setting. It starts at the level you picked, the four levels are marked on it, and a line under it says what it does.[/*]
 [*][b]Change difficulty while you play[/b]: with Mod Manager installed, this mod's page on its Mods screen has a Difficulty tab with the same panel. Changes take effect right away and are saved with the world. Starting money and prep time changes take effect after your next restart. Changing a level changes your score. You can turn the tab off with DifficultyTab.[/*]
+[*][b]Pure endless gets the difficulty screen too[/b]: the game starts a new pure endless world without one. With the mod you get the same screen as a new story game, Fine-tune included.[/*]
+[*][b]Endless mode settings[/b]: stop map areas from falling, change how fast waves grow and zombies get tougher, turn crises off or set how many happen at once, and change how fast drone trade trips cost more power. They all start at the normal game values.[/*]
 [*][b]13 values[/b]: starting money, prep time, hunger speed, morale, health regen, health from items, zombie damage, horde size and zombie health, crawlers, the daily chance of harsher weather, the daily chance bad weather clears, and loot in containers and on the ground.[/*]
 [*][b]Far past the normal levels[/b]: up to 10 times the starting money or none at all, prep time as short as 30 minutes or up to 38 hours longer, zombies that hit 5 times as hard or not at all, 5 times the loot or none, and no hunger at all.[/*]
 [*][b]Start from a game preset[/b]: the panel lists the game's presets too. Pick one, then change what you like.[/*]
@@ -19,8 +21,6 @@ Set every number behind Survival Log's six difficulty settings yourself.
 [*][b]Your own presets[/b]: save your levels and values under a name, other mods' values included, and load them for your next game. Three come with the mod: Builder (easier than Fully Stocked), Scavenger (few supplies, weak zombies) and Nightmare (harder than every setting at its hardest).[/*]
 [*][b]Share presets as codes[/b]: copy a preset as one line of text and send it to a friend. Paste a code into the Paste code box to add it to your list.[/*]
 [*][b]Other mods' settings for each world[/b]: the panel also lists settings from other mods that a world can have its own value for.[/*]
-[*][b]Pure endless gets the difficulty screen too[/b]: the game starts a new pure endless world without one. With the mod you get the same screen as a new story game, Fine-tune included.[/*]
-[*][b]Endless mode settings[/b]: stop map areas from falling, change how fast waves grow and zombies get tougher, turn crises off or set how many happen at once, and change how fast drone trade trips cost more power. They all start at the normal game values.[/*]
 [*][b]Extra major horde waves[/b]: turn them on or off without changing Zombie Horde Intensity.[/*]
 [*][b]Real prep time in the save list[/b]: the save list shows how much prep time a world actually has left.[/*]
 [*][b]Score[/b]: your score still comes from the six levels. The tutorial and challenges always use normal difficulty.[/*]
@@ -67,12 +67,14 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 [line]
 [size=5]简体中文[/size]
 
-《Survival Log》六项难度设置背后的每个数值，都可以自己来定。
+《Survival Log》六项难度设置背后的每个数值，都可以自己来定。剧情和无尽模式都能用。
 
 [size=5]主要功能[/size]
 [list]
 [*][b]在新游戏界面微调[/b]：照常选好档位，再点档位下方的「微调」。每个数值都在所属设置下面有一个滑块，从你选的档位开始，滑块上标着四个档位，下面一句话说明它的作用。[/*]
 [*][b]边玩边改难度[/b]：装了 Mod Manager 后，它的「模组」界面里本模组的页面会多一个「难度」标签页，里面是同样的面板。改动立刻生效，并随存档保存。初始资金和准备时间要下次重开才生效。改档位会影响分数。用 DifficultyTab 可以关掉这个标签页。[/*]
+[*][b]纯净无尽也有难度界面[/b]：游戏开始新的纯净无尽存档时没有难度界面。装了模组后，会出现和开始「新生存」时一样的难度界面，也能用「微调」。[/*]
+[*][b]无尽模式设置[/b]：可以让地图区域不再沦陷，调整尸潮变大和丧尸变强的速度，关闭危机或设定同时发生几个危机，以及调整无人机交易出行耗电增加的速度。默认都和普通游戏一样。[/*]
 [*][b]13 个数值[/b]：初始资金、准备时间、饱腹消耗速度、心态、生命自愈速度、物品恢复生命、丧尸伤害、尸潮数量与血量、爬行者数量、每日天气变恶劣的几率、每日坏天气转晴的几率，以及探索容器物资和地面物资。[/*]
 [*][b]远超普通档位[/b]：初始资金最多 10 倍，也可以一分没有。准备时间最短 30 分钟，最多延长 38 小时。丧尸伤害最多 5 倍，也可以完全没有伤害。物资最多 5 倍，也可以一点没有。还可以完全不会饿。[/*]
 [*][b]从游戏预设开始[/b]：面板里也有游戏的预设。选一个，再改你想改的。[/*]
@@ -81,8 +83,6 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 [*][b]自己的预设[/b]：把档位和数值（包括其他模组的数值）存成一个名字，下次新游戏直接载入。模组带有三个：「安心建造」（比「满仓无忧」更轻松）、「拾荒求生」（物资少，丧尸弱）和「噩梦」（比所有设置都调到最难还难）。[/*]
 [*][b]用代码分享预设[/b]：把预设复制成一行文字发给朋友。把代码粘贴到「粘贴代码」框里，就能加进你的列表。[/*]
 [*][b]其他模组的设置也能按存档设置[/b]：面板里还会列出其他模组中可以按存档单独设置的选项。[/*]
-[*][b]纯净无尽也有难度界面[/b]：游戏开始新的纯净无尽存档时没有难度界面。装了模组后，会出现和开始「新生存」时一样的难度界面，也能用「微调」。[/*]
-[*][b]无尽模式设置[/b]：可以让地图区域不再沦陷，调整尸潮变大和丧尸变强的速度，关闭危机或设定同时发生几个危机，以及调整无人机交易出行耗电增加的速度。默认都和普通游戏一样。[/*]
 [*][b]大尸潮波次+1[/b]：可以单独开关，不用改「尸潮强度」。[/*]
 [*][b]存档列表显示真实的准备时间[/b]：存档列表会显示这个存档实际剩下的准备时间。[/*]
 [*][b]分数[/b]：分数仍按六项档位计算。教程和挑战始终是普通难度。[/*]

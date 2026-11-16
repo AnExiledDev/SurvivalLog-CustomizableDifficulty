@@ -1,6 +1,6 @@
 # Customizable Difficulty
 
-Set every number behind Survival Log's six difficulty settings yourself, far past the game's four levels. Pick your levels on the new-game screen as usual, then press Fine-tune under them. Each value has a slider under its setting: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot. The notches on a slider mark the four levels, and the line under it says what the value does.
+Set every number behind Survival Log's six difficulty settings yourself, far past the game's four levels. Pick your levels on the new-game screen as usual, then press Fine-tune under them. Each value has a slider under its setting: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot. The notches on a slider mark the four levels, and the line under it says what the value does. It works in endless mode too.
 
 - **Each world keeps its own values.** What you set on the new-game screen is saved with that world and stays through every restart.
 - **Global defaults.** Set values in the mod's settings and they apply to every world that doesn't have its own, including worlds you started before installing the mod.
@@ -8,11 +8,11 @@ Set every number behind Survival Log's six difficulty settings yourself, far pas
 - **Your own presets.** Save your levels and values under a name, other mods' values included, and load them for your next new game. To change one, set things how you want and press its Update button. Three come with the mod: Builder (easier than Fully Stocked), Scavenger (few supplies, weak zombies) and Nightmare (harder than every setting at its hardest).
 - **Share presets as codes.** Copy code puts a preset on the clipboard as one line of text you can paste in a chat. To add one someone sent you, paste it in the Paste code box and press Add. If you already have a preset with that name, the new one gets a number after its name. Adding a code doesn't load it. To hide the button and the box, turn off `ShareCodes`.
 - **Change difficulty while you play.** With Mod Manager installed, open its Mods screen, go to this mod's page and open the Difficulty tab. It has the same panel, and changes take effect right away. See [Changing difficulty while you play](#changing-difficulty-while-you-play).
+- **Pure endless gets the difficulty screen too.** The game starts a new pure endless world without one. With the mod, you get the same difficulty screen as a new story game, Fine-tune included. See [Endless mode](#endless-mode).
+- **Endless mode settings.** Stop map areas from falling, slow down or speed up how waves grow, turn crises off and more. They all start at the normal game values. See [Endless mode](#endless-mode).
 - **The panel remembers.** Leave the new-game screen and come back, and your levels and values are still there until you close the game.
 - **Extra major horde waves** can be turned on or off on their own, without changing Zombie Horde Intensity.
 - **Other mods' settings for each world.** The panel's Other mods tab lists settings from other mods that a world can have its own value for. Leave one on Global and the world uses that mod's normal setting.
-- **Pure endless gets the difficulty screen too.** The game starts a new pure endless world without one. With the mod, you get the same difficulty screen as a new story game, Fine-tune included. See [Endless mode](#endless-mode).
-- **Endless mode settings.** Stop map areas from falling, slow down or speed up how waves grow, turn crises off and more. They all start at the normal game values. See [Endless mode](#endless-mode).
 - When you change a value, the difficulty screen shows the Custom page. Using the screen's arrows to pick one of the game's presets resets your values.
 - The tutorial and challenges always use normal difficulty.
 - Your score still comes from the six levels. Changing values doesn't change it.
