@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace CustomizableDifficulty.Core;
 
@@ -17,6 +19,27 @@ public sealed record OtherRule(string Id, string Mod, string Section, string Key
         var chinese = lines.Length > 1 ? lines[1].Trim() : "";
 
         return isChinese && chinese.Length > 0 ? chinese : english;
+    }
+
+    private static readonly Regex FromTo = new(@"\bFrom (-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?)\b", RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// The range a description gives as "From A to B" in its English line, for a setting that sets no range of its
+    /// own, so the panel can still draw a slider. Null when the description gives none.
+    /// </summary>
+    public static (double Min, double Max)? RangeIn(string description)
+    {
+        var english = description.Replace("\r", "").Split('\n', 2)[0];
+        var match = FromTo.Match(english);
+
+        if (!match.Success) return null;
+
+        var a = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+        var b = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+
+        if (a == b) return null;
+
+        return a < b ? (a, b) : (b, a);
     }
 
     /// <summary>

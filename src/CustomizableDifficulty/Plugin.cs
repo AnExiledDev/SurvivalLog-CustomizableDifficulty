@@ -17,7 +17,7 @@ public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.5.1";
+    private const string Version = "0.6.0";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
@@ -42,6 +42,8 @@ public sealed class Plugin : BasePlugin
     private DifficultyPage _page = null!;
     private PresetFile _presets = null!;
     private PageMailbox _messages = null!;
+    // What the fine-tune panel last held, so leaving the screen and coming back keeps it. Kept until the game closes.
+    private string? _held;
 
     public override void Load()
     {
@@ -55,7 +57,7 @@ public sealed class Plugin : BasePlugin
         _prep = new PrepFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-prep.json"), Write);
         _run = new WorldRun(difficulty, rows, _link, _prep, new EndlessRows(Write), EndlessInPlay, Write);
         _presets = new PresetFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-presets.json"), Write);
-        _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value, _link.Others(), _shareCodes.Value, _note), Write);
+        _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value, _link.Others(), _shareCodes.Value, _note, _held), Write);
 
         Write($"===== Customizable Difficulty {Version} started");
 
@@ -200,6 +202,7 @@ public sealed class Plugin : BasePlugin
         switch (command)
         {
             case PageCommand.Values values:
+                _held = values.Held;
                 _run.Difficulty.HoldForNewGame(values.Rules, EncodeOthers(values.Others));
                 break;
             case PageCommand.SavePreset save:

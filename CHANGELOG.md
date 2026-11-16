@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- The Fine-tune panel keeps what you set when you leave the new-game screen. Come back and the levels, the values and other mods' settings are all still there, until you close the game.
+- Settings from other mods now get a slider like the difficulty values, with a mark where that mod's own setting sits. The Global button moved next to the setting's name.
+- Descriptions get more room, so they no longer wrap after a few words.
+- The panel fits on smaller screens and on Windows display scaling, header and buttons included.
+- Changing a value no longer makes the panel flicker.
+- A slider sitting on one of the game's levels drags off it now. Before, you had to grab it a bit to the side.
+- Made for Survival Log 1.1.21271.
+
 ## 0.5.1
 
 - Clearer wording in the settings and on screen.

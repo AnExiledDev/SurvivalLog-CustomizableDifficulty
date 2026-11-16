@@ -99,6 +99,12 @@ internal sealed class WorldLink
             max = floats.MaxValue;
         }
 
+        if (min == null && kind is "int" or "number" && OtherRule.RangeIn(entry.Description.Description ?? "") is { } said)
+        {
+            min = said.Min;
+            max = said.Max;
+        }
+
         return new OtherRule(id, mod, entry.Definition.Section, entry.Definition.Key, entry.Description.Description ?? "", kind, choices, entry.GetSerializedValue(), min, max);
     }
 }

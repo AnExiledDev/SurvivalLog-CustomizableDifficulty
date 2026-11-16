@@ -53,7 +53,7 @@ public sealed record PageNote(int Id, string Kind, bool IsOk, string WordKey, st
 /// <summary>Everything the panel draws from, as one JSON object: words, sliders, the game's level values, global defaults and presets.</summary>
 public static class PageData
 {
-    public static string Build(Table table, Rules global, IReadOnlyList<Preset> presets, bool isChinese, bool openFineTune, IReadOnlyList<OtherRule>? others = null, bool shareCodes = false, PageNote? note = null)
+    public static string Build(Table table, Rules global, IReadOnlyList<Preset> presets, bool isChinese, bool openFineTune, IReadOnlyList<OtherRule>? others = null, bool shareCodes = false, PageNote? note = null, string? held = null)
     {
         var knobs = new JsonArray();
 
@@ -93,7 +93,8 @@ public static class PageData
             ["open"] = openFineTune,
             ["rules"] = OthersJson(others ?? System.Array.Empty<OtherRule>(), isChinese),
             ["shareCodes"] = shareCodes,
-            ["note"] = note == null ? null : NoteJson(note, isChinese)
+            ["note"] = note == null ? null : NoteJson(note, isChinese),
+            ["held"] = held == null ? null : JsonNode.Parse(held)
         };
 
         return data.ToJsonString();

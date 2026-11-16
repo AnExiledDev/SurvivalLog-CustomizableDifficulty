@@ -112,6 +112,10 @@
   let ui = null;
   let isTyping = false;
   let lastNoteId = 0;
+  // What the panel showed last time it was drawn: the entry animations play only when that changes, not on every redraw.
+  const drawn = { open: false, rail: null, pane: null, toast: null };
+  // A press on a slider, so a click near a notch can snap to it while a drag never does.
+  let press = null;
   const view = { open: false, tab: 'diff', onlyChanged: false, mod: null, saveName: '', pasteText: '', pasteNote: null, bad: {}, toast: null, toastTimer: 0 };
 
   // ---- the plugin's side ----
@@ -122,8 +126,22 @@
     if (target) target.postMessage(PREFIX + verb + '|' + payload);
   }
 
+  // Values still waiting for the screen to show their level go too, so leaving the screen before then loses nothing.
   function sendValues() {
-    send('values', JSON.stringify({ values: set, extraWaves: waves, rules: others }));
+    const values = Object.assign({}, waitingValues(), set);
+    const held = pending ? pending.levels : lastLevels;
+
+    send('values', JSON.stringify({ values, extraWaves: pending && !pending.done[4] ? pending.waves : waves, rules: others, levels: held }));
+  }
+
+  function waitingValues() {
+    const out = {};
+
+    if (!pending) return out;
+
+    knobs.forEach(k => { if (!pending.done[k.type] && has(pending.values, k.key)) out[k.key] = pending.values[k.key]; });
+
+    return out;
   }
 
   // The game sends keys to the page only while it is told a box has focus, and nothing on this screen tells it, so
@@ -366,9 +384,22 @@
     ui.root.classList.toggle('on', view.open);
 
     if (!view.open) {
+      drawn.open = false;
       syncTyping();
       return;
     }
+
+    const rail = view.tab;
+    const paneShown = view.tab + '|' + (view.tab === 'mods' ? view.mod : '');
+
+    ui.root.classList.toggle('enter', !drawn.open);
+    ui.root.classList.toggle('rail-in', !drawn.open || drawn.rail !== rail);
+    ui.root.classList.toggle('pane-in', !drawn.open || drawn.pane !== paneShown);
+    const newToast = !!view.toast && view.toast !== drawn.toast;
+    drawn.open = true;
+    drawn.rail = rail;
+    drawn.pane = paneShown;
+    drawn.toast = view.toast;
 
     const pane = ui.root.querySelector('.pane');
     const keep = pane && pane.dataset.tab === view.tab ? pane.scrollTop : 0;
@@ -390,7 +421,7 @@
       + '<div class="pane" data-tab="' + view.tab + '">' + (view.tab === 'diff' ? diffPane() : modsPane()) + '</div></div>'
       + '<div class="ft"><div class="status-dot' + (nValues ? ' warn' : '') + '"></div><div class="ft-t"><span>' + T.score + '</span></div>'
       + '<div class="ft-acts"><span class="key-btn' + (nValues || nRules ? '' : ' dim') + '" data-act="reset-all">' + T.resetAll + '</span><span class="key-btn primary" data-act="close">' + T.done + '</span></div></div>'
-      + (view.toast ? toastHtml('toast') : '')
+      + (view.toast ? toastHtml(newToast ? 'toast new' : 'toast') : '')
       + '</div>';
 
     ui.root.querySelector('.pane').scrollTop = keep;
@@ -405,7 +436,7 @@
   }
 
   function toastHtml(cls) {
-    return '<div class="' + cls + '"><span>' + esc(view.toast.text) + '</span>' + (view.toast.undo ? '<span class="' + (cls === 'toast' ? 'key-btn' : 'undo') + '" data-act="undo">' + T.undo + '</span>' : '') + '</div>';
+    return '<div class="' + cls + '"><span>' + esc(view.toast.text) + '</span>' + (view.toast.undo ? '<span class="' + (cls.indexOf('toast ') === 0 || cls === 'toast' ? 'key-btn' : 'undo') + '" data-act="undo">' + T.undo + '</span>' : '') + '</div>';
   }
 
   function bars(levels) {
@@ -597,7 +628,7 @@
       const edge = p < 0.1 ? ' lo' : p > 0.9 ? ' hi' : '';
       const names = g.levels.map(l => levelName(knob.type, l)).join(' \u00b7 ');
 
-      return '<span class="notch' + (g.levels.indexOf(level) >= 0 ? ' cur' : '') + edge + '" data-act="notch" data-key="' + knob.key + '" data-v="' + g.v + '"'
+      return '<span class="notch' + (g.levels.indexOf(level) >= 0 ? ' cur' : '') + edge + '" data-v="' + g.v + '"'
         + ' data-cur="' + esc(levelName(knob.type, level)) + '" data-l="' + esc(names + ': ' + fmt(knob, g.v)) + '" style="left:' + at(p) + '"></span>';
     }).join('');
     const ends = knob.key === 'HarsherWeather' ? '<div class="ends"><span>' + T.milder + '</span><span>' + T.harsher + '</span></div>' : '';
@@ -676,6 +707,7 @@
     const bad = view.bad[rule.id];
     const note = bad ? '<div class="hint warn">' + esc(words.badNumber) + '</div>' : '<div class="hint ' + (isSet ? 'note' : 'dim') + '">' + esc(isSet ? fill(T.worldOnly, { g }) : fill(T.usesGlobal, { g })) + '</div>';
     let ctl;
+    let chip = '';
 
     if (rule.kind === 'bool' || rule.kind === 'choice') {
       const opts = [['', words.global + ' (' + g + ')']].concat(rule.kind === 'bool' ? [['true', words.on], ['false', words.off]] : (rule.choices || []).map(c => [c, c]));
@@ -683,15 +715,46 @@
     } else {
       const value = isSet ? Number(others[rule.id]) : Number(rule.global);
       const ranged = rule.min !== null && rule.max !== null;
-      const step = rule.kind === 'int' ? 1 : (rule.max - rule.min) / 100;
-      const p = ranged ? (value - rule.min) / (rule.max - rule.min) : 0;
-      ctl = '<span class="chip' + (isSet ? '' : ' on') + '" data-act="rule" data-id="' + esc(rule.id) + '" data-v="">' + esc(fill(T.globalChip, { g })) + '</span>'
-        + (ranged ? '<div class="slider"><div class="track"><span class="fill" style="left:0;width:' + at(Math.max(0, Math.min(1, p))) + '"></span></div><input type="range" data-act="rule-slide" data-id="' + esc(rule.id) + '" min="' + rule.min + '" max="' + rule.max + '" step="' + step + '" value="' + value + '"></div>' : '')
+      chip = '<span class="chip' + (isSet ? '' : ' on') + '" data-act="rule" data-id="' + esc(rule.id) + '" data-v="">' + esc(fill(T.globalChip, { g })) + '</span>';
+      ctl = (ranged ? ruleSlider(rule, value) : '')
         + '<input class="num' + (bad ? ' bad' : '') + '" data-act="rule-num" data-id="' + esc(rule.id) + '" placeholder="' + esc(rule.global) + '" value="' + esc(bad || (isSet ? others[rule.id] : '')) + '">';
     }
 
-    return '<div class="row' + (isSet ? ' chg' : '') + '"><div><div class="lab">' + esc(labelOf(rule.key)) + '</div>' + (rule.text ? '<div class="hint">' + esc(rule.text) + '</div>' : '') + note + '</div>'
+    return '<div class="row' + (isSet ? ' chg' : '') + '"><div><div class="lab">' + esc(labelOf(rule.key)) + chip + '</div>' + (rule.text ? '<div class="hint">' + esc(rule.text) + '</div>' : '') + note + '</div>'
       + '<div class="ctl">' + ctl + '</div><div class="reset" data-act="rule" data-id="' + esc(rule.id) + '" data-v="">&#x21BA;</div></div>';
+  }
+
+  const SLIDE = 1000;
+  const isWide = rule => rule.kind !== 'int' && rule.min > 0 && rule.max / rule.min >= 20;
+
+  // Where a value sits along a rule's slider, 0 to 1.
+  function ruleAt(rule, v) {
+    const p = isWide(rule) ? Math.log(v / rule.min) / Math.log(rule.max / rule.min) : (v - rule.min) / (rule.max - rule.min);
+
+    return isFinite(p) ? Math.max(0, Math.min(1, p)) : 0;
+  }
+
+  // The value at a slider position, rounded so it reads as a number a person would type.
+  function ruleValueAt(rule, pos) {
+    const p = pos / SLIDE;
+
+    if (rule.kind === 'int') return Math.round(rule.min + p * (rule.max - rule.min));
+    if (isWide(rule)) return Number((rule.min * Math.pow(rule.max / rule.min, p)).toPrecision(2));
+
+    const step = Math.pow(10, Math.floor(Math.log10((rule.max - rule.min) / 100)));
+
+    return Math.round((rule.min + p * (rule.max - rule.min)) / step) * step;
+  }
+
+  // Laid out like a difficulty slider, with a mark where the mod's own setting sits.
+  function ruleSlider(rule, value) {
+    const global = Number(rule.global);
+    const inRange = isFinite(global) && global >= rule.min && global <= rule.max;
+    const g = ruleAt(rule, global);
+    const mark = inRange ? '<span class="notch cur' + (g < 0.1 ? ' lo' : g > 0.9 ? ' hi' : '') + '" style="left:' + at(g) + '" data-cur="' + esc(words.global) + '"></span>' : '';
+
+    return '<div class="slider"><div class="track"><span class="fill" style="left:0;width:' + at(ruleAt(rule, value)) + '"></span></div>' + mark
+      + '<input type="range" data-act="rule-slide" data-id="' + esc(rule.id) + '" min="0" max="' + SLIDE + '" step="1" value="' + Math.round(ruleAt(rule, value) * SLIDE) + '"></div>';
   }
 
   // ---- drawing: the game's screen ----
@@ -791,7 +854,6 @@
     else if (act === 'mod') view.mod = el.dataset.mod;
     else if (act === 'undo') return undoToast();
     else if (act === 'level') return pickLevel(Number(el.dataset.type), Number(el.dataset.level));
-    else if (act === 'notch') return setKnob(knob, Number(el.dataset.v));
     else if (act === 'reset-key') return setKnob(knob, base(knob));
     else if (act === 'reset-type') return resetType(Number(el.dataset.type));
     else if (act === 'reset-all') return resetAll();
@@ -863,6 +925,19 @@
     else others[id] = value;
 
     changed();
+  }
+
+  // What the panel held the last time the screen was open this game, so the player can carry on where they left off.
+  function restoreHeld(held) {
+    if (!held || !Array.isArray(held.levels) || held.levels.length !== TYPES.length) return;
+
+    const values = held.values || {};
+    const kept = knownRules(held.rules);
+    const heldWaves = held.extraWaves === true || held.extraWaves === false ? held.extraWaves : null;
+
+    if (!Object.keys(values).length && !Object.keys(kept).length && heldWaves === null) return;
+
+    restore({ set: values, waves: heldWaves, others: kept, levels: held.levels });
   }
 
   function findPreset(id) {
@@ -961,6 +1036,56 @@
     if (note.ok) view.pasteText = '';
   }
 
+  // ---- notches ----
+
+  // The notch of this slider within a few px of the pointer, on screen, if there is one.
+  function notchNear(input, x) {
+    let best = null;
+    let gap = 9;
+
+    input.parentNode.querySelectorAll('.notch').forEach(n => {
+      const r = n.getBoundingClientRect();
+      const d = Math.abs(r.left + r.width / 2 - x);
+
+      if (d < gap) {
+        gap = d;
+        best = n;
+      }
+    });
+
+    return best;
+  }
+
+  function onPointerDown(e) {
+    press = e.target.dataset && e.target.dataset.act === 'slide' ? { key: e.target.dataset.key, x: e.clientX } : null;
+  }
+
+  // A click (not a drag) near a notch snaps the value to it. The notches let every press through to the slider, so
+  // the handle can always be dragged off one.
+  function onPointerUp(e) {
+    const p = press;
+    press = null;
+
+    const input = e.target.dataset && e.target.dataset.act === 'slide' ? e.target : null;
+
+    if (!p || !input || input.dataset.key !== p.key || Math.abs(e.clientX - p.x) > 3) return;
+
+    const n = notchNear(input, e.clientX);
+
+    // After the slider has sent its own change: redrawing now would pull the slider out while the browser still uses it.
+    if (n) setTimeout(() => setKnob(knobs.find(k => k.key === p.key), Number(n.dataset.v)), 0);
+  }
+
+  // The notch under the pointer shows its level and value, as a tooltip would.
+  function onPointerMove(e) {
+    const input = e.target.dataset && e.target.dataset.act === 'slide' ? e.target : null;
+    const n = input && !press ? notchNear(input, e.clientX) : null;
+
+    ui.root.querySelectorAll('.notch.near').forEach(x => { if (x !== n) x.classList.remove('near'); });
+
+    if (n) n.classList.add('near');
+  }
+
   // A slider redraws only its own row while it moves, and the whole panel once it is let go.
   function onInput(e) {
     const el = e.target;
@@ -986,8 +1111,11 @@
     }
 
     if (el.dataset.act === 'rule-slide') {
-      const num = el.closest('.row').querySelector('.num');
-      num.value = trim(Number(el.value));
+      const rule = rules.find(r => r.id === el.dataset.id);
+      const v = ruleValueAt(rule, Number(el.value));
+      const row = el.closest('.row');
+      row.querySelector('.num').value = trim(v);
+      row.querySelector('.fill').style.width = at(ruleAt(rule, v));
       return;
     }
 
@@ -1026,7 +1154,7 @@
       return setKnob(knob, v);
     }
 
-    if (act === 'rule-slide') return setRule(el.dataset.id, trim(Number(el.value)));
+    if (act === 'rule-slide') return setRule(el.dataset.id, trim(ruleValueAt(rules.find(r => r.id === el.dataset.id), Number(el.value))));
 
     if (act === 'rule-num') {
       const rule = rules.find(r => r.id === el.dataset.id);
@@ -1142,7 +1270,8 @@
 #cdx.on { display: flex; }
 #cdx * { box-sizing: border-box; }
 #cdx input { user-select: text; }
-#cdx .win { position: relative; width: 1640px; height: 940px; display: grid; grid-template-rows: 70px 1fr 56px; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 20px 20px; border: 1px solid #3a3a3a; box-shadow: 0 30px 80px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.05); animation: cdx-pop .3s cubic-bezier(.2,.8,.2,1); }
+#cdx .win { position: relative; width: min(1640px, 96vw); height: min(940px, 92vh); display: grid; grid-template-rows: 70px 1fr 56px; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 20px 20px; border: 1px solid #3a3a3a; box-shadow: 0 30px 80px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.05); }
+#cdx.enter .win { animation: cdx-pop .3s cubic-bezier(.2,.8,.2,1); }
 @keyframes cdx-pop { from { transform: scale(.96); } }
 #cdx .corner { position: absolute; width: 18px; height: 18px; border-color: #777; border-style: solid; pointer-events: none; z-index: 5; }
 #cdx .corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
@@ -1165,6 +1294,7 @@
 #cdx .close-btn { cursor: pointer; font-size: 1.7rem; color: #888; transition: color .2s; line-height: 1; padding: 4px; }
 #cdx .close-btn:hover { color: #fff; }
 
+#cdx .lab .chip { margin-left: 12px; vertical-align: 2px; font-size: .7rem; padding: 2px 7px; letter-spacing: .8px; }
 #cdx .chip { font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; padding: 4px 9px; border: 1px solid rgba(255,255,255,0.12); color: #999; border-radius: 2px; cursor: pointer; text-transform: uppercase; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
 #cdx .chip:hover { border-color: rgba(235,163,8,0.6); color: #ddd; }
 #cdx .chip.on { background: rgba(235,163,8,0.15); border-color: var(--amber); color: var(--amber); }
@@ -1180,9 +1310,10 @@
 #cdx .grp::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(235,163,8,0.25), transparent); }
 
 /* Preset cards in the rail: a Mod Manager list row with the six levels drawn as bars. */
-#cdx .pc { position: relative; display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 10px 16px 10px 15px; border-left: 3px solid transparent; cursor: pointer; transition: background .15s; animation: cdx-rin .35s both; }
+#cdx .pc { position: relative; display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 10px 16px 10px 15px; border-left: 3px solid transparent; cursor: pointer; transition: background .15s; }
 #cdx .pc:hover { background: linear-gradient(90deg, rgba(235,163,8,0.07), transparent); }
 #cdx .pc.sel { border-left-color: var(--amber); background: linear-gradient(90deg, rgba(235,163,8,0.16), transparent 90%); }
+#cdx.rail-in .pc, #cdx.rail-in .mod { animation: cdx-rin .35s both; }
 @keyframes cdx-rin { from { opacity: 0; transform: translateX(-10px); } }
 #cdx .bars { width: 52px; height: 40px; display: flex; align-items: flex-end; gap: 3px; padding: 5px 5px 4px; border: 1px solid rgba(255,255,255,0.14); border-radius: 3px; background: rgba(0,0,0,0.35); }
 #cdx .bars span { flex: 1; border-radius: 1px; }
@@ -1216,7 +1347,7 @@
 #cdx .save-note.note { color: var(--teal); }
 
 /* Mod rows in the Other mods rail. */
-#cdx .mod { position: relative; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 8px 16px 8px 15px; border-left: 3px solid transparent; cursor: pointer; transition: background .15s; animation: cdx-rin .35s both; }
+#cdx .mod { position: relative; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 8px 16px 8px 15px; border-left: 3px solid transparent; cursor: pointer; transition: background .15s; }
 #cdx .mod:hover { background: linear-gradient(90deg, rgba(235,163,8,0.07), transparent); }
 #cdx .mod.sel { border-left-color: var(--amber); background: linear-gradient(90deg, rgba(235,163,8,0.16), transparent 90%); }
 #cdx .mono { width: 40px; height: 40px; display: grid; place-items: center; font-family: var(--display); font-size: 1.05rem; letter-spacing: 1px; color: #fff; border: 1px solid rgba(255,255,255,0.14); border-radius: 3px; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
@@ -1225,7 +1356,7 @@
 #cdx .msub { font-family: var(--mono); font-size: .75rem; color: #6f6f6f; letter-spacing: .5px; margin-top: 2px; white-space: nowrap; }
 
 #cdx .pane { overflow-y: auto; min-height: 0; position: relative; }
-#cdx .pane > * { animation: cdx-pin .3s both; }
+#cdx.pane-in .pane > * { animation: cdx-pin .3s both; }
 @keyframes cdx-pin { from { opacity: 0; transform: translateY(6px); } }
 #cdx .sets { padding: 6px 40px 40px; }
 #cdx .notice { margin: 22px 40px 0; padding: 14px 18px; border: 1px dashed rgba(255,255,255,0.15); color: #999; font-size: .95rem; line-height: 1.6; display: flex; gap: 14px; align-items: flex-start; }
@@ -1252,7 +1383,7 @@
 #cdx .seg span.on { background: rgba(235,163,8,0.18); color: var(--amber); }
 #cdx .seg.lv span { font-family: var(--body); font-size: .86rem; padding: 5px 14px; }
 
-#cdx .row { position: relative; display: grid; grid-template-columns: 1fr 600px 34px; gap: 22px; align-items: center; padding: 14px 10px 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.035); transition: background .15s; }
+#cdx .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 42%) 34px; gap: 22px; align-items: center; padding: 14px 10px 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.035); transition: background .15s; }
 #cdx .row:hover { background: rgba(255,255,255,0.025); }
 #cdx .row.chg::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: var(--amber); box-shadow: 0 0 8px rgba(235,163,8,0.6); }
 #cdx .lab { font-size: 1.05rem; font-weight: 700; color: #ddd; letter-spacing: .5px; }
@@ -1279,7 +1410,7 @@
 
 /* The slider: the Mod Manager's, with the game's four levels marked on the track. */
 #cdx .slider { position: relative; flex: 1; height: 44px; display: flex; align-items: center; }
-#cdx .slider input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; margin: 0; border-radius: 4px; cursor: pointer; outline: none; position: relative; z-index: 2; background: transparent; }
+#cdx .slider input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0; border-radius: 4px; cursor: pointer; outline: none; position: relative; z-index: 2; background: transparent; }
 #cdx .slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,0.6); transition: transform .1s; }
 #cdx .slider input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
 #cdx .slider input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,0.6); }
@@ -1287,15 +1418,14 @@
 #cdx .track .fill { position: absolute; top: 0; bottom: 0; background: var(--amber); }
 #cdx .row:not(.chg) .track .fill { background: #9a8a5c; }
 #cdx .track .hot { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(255,90,90,0.55) 0 4px, rgba(255,90,90,0.15) 4px 8px); }
-#cdx .notch { position: absolute; top: 50%; z-index: 3; width: 2px; height: 16px; margin: -8px 0 0 -1px; background: #777; cursor: pointer; }
+#cdx .notch { position: absolute; top: 50%; z-index: 1; width: 2px; height: 16px; margin: -8px 0 0 -1px; background: #777; pointer-events: none; }
 #cdx .notch::after { content: attr(data-cur); position: absolute; top: 19px; left: 50%; transform: translateX(-50%); padding: 0 4px; font-size: .72rem; color: #888; white-space: nowrap; letter-spacing: .3px; opacity: 0; transition: opacity .15s; pointer-events: none; }
-#cdx .notch::before { content: ""; position: absolute; inset: -6px -7px; }
 #cdx .notch.lo::after { left: -4px; transform: none; }
 #cdx .notch.hi::after { left: auto; right: -4px; transform: none; }
 #cdx .notch.cur { background: var(--amber); box-shadow: 0 0 6px rgba(235,163,8,0.7); }
 #cdx .notch.cur::after { opacity: 1; color: var(--amber); }
-#cdx .notch:hover { z-index: 4; background: #fff; }
-#cdx .notch:hover::after { content: attr(data-l); opacity: 1; color: #fff; background: #161616; }
+#cdx .notch.near { background: #fff; }
+#cdx .notch.near::after { content: attr(data-l); opacity: 1; color: #fff; background: #161616; }
 #cdx .ends { position: absolute; left: 0; right: 0; top: -2px; display: flex; justify-content: space-between; font-size: .7rem; color: #666; letter-spacing: 1px; pointer-events: none; }
 
 #cdx .ft { display: flex; align-items: center; gap: 16px; padding: 0 24px 0 26px; background: rgba(0,0,0,0.35); border-top: 1px solid rgba(255,255,255,0.06); }
@@ -1307,7 +1437,8 @@
 #cdx .ft-acts { display: flex; gap: 10px; }
 #cdx .ft .key-btn { padding: 6px 14px; font-size: .82rem; }
 
-#cdx .toast { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: 1100px; background: #0d1716; border: 1px solid var(--teal); color: #cfe; padding: 9px 10px 9px 18px; font-size: .95rem; z-index: 40; box-shadow: 0 10px 30px rgba(0,0,0,0.7); animation: cdx-pin .25s both; }
+#cdx .toast { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: 1100px; background: #0d1716; border: 1px solid var(--teal); color: #cfe; padding: 9px 10px 9px 18px; font-size: .95rem; z-index: 40; box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
+#cdx .toast.new { animation: cdx-pin .25s both; }
 #cdx .toast .key-btn { padding: 4px 12px; font-size: .8rem; border-color: var(--teal); color: var(--teal); }
 `;
 
@@ -1346,6 +1477,10 @@
     ui.root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.act === 'paste-text') e.stopPropagation(); });
     ui.root.addEventListener('input', onInput);
     ui.root.addEventListener('change', onChange);
+    ui.root.addEventListener('pointerdown', onPointerDown);
+    ui.root.addEventListener('pointerup', onPointerUp);
+    ui.root.addEventListener('pointermove', onPointerMove);
+    ui.root.addEventListener('pointerleave', onPointerMove);
 
     // Focus has settled only after the event: in focusout, activeElement is still the box being left.
     const syncLater = () => setTimeout(syncTyping, 0);
@@ -1387,6 +1522,8 @@
       others = knownRules(others);
       takeNote(next.note, first);
       build();
+
+      if (first) restoreHeld(next.held);
 
       if (first && next.open) view.open = true;
       if (!rules.length) view.tab = 'diff';

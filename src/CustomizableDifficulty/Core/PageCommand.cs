@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -12,7 +13,8 @@ public abstract record PageCommand
 
     /// <summary>What the fine-tune panel holds right now: the values the player set and the extra-waves choice.</summary>
     /// <param name="Others">Other mods' world rules the panel sets, by rule id, as the cfg would hold them.</param>
-    public sealed record Values(Rules Rules, IReadOnlyDictionary<string, string> Others) : PageCommand;
+    /// <param name="Held">The panel's state as JSON (levels, values, extra waves, rules), handed back to the panel when it opens again.</param>
+    public sealed record Values(Rules Rules, IReadOnlyDictionary<string, string> Others, string Held = "{}") : PageCommand;
 
     public sealed record SavePreset(Preset Preset) : PageCommand;
 
@@ -86,6 +88,19 @@ public abstract record PageCommand
             }
         }
 
-        return new Values(Rules.FromShown(shown, waves), others);
+        var held = new JsonObject
+        {
+            ["values"] = new JsonObject(shown.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value))),
+            ["extraWaves"] = waves,
+            ["rules"] = new JsonObject(others.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value)))
+        };
+
+        // The level picked for each of the screen's six settings, so the panel can put the screen back where it was.
+        if (item["levels"] is JsonArray levels && levels.Count == Knobs.Types && levels.All(l => l is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= Knobs.Levels))
+        {
+            held["levels"] = new JsonArray(levels.Select(l => (JsonNode?)l!.GetValue<int>()).ToArray());
+        }
+
+        return new Values(Rules.FromShown(shown, waves), others, held.ToJsonString());
     }
 }
