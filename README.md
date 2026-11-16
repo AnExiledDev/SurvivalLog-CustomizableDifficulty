@@ -77,11 +77,11 @@ The mod stores a world's values in the save, in a place the game ignores when th
 
 ## Uninstall
 
-Delete `CustomizableDifficulty.dll` from the `BepInEx\plugins` folder. For a clean slate, also delete `com.dev.survivallog.customizabledifficulty.cfg`, `customizable-difficulty-presets.json` and `customizable-difficulty-prep.json` from `BepInEx\config`. Settings from other mods that a world kept for itself go back to those mods' normal settings.
+Delete `CustomizableDifficulty.dll` from the `BepInEx\plugins` folder. Every save still loads with its levels as they are, including any you changed on the Difficulty tab. Fine-tuned values go back to what the levels give. For a clean slate, also delete `com.dev.survivallog.customizabledifficulty.cfg`, `customizable-difficulty-presets.json` and `customizable-difficulty-prep.json` from `BepInEx\config`. Settings from other mods that a world kept for itself go back to those mods' normal settings.
 
 ## Requirements
 
-- Survival Log 1.1.20719.
+- Survival Log 1.1.21271.
 - BepInEx for Survival Log.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.21.0 or newer. Customizable Difficulty does not load without it. It's what lets settings changed on the Mod Manager's Mods screen apply without restarting the game, and what lets a world keep its own values and other mods' settings.
 - Optional: the Mod Manager, for the Difficulty tab. Everything else works without it.
