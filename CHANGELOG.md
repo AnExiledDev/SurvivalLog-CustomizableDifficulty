@@ -2,7 +2,7 @@
 
 ## 0.8.0
 
-- A new pure endless world now gets the difficulty screen, the same one a new story game has, with Fine-tune under it. Back takes you to the endless character screen. To start pure endless without it, turn off `EndlessScreen`.
+- When you start a new pure endless world, you now get the difficulty screen first. It's the same screen a new story game shows, with the Fine-tune button. Back takes you to the endless character screen. If you'd rather skip it, turn off `EndlessScreen`.
 - Made for Survival Log 1.1.21271.
 
 ## 0.7.2
@@ -19,10 +19,10 @@
 
 ## 0.7.0
 
-- You can now change difficulty while you play. With Mod Manager installed, open its Mods screen, go to this mod's page and open the Difficulty tab. It has the same panel as the new-game screen. Changes take effect right away and are saved with the world.
+- You can now change difficulty while you play. With Mod Manager installed, open its Mods screen, go to this mod's page and open the Difficulty tab. It has the same panel as the new-game screen. Changes apply right away and are saved with the world.
 - You can change the six levels in the tab too. Your score still comes from the levels, so changing them changes your score.
 - Loading a preset in the tab applies it to the world you're playing. You can undo it.
-- Changes to starting money and prep time only take effect after your next restart. The tab tells you this next to them.
+- Starting money and prep time changes only apply after your next restart. The tab tells you this next to them.
 - The tab doesn't show in the tutorial or in challenges. You can turn it off with the `DifficultyTab` setting.
 - Made for Survival Log 1.1.21271.
 
@@ -58,7 +58,7 @@
 ## 0.5.0
 
 - You can now share presets as codes. Each of your presets has a Copy code button that copies it as one line of text. Paste a code into the Paste code box and press Add to put that preset in your list. If you already have a preset with that name, the new one gets a number added to its name. Turn off `ShareCodes` to hide the button and the box.
-- Now needs Exiled's Toolkit 0.21.0 or newer.
+- Needs Exiled's Toolkit 0.21.0 or newer.
 - Made for Survival Log 1.1.20719.
 
 ## 0.4.1
@@ -78,12 +78,12 @@
 
 ## 0.3.3
 
-- Now needs Exiled's Toolkit 0.20.0 or newer.
+- Needs Exiled's Toolkit 0.20.0 or newer.
 - Made for Survival Log 1.1.20719.
 
 ## 0.3.2
 
-- Now needs Exiled's Toolkit 0.19.0 or newer.
+- Needs Exiled's Toolkit 0.19.0 or newer.
 - Made for Survival Log 1.1.20719.
 
 ## 0.3.1
@@ -93,7 +93,7 @@
 
 ## 0.3.0
 
-- New Fine-tune panel. The Fine-tune button is now under the six levels and shows how many values you've changed. Each value sits under its setting, with a slider that marks the four levels (click a mark to jump to it) and a short line saying what it does. Other mods' settings have their own tab.
+- New Fine-tune panel. The Fine-tune button is now under the six levels and shows how many values you've changed. Each of the six settings lists the values behind it. Every value has a slider with a mark at each of the four levels (click a mark to jump to it) and a short line on what it does. Other mods' settings have their own tab.
 - The game's presets are in the panel too. Pick one and adjust from there.
 - The three presets that come with the mod now have a short description, and every preset shows a small chart of its six levels.
 - Sliders go much further: starting money up to 10x, prep time from 30 minutes up to 38 extra hours, hunger, health, zombie damage and loot from 0x to 5x, horde size from 0.05x to 5x, and morale from -100 to +100.
@@ -109,7 +109,7 @@
 ## 0.2.0
 
 - You can now set other mods' settings for each new world. The Fine-tune panel lists them under Other mods, and the world keeps them through every restart. Needs Exiled's Toolkit 0.17.0 or newer.
-- While playing, you can change a value for just that world on Mod Manager's Mods screen. Prep time changes take effect after your next restart.
+- While playing, you can change a value for just that world on Mod Manager's Mods screen. A prep time change applies after your next restart.
 - The save list now shows how much prep time a world actually has.
 - Made for Survival Log 1.1.20151.
 
