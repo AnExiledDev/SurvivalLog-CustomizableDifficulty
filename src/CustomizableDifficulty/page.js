@@ -1602,12 +1602,12 @@
   // In the tab the panel sits inside the Mod Manager's window, whose own rules (on #slmm) reach the panel's classes,
   // so each panel rule is made stronger than theirs, and TAB_STYLE undoes what still gets through.
   const TAB_STYLE = `
-#slmm #cdx.tab { position: relative; inset: auto; z-index: auto; display: block; background: none; }
-#slmm #cdx.tab .win { width: 100%; height: 677px; box-shadow: none; animation: none; }
-#slmm #cdx.tab .bd { grid-template-columns: 320px 1fr; }
-#slmm #cdx.tab .slider { gap: 0; }
-#slmm #cdx.tab .lab { display: block; }
-#slmm #cdx.tab:not(.pane-in) .pane > *, #slmm #cdx.tab:not(.rail-in) .mod { animation: none; }
+#slmm #cdx.in-mm { position: relative; inset: auto; z-index: auto; display: block; background: none; }
+#slmm #cdx.in-mm .win { width: 100%; height: 628px; box-shadow: none; animation: none; }
+#slmm #cdx.in-mm .bd { grid-template-columns: 320px 1fr; }
+#slmm #cdx.in-mm .slider { gap: 0; }
+#slmm #cdx.in-mm .lab { display: block; }
+#slmm #cdx.in-mm:not(.pane-in) .pane > *, #slmm #cdx.in-mm:not(.rail-in) .mod { animation: none; }
 `;
 
   function build() {
@@ -1640,7 +1640,7 @@
     ui.root = doc.createElement('div');
     ui.root.id = 'cdx';
 
-    if (isWorld) ui.root.className = 'tab';
+    if (isWorld) ui.root.className = 'in-mm';
 
     ui.root.addEventListener('click', e => {
       if (e.target === ui.root && !isWorld) {
@@ -1676,6 +1676,11 @@
     // The Mod Manager places the tab when it is shown. Keys reach the tab only while it is on the screen.
     ui.root.addEventListener('keydown', onKey);
     ui.root.addEventListener('focusout', () => setTimeout(redrawIfOwed, 0));
+
+    // A click can redraw the panel, which takes the clicked node out of the page before the event reaches the Mod
+    // Manager. It then cannot tell the click came from this tab and acts on our data-act names as its own (a
+    // data-act="tab" click switched its tab). Our events stop here.
+    ['click', 'change', 'input', 'mousedown', 'mouseup'].forEach(type => ui.root.addEventListener(type, e => e.stopPropagation()));
   }
 
   if (!isWorld) {
