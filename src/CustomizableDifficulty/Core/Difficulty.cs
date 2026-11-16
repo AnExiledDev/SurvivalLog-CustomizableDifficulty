@@ -130,6 +130,17 @@ public sealed class Difficulty
         return World is { } world && table != null ? Resolver.Plan(world.Levels, world.Rules, Global, table, keepPrep: true) : null;
     }
 
+    /// <summary>
+    /// A world started that the mod cannot run (the game's table was not loaded): nothing of the last world is kept,
+    /// and values held for a new game are used up the same way Start would use them.
+    /// </summary>
+    public void Leave()
+    {
+        _pending = null;
+        _pendingOthers = NoOthers;
+        World = null;
+    }
+
     public List<RowWrite> Close(Table table)
     {
         World = null;

@@ -1733,6 +1733,8 @@
     }
 
     isTabListed = false;
+    // The next world starts its count again, so a change sent to the last one never holds up its answers.
+    sentSeq = 0;
     clearTimeout(view.toastTimer);
     view.toast = null;
     isRedrawOwed = false;
@@ -1786,7 +1788,8 @@
 
     const kept = isAdopted ? next.world.values || {} : set;
     set = {};
-    knobs.forEach(k => { if (has(kept, k.key) && !same(kept[k.key], base(k))) set[k.key] = kept[k.key]; });
+    // A world's own value stays its own even when it matches the default, so the next change does not clear it.
+    knobs.forEach(k => { if (has(kept, k.key) && (isAdopted || !same(kept[k.key], base(k)))) set[k.key] = kept[k.key]; });
     setWaves(isAdopted ? next.world.extraWaves : waves);
     others = knownRules(isAdopted ? next.world.rules : others);
     takeNote(next.note, first);

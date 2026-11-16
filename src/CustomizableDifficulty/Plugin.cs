@@ -17,7 +17,7 @@ public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.7.0";
+    private const string Version = "0.7.1";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
@@ -104,11 +104,11 @@ public sealed class Plugin : BasePlugin
         _openFineTune = Config.Bind(NewGameSection, "OpenFineTune", false,
             "Opens the Fine-tune panel as soon as the difficulty screen opens. When this is off, press the Fine-tune button to open it.\n" +
             "打开难度界面时直接打开「微调」面板。关闭时点「微调」按钮打开。");
-        // On by default: the mod isn't released yet, so no player gets it as a surprise in an update, and it doesn't change how the game plays.
+        // On by default: it only adds a button and a box, and doesn't change how the game plays.
         _shareCodes = Config.Bind(PresetsSection, "ShareCodes", true,
             "Shows a Copy code button on each of your presets and a box under Yours to paste codes into, so you can share presets as text. Turn it off to hide both.\n" +
             "在你的每个预设上显示「复制代码」按钮，并在「我的预设」下方显示粘贴代码的输入框，用文字分享预设。关闭后两者都不显示。");
-        // On by default, like ShareCodes: the mod isn't released yet, so no player gets it as a surprise in an update. It only adds a tab, and nothing changes until the player uses it.
+        // On by default, like ShareCodes: it only adds a tab, and nothing changes until the player uses it.
         _difficultyTab = Config.Bind(InGameSection, "DifficultyTab", true,
             "Adds a Difficulty tab to this mod's page on the Mod Manager's Mods screen while you play, so you can change the world's levels and values without leaving the game. Turn it off to hide the tab.\n" +
             "游戏中在 Mod Manager 的「模组」界面本模组的页面上添加「难度」标签页，不用退出就能修改当前存档的难度档位和数值。关闭后不显示该标签页。");
@@ -245,6 +245,9 @@ public sealed class Plugin : BasePlugin
     /// </summary>
     private void ChangeWorld(PageCommand.World edit)
     {
+        // Answered even when skipped, so the tab never waits on a change the plugin will not store.
+        _tabSeq = edit.Seq;
+
         if (!IsTabShown())
         {
             Write("a change from the Difficulty tab came while the tab is off or no world is loaded, so it was skipped");
@@ -272,7 +275,6 @@ public sealed class Plugin : BasePlugin
         foreach (var (id, stored) in WorldEdit.Changes(current, wanted, controlled)) _link.Apply(id, stored);
 
         _run.TakeChanges();
-        _tabSeq = edit.Seq;
         _tab.Refresh();
     }
 

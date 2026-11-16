@@ -51,6 +51,9 @@ internal sealed class WorldRun
 
         if (table == null)
         {
+            _difficulty.Leave();
+            _link.End();
+            _endless.Reset();
             _log("the game's difficulty table is not loaded, so this world gets the game's values");
 
             return;

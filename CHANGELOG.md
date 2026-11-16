@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1
+
+- The Difficulty tab could stop taking your changes after you turned it off or left a world right after changing something. It no longer gets stuck.
+- A value you set for a world that matched the default was cleared the next time you changed something else in the tab. It now stays.
+- If a world loaded before the game's difficulty table was ready, the tab could still show the last world's values. It now starts clean.
+- Made for Survival Log 1.1.21271.
+
 ## 0.7.0
 
 - You can change difficulty while you play. With the Mod Manager installed, this mod's page on its Mods screen gets a Difficulty tab with the same panel as the new-game screen. Changes apply to the world right away and are saved with it.

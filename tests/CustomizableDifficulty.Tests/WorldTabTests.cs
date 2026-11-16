@@ -234,4 +234,29 @@ public class WorldTabTests
 
         Assert.Null(data["world"]!["levels"]);
     }
+
+    [Fact]
+    public void A_world_the_mod_cannot_run_keeps_nothing_of_the_last_world()
+    {
+        var difficulty = Running(Rules.None, Tables.Shown("ZombieDamage", 3), Standard, out _);
+
+        difficulty.Leave();
+
+        // Otherwise the tab shows the last world's values and sends changes for a world that is gone.
+        Assert.Null(difficulty.World);
+        Assert.Null(difficulty.WantedExtraWaves());
+        Assert.Null(difficulty.ChangeLevels(new[] { 2, 2, 2, 4, 2, 2 }, Tables.Distinct()));
+    }
+
+    [Fact]
+    public void Values_held_for_a_new_game_are_used_up_by_a_world_the_mod_cannot_run()
+    {
+        var difficulty = new Difficulty(Rules.None);
+        difficulty.HoldForNewGame(Tables.Shown("ZombieDamage", 3));
+
+        difficulty.Leave();
+        difficulty.Start(new WorldFacts(false, false, true, Standard), new FakeSave(), Tables.Distinct());
+
+        Assert.True(difficulty.World!.Rules.IsEmpty);
+    }
 }
