@@ -29,6 +29,12 @@ The global defaults apply to every world that has no value of its own from the n
 | --- | --- | --- |
 | `OpenFineTune` | `false` | Opens the Fine-tune panel as soon as the new-game difficulty screen opens. When it's off, press the Fine-tune button to open the panel. |
 
+## In game
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `DifficultyTab` | `true` | Adds a Difficulty tab to this mod's page on the Mod Manager's Mods screen while you play a world, so you can change its levels and values without leaving the game. Changes apply at once and are saved with the world. Starting money and Prep Time apply from the next restart. The tab doesn't show in the tutorial or in challenges. Turn it off to hide the tab. |
+
 ## Presets
 
 | Setting | Default | What it does |

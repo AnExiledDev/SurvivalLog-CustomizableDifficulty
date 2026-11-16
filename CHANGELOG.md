@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- You can change difficulty while you play. With the Mod Manager installed, this mod's page on its Mods screen gets a Difficulty tab with the same panel as the new-game screen. Changes apply to the world right away and are saved with it.
+- The tab changes the world's levels too. Levels also change the run score, extra major horde waves follow the Zombie Horde Intensity level, and adaptive waves only come at its second level.
+- Loading a preset in the tab applies it to the world, with an Undo.
+- Starting money and Prep Time can be changed in the tab, but they apply from the next restart. The tab says so next to them.
+- The tab doesn't show in the tutorial or in challenges. Turn it off with `DifficultyTab` under In game.
+- Made for Survival Log 1.1.21271.
+
 ## 0.6.2
 
 - Your presets get an Update button. Set things the way you want and press it to save them into that preset, instead of saving a new one with the same name. It shows when the preset differs from what you have set now, and you get an Undo.

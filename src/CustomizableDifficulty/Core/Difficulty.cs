@@ -32,6 +32,8 @@ public sealed class Difficulty
 
     private Rules? _pending;
     private IReadOnlyDictionary<string, int> _pendingOthers = NoOthers;
+    // The Prep Time row the running world started with, one value per slot.
+    private readonly float[] _startPrep = new float[Knobs.Slots];
 
     public Difficulty(Rules global)
     {
@@ -69,7 +71,55 @@ public sealed class Difficulty
         var rules = marked ? WorldCounters.Decode(counters) : Rules.None;
         World = new RunningWorld(facts.Levels, rules, marked ? WorldCounters.Others(counters) : NoOthers);
 
-        return Resolver.Plan(facts.Levels, rules, Global, table, keepPrep: false);
+        var writes = Resolver.Plan(facts.Levels, rules, Global, table, keepPrep: false);
+        var prepLevel = Knobs.LevelOf(facts.Levels, Knobs.PrepType);
+
+        foreach (var write in writes)
+        {
+            if (write.Type == Knobs.PrepType && write.Level == prepLevel) _startPrep[write.Slot - 1] = write.Value;
+        }
+
+        return writes;
+    }
+
+    /// <summary>
+    /// New levels for the running world, picked while it plays. The game reads the levels from the save each time it
+    /// needs one, so the caller writes them there; this returns the rows to match. Prep Time keeps what the world
+    /// started with: its row at the new level gets the values the countdown started on, so the countdown ends where it
+    /// was going to, and the new level counts from the next restart. Null when there is no world, the world has no
+    /// levels (pure endless), or the levels are not six levels from 1 to 4 or are the same as now.
+    /// </summary>
+    public List<RowWrite>? ChangeLevels(IReadOnlyList<int> levels, Table table)
+    {
+        if (World is not { } world || world.Levels is not { Count: Knobs.Types } before) return null;
+
+        if (levels.Count != Knobs.Types) return null;
+
+        var same = true;
+
+        for (var i = 0; i < Knobs.Types; i++)
+        {
+            if (levels[i] is < 1 or > Knobs.Levels) return null;
+
+            if (levels[i] != before[i]) same = false;
+        }
+
+        if (same) return null;
+
+        World = world with { Levels = new List<int>(levels) };
+
+        var writes = Resolver.Plan(World.Levels, World.Rules, Global, table, keepPrep: true);
+        var prepLevel = Knobs.LevelOf(World.Levels, Knobs.PrepType);
+
+        for (var level = 1; level <= Knobs.Levels; level++)
+        {
+            for (var slot = 1; slot <= Knobs.Slots; slot++)
+            {
+                writes.Add(new RowWrite(Knobs.PrepType, level, slot, level == prepLevel ? _startPrep[slot - 1] : table[Knobs.PrepType, level, slot]));
+            }
+        }
+
+        return writes;
     }
 
     /// <summary>New global defaults; a running world takes them at once, except Prep Time, which waits for its next restart.</summary>

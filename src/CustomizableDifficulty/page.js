@@ -1,17 +1,29 @@
 // Fine-tune panel for the game's difficulty screen (DifficultySelect.html). Run inside that frame by the plugin, so it
 // sees the screen's own `state` (the levels picked) and `core` (the screen's line to the game). Every change is sent
 // to the plugin at once; the plugin keeps the last one and writes it into the new world when it starts.
+//
+// The same panel is also the Difficulty tab on this mod's page in the Mod Manager's Mods screen, for the world being
+// played. The plugin sets window.__slcdWorld before it runs the script in the game's main page for that. In the tab,
+// every change goes to the plugin as the world's own value at once, and the levels are the world's, not the screen's.
 (function () {
   'use strict';
 
-  if (window.__slcdiff) return;
-  if (typeof state === 'undefined' || typeof core === 'undefined' || typeof Vue === 'undefined') throw new Error('not the difficulty screen');
+  const isWorld = window.__slcdWorld === true;
 
-  const screen = state;
-  const gameCore = core;
+  if (isWorld ? window.__slcdtab : window.__slcdiff) return;
+  if (!isWorld && (typeof state === 'undefined' || typeof core === 'undefined' || typeof Vue === 'undefined')) throw new Error('not the difficulty screen');
+
+  const screen = isWorld ? null : state;
+  const gameCore = isWorld ? null : core;
   const doc = document;
+  const GUID = 'com.dev.survivallog.customizabledifficulty';
+  const TAB_ID = 'difficulty';
+  const TAB_TITLE = { en: 'Difficulty', zh: '难度' };
   const TYPES = [1, 2, 3, 4, 5, 6];
   const STANDARD = 2;
+  const FUNDS_TYPE = 1;
+  const PREP_TYPE = 2;
+  const SIEGE_TYPE = 4;
   const PREP_BASE = 10;
   const PREP_RESTART_BASE = 12;
   const MAX_PRESETS = 50;
@@ -36,7 +48,12 @@
       hordeWarn: 'Hordes above x2 can lower the frame rate.', prepRestart: 'After a game over, the next run starts from 12 h instead of 10, so you get {t} h.',
       follow: 'Follow level ({v})', wavesFollow: 'Follows the level: {v} at {level}.', milder: 'MILDER', harsher: 'HARSHER',
       modsSub: '{n} settings \u00b7 {s} set for this world', modsSub1: '{n} setting \u00b7 {s} set for this world', worldOnly: 'This world only. Global is {g}.', globalChip: 'Global \u00b7 {g}', usesGlobal: 'Uses the global setting: {g}.',
-      tagMark: '\u25c6 {n} tuned', resetAll: 'Reset all', done: 'Done', rules: '{n} MOD SETTINGS', rules1: '{n} MOD SETTING'
+      tagMark: '\u25c6 {n} tuned', resetAll: 'Reset all', done: 'Done', rules: '{n} MOD SETTINGS', rules1: '{n} MOD SETTING',
+      tabIntro: "<b>Changes here apply to this world right away</b> and are saved with it. The notches on a slider are the game's four levels. Click one to snap to it.",
+      levelsNote: 'Levels also change the run score. Extra major horde waves follow the {siege} level, and adaptive waves only come at {standard}.',
+      noLevels: 'This world has no difficulty levels, so only the values can be changed here.',
+      restartFunds: 'Starting money is paid when a run starts, so a change here applies from the next restart.',
+      restartPrep: 'The countdown already running keeps its time. A change here applies from the next restart.'
     },
     zh: {
       tabDiff: '难度', tabMods: '其他模组', deco: '// 微调', changedN: '已改 <b>{n}</b> 项', onlyChanged: '只看已改', close: '关闭',
@@ -56,7 +73,12 @@
       hordeWarn: '尸潮超过 x2 可能会降低帧率。', prepRestart: '游戏结束后，下一轮从 12 小时算起，而不是 10 小时，所以你会有 {t} 小时。',
       follow: '跟随档位（{v}）', wavesFollow: '跟随档位：「{level}」为{v}。', milder: '更温和', harsher: '更恶劣',
       modsSub: '{n} 项设置\u00b7 已设 {s} 项',worldOnly: '仅对这个存档生效。全局为 {g}。', globalChip: '全局 \u00b7 {g}', usesGlobal: '使用全局设置：{g}。',
-      tagMark: '\u25c6 已调 {n}', resetAll: '全部重置', done: '完成', rules: '已设 <b>{n}</b> 项模组设置'
+      tagMark: '\u25c6 已调 {n}', resetAll: '全部重置', done: '完成', rules: '已设 <b>{n}</b> 项模组设置',
+      tabIntro: '<b>这里的改动会立即用于当前存档</b>，并随存档保存。滑块上的刻度是游戏的四个档位，点击即可对齐。',
+      levelsNote: '档位也会改变本轮评分。额外的大型尸潮跟随「{siege}」的档位，自适应尸潮只在「{standard}」档出现。',
+      noLevels: '这个存档没有难度档位，这里只能修改数值。',
+      restartFunds: '初始资金在每轮开始时发放，所以这里的改动从下次重新开始时生效。',
+      restartPrep: '正在进行的倒计时保持原来的时间，这里的改动从下次重新开始时生效。'
     }
   };
 
@@ -108,6 +130,11 @@
   let waves = null;
   let others = {};
   let pending = null;
+  // In the tab: the world's six levels (null for a world without them), and the number of the last change sent.
+  let worldLevels = null;
+  let sentSeq = 0;
+  let isTabListed = false;
+  let isRedrawOwed = false;
   let lastLevels = currentLevels();
   let ui = null;
   let isTyping = false;
@@ -129,6 +156,10 @@
   // Values still waiting for the screen to show their level go too, so leaving the screen before then loses nothing.
   function sendValues() {
     const values = Object.assign({}, waitingValues(), set);
+
+    // The plugin answers with the world as it now is, numbered, so the tab can tell that answer from an older one.
+    if (isWorld) return send('world', JSON.stringify({ values, extraWaves: waves, rules: others, levels: worldLevels, seq: ++sentSeq }));
+
     const held = pending ? pending.levels : lastLevels;
 
     send('values', JSON.stringify({ values, extraWaves: pending && !pending.done[4] ? pending.waves : waves, rules: others, levels: held }));
@@ -148,6 +179,9 @@
   // without this a box here takes focus and gets nothing typed. Checked when focus moves and after every redraw, since
   // a redraw or closing the panel takes the box away without a blur.
   function syncTyping() {
+    // On the Mods screen the Mod Manager gives the keyboard to a box with focus itself.
+    if (isWorld) return;
+
     const field = doc.activeElement;
     const typing = view.open && !!ui && !!field && (field.tagName === 'INPUT' || field.tagName === 'TEXTAREA') && ui.root.contains(field);
 
@@ -160,6 +194,8 @@
   // ---- values ----
 
   function currentLevels() {
+    if (isWorld) return worldLevels ? worldLevels.slice() : TYPES.map(() => STANDARD);
+
     const parts = String(screen.selection.levels || '').split(';');
 
     return TYPES.map(t => {
@@ -205,10 +241,24 @@
 
   function startPending(p) {
     pending = { levels: p.levels, values: p.values || {}, waves: p.waves === undefined ? null : p.waves, exact: !!p.exact, done: {} };
-    TYPES.forEach(t => {
-      if (p.levels[t - 1] !== levelOf(t)) gameCore.UnitySendEvent('SET_PARAM', { index: t * 10 + p.levels[t - 1] });
-    });
+
+    if (isWorld) useLevelsNow();
+    else {
+      TYPES.forEach(t => {
+        if (p.levels[t - 1] !== levelOf(t)) gameCore.UnitySendEvent('SET_PARAM', { index: t * 10 + p.levels[t - 1] });
+      });
+    }
+
     applyPending();
+  }
+
+  // In the tab there is no screen to wait for: the levels change at once. A world without levels keeps its own, and
+  // only the values are taken.
+  function useLevelsNow() {
+    if (worldLevels) worldLevels = pending.levels.slice();
+    else pending.levels = lastLevels.slice();
+
+    lastLevels = currentLevels();
   }
 
   function applyPending() {
@@ -280,8 +330,11 @@
 
   // ---- the game's texts ----
 
+  // The screen's own names, or in the tab the same names read by the plugin from the game's tables.
   function param(type, level) {
-    return (screen.params || []).find(p => p.paramType === type && p.level === level) || {};
+    const params = (isWorld ? data && data.params : screen.params) || [];
+
+    return params.find(p => p.paramType === type && p.level === level) || {};
   }
 
   const typeName = type => param(type, STANDARD).paramName || data.types[type - 1] || '';
@@ -417,11 +470,11 @@
       + (rules.length ? '<div class="hd-title' + (view.tab === 'mods' ? ' on' : '') + '" data-act="tab" data-tab="mods">' + T.tabMods + (nRules ? ' <i>' + nRules + '</i>' : '') + '</div>' : '')
       + '</div><div class="hd-deco"><span>' + T.deco + '</span><span>' + fill(T.changedN, { n: nValues }) + '</span>' + (nRules ? '<span>' + fill(nRules === 1 && T.rules1 ? T.rules1 : T.rules, { n: nRules }) + '</span>' : '') + '</div><div class="hd-sp"></div>'
       + '<span class="chip' + (view.onlyChanged ? ' on' : '') + '" data-act="only">' + T.onlyChanged + '</span>'
-      + '<div class="hint-k"><span class="kbd">ESC</span> ' + T.close + '</div><div class="close-btn" data-act="close">&#x2715;</div></div>'
+      + (isWorld ? '' : '<div class="hint-k"><span class="kbd">ESC</span> ' + T.close + '</div><div class="close-btn" data-act="close">&#x2715;</div>') + '</div>'
       + '<div class="bd"><div class="rail"><div class="list">' + (view.tab === 'diff' ? presetRail() : modRail()) + '</div>' + (view.tab === 'diff' ? saveBox() + pasteBox() : '') + '</div>'
       + '<div class="pane" data-tab="' + view.tab + '">' + (view.tab === 'diff' ? diffPane() : modsPane()) + '</div></div>'
       + '<div class="ft"><div class="status-dot' + (nValues ? ' warn' : '') + '"></div><div class="ft-t"><span>' + T.score + '</span></div>'
-      + '<div class="ft-acts"><span class="key-btn' + (nValues || nRules ? '' : ' dim') + '" data-act="reset-all">' + T.resetAll + '</span><span class="key-btn primary" data-act="close">' + T.done + '</span></div></div>'
+      + '<div class="ft-acts"><span class="key-btn' + (nValues || nRules ? '' : ' dim') + '" data-act="reset-all">' + T.resetAll + '</span>' + (isWorld ? '' : '<span class="key-btn primary" data-act="close">' + T.done + '</span>') + '</div></div>'
       + (view.toast ? toastHtml(newToast ? 'toast new' : 'toast') : '')
       + '</div>';
 
@@ -470,7 +523,10 @@
 
   // The game's presets, as the screen lists them: picking one is that preset as it is, a base to fine-tune from.
   function gamePresets() {
-    return (screen.presets || []).filter(p => p && Array.isArray(p.levels) && p.levels.length === TYPES.length);
+    // A world without levels has none of the game's presets to load.
+    const all = (isWorld ? worldLevels && data.gamePresets : screen.presets) || [];
+
+    return all.filter(p => p && Array.isArray(p.levels) && p.levels.length === TYPES.length);
   }
 
   // The player's own presets come first: the list scrolls, and the one just saved should be in sight.
@@ -549,7 +605,7 @@
     let out = '';
     let shown = 0;
 
-    if (!view.onlyChanged) out += '<div class="notice"><span class="ico">i</span><div>' + T.intro + '</div></div>';
+    if (!view.onlyChanged) out += '<div class="notice"><span class="ico">i</span><div>' + (isWorld ? worldIntro() : T.intro) + '</div></div>';
 
     out += '<div class="sets">';
 
@@ -573,13 +629,27 @@
   function section(type, list, showWaves) {
     const level = levelOf(type);
     const n = tunedIn(type);
+    const hasLevels = !isWorld || !!worldLevels;
     const seg = [1, 2, 3, 4].map(l => '<span class="' + (l === level ? 'on' : '') + '" data-act="level" data-type="' + type + '" data-level="' + l + '">' + esc(levelName(type, l)) + '</span>').join('');
     const desc = String(param(type, level).effectDesc || '').replace(/\n/g, ' ');
 
-    return '<div class="sec" id="cdx-sec-' + type + '"><div class="sec-hd"><div class="sec-t">' + esc(typeName(type)) + '</div><div class="seg lv">' + seg + '</div></div>'
-      + '<div class="sec-sub"><span>' + esc(levelName(type, level)) + ': ' + esc(desc) + '</span>'
+    return '<div class="sec" id="cdx-sec-' + type + '"><div class="sec-hd"><div class="sec-t">' + esc(typeName(type)) + '</div>' + (hasLevels ? '<div class="seg lv">' + seg + '</div>' : '') + '</div>'
+      + '<div class="sec-sub">' + (hasLevels ? '<span>' + esc(levelName(type, level)) + ': ' + esc(desc) + '</span>' : '')
       + (n ? '<span class="tuned">' + fill(T.tuned, { n }) + '</span><span class="link" data-act="reset-type" data-type="' + type + '">' + T.resetSection + '</span>' : '') + '</div>'
-      + list.map(knobRow).join('') + (showWaves ? wavesRow() : '') + '</div>';
+      + restartNote(type) + list.map(knobRow).join('') + (showWaves ? wavesRow() : '') + '</div>';
+  }
+
+  // In the tab: what the world being played takes now, and what waits for the next restart.
+  function worldIntro() {
+    const levels = worldLevels ? fill(T.levelsNote, { siege: esc(typeName(SIEGE_TYPE)), standard: esc(levelName(SIEGE_TYPE, STANDARD)) }) : T.noLevels;
+
+    return T.tabIntro + '<br>' + levels;
+  }
+
+  function restartNote(type) {
+    const text = !isWorld ? '' : type === FUNDS_TYPE ? T.restartFunds : type === PREP_TYPE ? T.restartPrep : '';
+
+    return text ? '<div class="sec-sub"><span class="restart">' + esc(text) + '</span></div>' : '';
   }
 
   function knobRow(knob) {
@@ -767,7 +837,7 @@
   // ---- drawing: the game's screen ----
 
   function refreshScreen() {
-    if (!ui) return;
+    if (!ui || isWorld) return;
 
     keepCustom();
 
@@ -889,8 +959,14 @@
     changed();
   }
 
+  // On the screen the screen changes the level and tells the panel; in the tab the panel changes the world's level.
   function pickLevel(type, level) {
-    if (level !== levelOf(type)) gameCore.UnitySendEvent('SET_PARAM', { index: type * 10 + level });
+    if (level === levelOf(type)) return;
+    if (!isWorld) return gameCore.UnitySendEvent('SET_PARAM', { index: type * 10 + level });
+    if (!worldLevels) return;
+
+    worldLevels[type - 1] = level;
+    onLevels();
   }
 
   function setKnob(knob, v) {
@@ -988,7 +1064,10 @@
     waves = null;
     pending = null;
     toast(fill(T.loaded, { name: g.name }), () => restore(before));
-    gameCore.UnitySendEvent('SELECT_PRESET', { index: g.presetId });
+
+    if (isWorld) startPending({ levels: g.levels });
+    else gameCore.UnitySendEvent('SELECT_PRESET', { index: g.presetId });
+
     changed();
   }
 
@@ -1219,6 +1298,8 @@
 
   function onKey(e) {
     if (!view.open) return;
+    // In the tab, Esc is the Mods screen's.
+    if (e.key === 'Escape' && isWorld) return;
     if (e.key === 'Escape') {
       view.open = false;
       render();
@@ -1319,7 +1400,7 @@
 
   // The window, rail, rows and controls copy the Mod Manager's look; the two additions to the game's screen copy the
   // game's buttons.
-  const STYLE = `
+  const SCREEN_STYLE = `
 /* ---- on the game's screen ---- */
 .ds-tags { margin-bottom: 64px; }
 .cdx-open { display: flex; align-items: center; gap: 12px; margin-bottom: 44px; padding: 10px 26px; cursor: pointer; border: 1px solid rgba(255, 179, 0, 0.35); border-radius: 3px; background: rgba(255, 179, 0, 0.05); color: #cfc9bd; font-size: 16px; letter-spacing: 3px; text-shadow: none; transition: border-color .18s, background .18s, color .18s; opacity: 0; animation: contentRiseIn 0.45s ease-out 0.44s forwards; }
@@ -1335,7 +1416,9 @@
 .cdx-screen-toast .undo { cursor: pointer; padding: 5px 14px; border: 1px solid var(--accent-color); border-radius: 2px; color: var(--accent-light); white-space: nowrap; }
 .cdx-screen-toast .undo:hover { background: rgba(255, 179, 0, 0.18); color: #fff; }
 @keyframes cdx-rise { from { opacity: 0; transform: translate(-50%, 8px); } }
+`;
 
+  const PANEL_STYLE = `
 /* ---- the panel: the Mod Manager window ---- */
 #cdx { --amber: #EBA308; --teal: #8fc7bf; --red: #ff5a5a; --ink: #121214; --line: rgba(255,255,255,0.08); --mono: Consolas, "Cascadia Mono", monospace; --display: Impact, "Arial Black", "Microsoft YaHei", sans-serif; --body: "Microsoft YaHei", "Noto Sans SC", sans-serif;
   position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); font-family: var(--body); color: #ddd; text-shadow: none; user-select: none; }
@@ -1448,6 +1531,7 @@
 #cdx .sec-sub .tuned { color: var(--amber); font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; }
 #cdx .sec-sub .link { cursor: pointer; color: #888; font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; }
 #cdx .sec-sub .link:hover { color: var(--amber); }
+#cdx .sec-sub .restart { color: #b9a77a; font-size: .82rem; }
 #cdx .seg { display: flex; flex-wrap: wrap; max-width: 100%; border: 1px solid #444; border-radius: 3px; overflow: hidden; }
 #cdx .seg span { flex: 1 0 auto; text-align: center; font-family: var(--mono); font-size: .85rem; padding: 5px 12px; color: #888; cursor: pointer; white-space: nowrap; box-shadow: 0 -1px 0 #333; transition: background .15s, color .15s; }
 #cdx .seg span + span { border-left: 1px solid #333; }
@@ -1515,13 +1599,29 @@
 #cdx .toast .key-btn { padding: 4px 12px; font-size: .8rem; border-color: var(--teal); color: var(--teal); }
 `;
 
+  // In the tab the panel sits inside the Mod Manager's window, whose own rules (on #slmm) reach the panel's classes,
+  // so each panel rule is made stronger than theirs, and TAB_STYLE undoes what still gets through.
+  const TAB_STYLE = `
+#slmm #cdx.tab { position: relative; inset: auto; z-index: auto; display: block; background: none; }
+#slmm #cdx.tab .win { width: 100%; height: 677px; box-shadow: none; animation: none; }
+#slmm #cdx.tab .bd { grid-template-columns: 320px 1fr; }
+#slmm #cdx.tab .slider { gap: 0; }
+#slmm #cdx.tab .lab { display: block; }
+#slmm #cdx.tab:not(.pane-in) .pane > *, #slmm #cdx.tab:not(.rail-in) .mod { animation: none; }
+`;
+
   function build() {
-    if (!doc.getElementById('cdx-style')) {
+    const styleId = isWorld ? 'cdx-tab-style' : 'cdx-style';
+
+    if (!doc.getElementById(styleId)) {
       const style = doc.createElement('style');
-      style.id = 'cdx-style';
-      style.textContent = STYLE;
+      style.id = styleId;
+      style.textContent = isWorld ? PANEL_STYLE.replace(/#cdx/g, '#slmm #cdx') + TAB_STYLE : SCREEN_STYLE + PANEL_STYLE;
       doc.head.appendChild(style);
     }
+
+    // The tab is built once: the Mod Manager holds on to it between redraws.
+    if (isWorld && ui) return;
 
     if (ui) {
       ui.root.remove();
@@ -1529,15 +1629,21 @@
     }
 
     ui = {};
-    ui.open = doc.createElement('div');
-    ui.open.className = 'cdx-open';
-    ui.open.innerHTML = '<span class="gear">&#x2699;</span><span class="t"></span><span class="n"></span>';
-    ui.open.addEventListener('click', () => { view.open = true; render(); refreshScreen(); });
+
+    if (!isWorld) {
+      ui.open = doc.createElement('div');
+      ui.open.className = 'cdx-open';
+      ui.open.innerHTML = '<span class="gear">&#x2699;</span><span class="t"></span><span class="n"></span>';
+      ui.open.addEventListener('click', () => { view.open = true; render(); refreshScreen(); });
+    }
 
     ui.root = doc.createElement('div');
     ui.root.id = 'cdx';
+
+    if (isWorld) ui.root.className = 'tab';
+
     ui.root.addEventListener('click', e => {
-      if (e.target === ui.root) {
+      if (e.target === ui.root && !isWorld) {
         view.open = false;
         render();
         refreshScreen();
@@ -1561,48 +1667,146 @@
 
     ui.root.addEventListener('focusin', syncLater);
     ui.root.addEventListener('focusout', syncLater);
-    doc.body.appendChild(ui.root);
+
+    if (!isWorld) {
+      doc.body.appendChild(ui.root);
+      return;
+    }
+
+    // The Mod Manager places the tab when it is shown. Keys reach the tab only while it is on the screen.
+    ui.root.addEventListener('keydown', onKey);
+    ui.root.addEventListener('focusout', () => setTimeout(redrawIfOwed, 0));
   }
 
-  doc.addEventListener('click', onScreenClick, true);
-  doc.addEventListener('keydown', onKey);
-  Vue.watch(() => screen.selection.levels, onLevels);
-  Vue.watch(() => [screen.focusIdx, (screen.params || []).length, (screen.presets || []).length], () => { render(); refreshScreen(); }, { flush: 'post' });
+  if (!isWorld) {
+    doc.addEventListener('click', onScreenClick, true);
+    doc.addEventListener('keydown', onKey);
+    Vue.watch(() => screen.selection.levels, onLevels);
+    Vue.watch(() => [screen.focusIdx, (screen.params || []).length, (screen.presets || []).length], () => { render(); refreshScreen(); }, { flush: 'post' });
+  }
 
-  // The plugin calls init once the panel is in, and again whenever its data changes (a preset saved or deleted, a
-  // config value changed): what the player set here stays.
-  window.__slcdiff = {
-    init(next) {
-      if (!next || !next.knobs) throw new Error('no data');
+  // ---- the tab on the Mods screen ----
 
-      const first = data === null;
-      data = next;
-      lang = next.lang === 'zh' ? 'zh' : 'en';
-      T = TEXT[lang];
-      words = next.words || {};
-      knobs = next.knobs;
-      rules = next.rules || [];
-      builtIn = (next.builtIn || []).map((b, i) => Object.assign({}, b, { id: 'b:' + i, desc: b.desc || '' }));
-      yours = (next.presets || []).map(p => Object.assign({ extraWaves: null, rules: null }, p, { id: 'u:' + p.name }));
+  // A box being typed in is not drawn over: the world's answer is drawn once the player leaves the box.
+  function isTypingInTab() {
+    const field = doc.activeElement;
 
-      if (!view.mod || modNames().indexOf(view.mod) < 0) view.mod = modNames()[0] || null;
+    return !!ui && !!field && (field.tagName === 'INPUT' || field.tagName === 'TEXTAREA') && field.type !== 'range' && ui.root.contains(field);
+  }
 
-      if (first) lastLevels = currentLevels();
+  function redrawIfOwed() {
+    if (!isRedrawOwed || isTypingInTab()) return;
 
-      const kept = set;
-      set = {};
-      knobs.forEach(k => { if (has(kept, k.key) && !same(kept[k.key], base(k))) set[k.key] = kept[k.key]; });
-      setWaves(waves);
-      others = knownRules(others);
-      takeNote(next.note, first);
-      build();
+    isRedrawOwed = false;
+    render();
+  }
 
+  function showTab(el, ctx) {
+    if (ctx && typeof ctx.footer === 'function') ctx.footer('', false);
+    if (!ui || ui.root.parentNode === el) return;
+
+    el.appendChild(ui.root);
+    render();
+  }
+
+  function listTab() {
+    if (isTabListed) return;
+
+    if (!Array.isArray(window.__modmanagerTabs)) window.__modmanagerTabs = [];
+
+    window.__modmanagerTabs.push({ guid: GUID, id: TAB_ID, title: TAB_TITLE, show: showTab, hide() {}, escape() { return false; } });
+    isTabListed = true;
+    tellModManager();
+  }
+
+  // Out of a world (or with the tab's setting off) the tab leaves the Mods screen.
+  function unlistTab() {
+    if (Array.isArray(window.__modmanagerTabs)) {
+      const at = window.__modmanagerTabs.findIndex(t => t && t.guid === GUID && t.id === TAB_ID);
+
+      if (at >= 0) window.__modmanagerTabs.splice(at, 1);
+    }
+
+    isTabListed = false;
+    clearTimeout(view.toastTimer);
+    view.toast = null;
+    isRedrawOwed = false;
+
+    if (ui) ui.root.remove();
+
+    tellModManager();
+  }
+
+  function tellModManager() {
+    try {
+      if (window.__modmanager && typeof window.__modmanager.tabsChanged === 'function') window.__modmanager.tabsChanged();
+    } catch (e) {
+      // The Mod Manager finds the tab list again the next time it draws.
+    }
+  }
+
+  // The world as the plugin last stored it. An answer older than the last change sent is not taken, so a quick second
+  // change is not undone by the answer to the first.
+  function takeWorld(next) {
+    const world = next.world;
+
+    if (!world || next.seq < sentSeq) return false;
+
+    const levels = world.levels;
+    worldLevels = Array.isArray(levels) && levels.length === TYPES.length && levels.every(n => n >= 1 && n <= 4) ? levels.slice() : null;
+    pending = null;
+
+    return true;
+  }
+
+  function init(next) {
+    if (isWorld && (!next || !next.shown)) return unlistTab();
+    if (!next || !next.knobs) throw new Error('no data');
+
+    const first = data === null;
+    data = next;
+    lang = next.lang === 'zh' ? 'zh' : 'en';
+    T = TEXT[lang];
+    words = next.words || {};
+    knobs = next.knobs;
+    rules = next.rules || [];
+    builtIn = (next.builtIn || []).map((b, i) => Object.assign({}, b, { id: 'b:' + i, desc: b.desc || '' }));
+    yours = (next.presets || []).map(p => Object.assign({ extraWaves: null, rules: null }, p, { id: 'u:' + p.name }));
+
+    if (!view.mod || modNames().indexOf(view.mod) < 0) view.mod = modNames()[0] || null;
+
+    const isAdopted = isWorld && takeWorld(next);
+
+    if (first || isAdopted) lastLevels = currentLevels();
+
+    const kept = isAdopted ? next.world.values || {} : set;
+    set = {};
+    knobs.forEach(k => { if (has(kept, k.key) && !same(kept[k.key], base(k))) set[k.key] = kept[k.key]; });
+    setWaves(isAdopted ? next.world.extraWaves : waves);
+    others = knownRules(isAdopted ? next.world.rules : others);
+    takeNote(next.note, first);
+    build();
+
+    if (!rules.length) view.tab = 'diff';
+
+    if (!isWorld) {
       if (first) restoreHeld(next.held);
-
       if (first && next.open) view.open = true;
-      if (!rules.length) view.tab = 'diff';
 
       changed();
+      return;
     }
-  };
+
+    // Each change the tab sends is answered with init, so the tab only draws here. Sending from here would never stop.
+    view.open = true;
+    listTab();
+
+    if (isTypingInTab()) isRedrawOwed = true;
+    else render();
+  }
+
+  // The plugin calls init once the script is in, and again whenever its data changes (a preset saved or deleted, a
+  // config value changed, the world stored a change): what the player set here stays.
+  if (isWorld) window.__slcdtab = { init };
+  else window.__slcdiff = { init };
 })();

@@ -57,12 +57,51 @@ internal sealed class WorldLink
         return rules;
     }
 
+    /// <summary>The ids of the other rules the last <see cref="Others"/> found.</summary>
+    public IEnumerable<string> Ids => _byId.Keys;
+
+    /// <summary>
+    /// Sets (a stored number) or clears (null) the running world's value for a rule, the way the Mod Manager would.
+    /// The Toolkit tells <see cref="Listen"/> about it, which keeps it in the save.
+    /// </summary>
+    public void Apply(string id, int? stored)
+    {
+        if (Find(id) is not { } entry)
+        {
+            _log($"world rule {id} is not loaded, so the tab's change to it was skipped");
+
+            return;
+        }
+
+        if (stored is not { } number)
+        {
+            WorldRules.ClearWorld(entry);
+
+            return;
+        }
+
+        if (!WorldRules.TryDecode(entry, number, out var serialized) || !WorldRules.SetWorld(entry, serialized)) _log($"world rule {id} refused {number} from the tab");
+    }
+
+    /// <summary>A rule's stored number as the cfg would hold it; null when the rule is gone or refuses the number.</summary>
+    public string? Decode(string id, int stored) => _byId.TryGetValue(id, out var entry) && WorldRules.TryDecode(entry, stored, out var serialized) ? serialized : null;
+
     /// <summary>The stored number for a panel value of another mod's rule; false when the rule is gone or refuses the value.</summary>
     public bool TryEncode(string id, string serialized, out int stored)
     {
         stored = 0;
 
         return _byId.TryGetValue(id, out var entry) && WorldRules.TryEncode(entry, serialized, out stored);
+    }
+
+    private static ConfigEntryBase? Find(string id)
+    {
+        foreach (var entry in WorldRules.All())
+        {
+            if (WorldRules.IdOf(entry) == id) return entry;
+        }
+
+        return null;
     }
 
     private static OtherRule Describe(string id, ConfigEntryBase entry)
@@ -105,6 +144,7 @@ internal sealed class WorldLink
             max = said.Max;
         }
 
-        return new OtherRule(id, mod, entry.Definition.Section, entry.Definition.Key, entry.Description.Description ?? "", kind, choices, entry.GetSerializedValue(), min, max);
+        // Global, not the value in play: while a world plays its own, the entry holds the world's.
+        return new OtherRule(id, mod, entry.Definition.Section, entry.Definition.Key, entry.Description.Description ?? "", kind, choices, WorldRules.GlobalValue(entry) ?? entry.GetSerializedValue(), min, max);
     }
 }

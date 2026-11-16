@@ -17,11 +17,12 @@ public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.6.2";
+    private const string Version = "0.7.0";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
     private const string PresetsSection = "Presets";
+    private const string InGameSection = "In game";
 
     private readonly List<(Knob Knob, ConfigEntry<string> Entry)> _globalEntries = new();
     private readonly HashSet<string> _reportedBadText = new();
@@ -34,6 +35,7 @@ public sealed class Plugin : BasePlugin
     private ConfigEntry<int> _crisesAtOnce = null!;
     private ConfigEntry<float> _dronePowerGrowth = null!;
     private ConfigEntry<bool> _shareCodes = null!;
+    private ConfigEntry<bool> _difficultyTab = null!;
     private PageNote? _note;
     private WorldRun _run = null!;
     private WorldLink _link = null!;
@@ -44,6 +46,11 @@ public sealed class Plugin : BasePlugin
     private PageMailbox _messages = null!;
     // What the fine-tune panel last held, so leaving the screen and coming back keeps it. Kept until the game closes.
     private string? _held;
+    private GameRows _rows = null!;
+    private WorldTab _tab = null!;
+    private readonly DifficultyNames _names = new();
+    // The number of the Difficulty tab's last change the plugin took, sent back with the tab's data.
+    private int _tabSeq;
 
     public override void Load()
     {
@@ -53,11 +60,13 @@ public sealed class Plugin : BasePlugin
         var rows = new GameRows(Write);
         var harmony = new Harmony(Guid);
 
+        _rows = rows;
         _link = new WorldLink(Write);
         _prep = new PrepFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-prep.json"), Write);
         _run = new WorldRun(difficulty, rows, _link, _prep, new EndlessRows(Write), EndlessInPlay, Write);
         _presets = new PresetFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-presets.json"), Write);
         _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value, _link.Others(), _shareCodes.Value, _note, _held), Write);
+        _tab = new WorldTab(IsTabShown, TabJson, Write);
 
         Write($"===== Customizable Difficulty {Version} started");
 
@@ -70,7 +79,9 @@ public sealed class Plugin : BasePlugin
 
         ExiledToolkit.LiveSettings.Watch(UseGlobal, watched.ToArray());
         ExiledToolkit.LiveSettings.Watch(_run.UseEndless, _mapPointsFall, _waveCountGrowth, _waveHpGrowth, _crises, _crisesAtOnce, _dronePowerGrowth);
-        ExiledToolkit.LiveSettings.Watch(_page.Refresh, _shareCodes);
+        ExiledToolkit.LiveSettings.Watch(RefreshPages, _shareCodes);
+        // Turning it off takes the tab away on the next frame; turning it on brings it back.
+        ExiledToolkit.LiveSettings.Watch(_tab.Tick, _difficultyTab);
 
         Ticker.Tick = Tick;
         Ticker.Log = Write;
@@ -97,6 +108,10 @@ public sealed class Plugin : BasePlugin
         _shareCodes = Config.Bind(PresetsSection, "ShareCodes", true,
             "Shows a Copy code button on each of your presets and a box under Yours to paste codes into, so you can share presets as text. Turn it off to hide both.\n" +
             "在你的每个预设上显示「复制代码」按钮，并在「我的预设」下方显示粘贴代码的输入框，用文字分享预设。关闭后两者都不显示。");
+        // On by default, like ShareCodes: the mod isn't released yet, so no player gets it as a surprise in an update. It only adds a tab, and nothing changes until the player uses it.
+        _difficultyTab = Config.Bind(InGameSection, "DifficultyTab", true,
+            "Adds a Difficulty tab to this mod's page on the Mod Manager's Mods screen while you play, so you can change the world's levels and values without leaving the game. Turn it off to hide the tab.\n" +
+            "游戏中在 Mod Manager 的「模组」界面本模组的页面上添加「难度」标签页，不用退出就能修改当前存档的难度档位和数值。关闭后不显示该标签页。");
         BindEndless();
     }
 
@@ -174,14 +189,14 @@ public sealed class Plugin : BasePlugin
 
         if (_usedGlobal && global.SameAs(_run.Difficulty.Global))
         {
-            _page.Refresh();
+            RefreshPages();
 
             return;
         }
 
         _usedGlobal = true;
         _run.UseGlobal(global);
-        _page.Refresh();
+        RefreshPages();
         Write(global.IsEmpty ? "global defaults: all follow the level" : $"global defaults: {global.Count} set");
     }
 
@@ -189,12 +204,76 @@ public sealed class Plugin : BasePlugin
     {
         while (_messages.TryTake(out var message)) Handle(PageCommand.Parse(message));
 
-        _run.TakeChanges();
+        // A world value changed somewhere else (the Mod Manager's own settings list, another mod): the tab shows it.
+        if (_run.TakeChanges()) _tab.Refresh();
+
         _presets.ReportFailure();
         _prep.ReportFailure();
 
         if (!_run.IsInWorld) _page.Tick();
         else _page.ReleaseKeyboard();
+
+        _tab.Tick();
+    }
+
+    private void RefreshPages()
+    {
+        _page.Refresh();
+        _tab.Refresh();
+    }
+
+    private bool IsTabShown() => TabData.IsShown(_difficultyTab.Value, _run.IsInWorld);
+
+    private string TabJson()
+    {
+        if (_run.Difficulty.World is not { } world) return TabData.Hidden;
+
+        var panel = PageData.Build(_rows.Table() ?? new Table(), _run.Difficulty.Global, _presets.All, GameLanguage.IsChinese(), false, _link.Others(), _shareCodes.Value, _note);
+        var otherValues = new Dictionary<string, string>();
+
+        foreach (var pair in world.Others)
+        {
+            if (_link.Decode(pair.Key, pair.Value) is { } serialized) otherValues[pair.Key] = serialized;
+        }
+
+        return TabData.Build(panel, world, otherValues, _names.Params(), _names.Presets(), _tabSeq);
+    }
+
+    /// <summary>
+    /// The Difficulty tab changed the world being played. New levels go into the save and the rows; each value that
+    /// differs is set or cleared as the world's own, the same way the Mod Manager does it, so the save keeps it.
+    /// </summary>
+    private void ChangeWorld(PageCommand.World edit)
+    {
+        if (!IsTabShown())
+        {
+            Write("a change from the Difficulty tab came while the tab is off or no world is loaded, so it was skipped");
+
+            return;
+        }
+
+        _run.TakeChanges();
+
+        if (edit.Levels is { } levels) _run.ChangeLevels(levels, _names.Presets());
+
+        var current = _run.Difficulty.WorldRuleValues() ?? new Dictionary<string, int>();
+        var wanted = OwnRules.Encode(edit.Rules);
+
+        _link.Others();
+
+        foreach (var pair in EncodeOthers(edit.Others)) wanted[pair.Key] = pair.Value;
+
+        var controlled = new List<string> { OwnRules.IdOf(OwnRules.WavesKey) };
+
+        foreach (var knob in Knobs.All) controlled.Add(OwnRules.IdOf(knob.Key));
+
+        controlled.AddRange(_link.Ids);
+
+        foreach (var (id, stored) in WorldEdit.Changes(current, wanted, controlled)) _link.Apply(id, stored);
+
+        _run.TakeChanges();
+        _tabSeq = edit.Seq;
+        _tab.Refresh();
     }
 
     private void Handle(PageCommand command)
@@ -205,17 +284,23 @@ public sealed class Plugin : BasePlugin
                 _held = values.Held;
                 _run.Difficulty.HoldForNewGame(values.Rules, EncodeOthers(values.Others));
                 break;
+            case PageCommand.World edit:
+                ChangeWorld(edit);
+                break;
+            case PageCommand.NoScript:
+                _tab.Reinstall();
+                break;
             case PageCommand.SavePreset save:
                 if (BuiltInPresets.IsBuiltInName(save.Preset.Name)) Write($"preset \"{save.Preset.Name}\" not saved: a built-in preset has that name");
                 else if (_presets.Put(save.Preset)) Write($"preset \"{save.Preset.Name}\" saved");
                 else Write($"preset \"{save.Preset.Name}\" not saved: {Presets.MaxPresets} presets already");
 
-                _page.Refresh();
+                RefreshPages();
                 break;
             case PageCommand.DeletePreset delete:
                 if (_presets.Remove(delete.Name)) Write($"preset \"{delete.Name}\" deleted");
 
-                _page.Refresh();
+                RefreshPages();
                 break;
             case PageCommand.Focus focus:
                 _page.Typing(focus.IsTyping && !_run.IsInWorld);
@@ -295,7 +380,7 @@ public sealed class Plugin : BasePlugin
     private void Note(string kind, bool isOk, string wordKey, string? name = null)
     {
         _note = new PageNote((_note?.Id ?? 0) + 1, kind, isOk, wordKey, name);
-        _page.Refresh();
+        RefreshPages();
     }
 
     private Dictionary<string, int> EncodeOthers(IReadOnlyDictionary<string, string> others)
