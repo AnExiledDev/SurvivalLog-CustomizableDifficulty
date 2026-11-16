@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- A new pure endless world now gets the difficulty screen, the same one a new story game has, with Fine-tune under it. Back takes you to the endless character screen. To start pure endless without it, turn off `EndlessScreen`.
+- Made for Survival Log 1.1.21271.
+
 ## 0.7.2
 
 - Simpler wording in the settings and on screen.

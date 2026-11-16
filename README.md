@@ -11,6 +11,7 @@ Set every number behind Survival Log's six difficulty settings yourself, far pas
 - **The panel remembers.** Leave the new-game screen and come back, and your levels and values are still there until you close the game.
 - **Extra major horde waves** can be turned on or off on their own, without changing Zombie Horde Intensity.
 - **Other mods' settings for each world.** The panel's Other mods tab lists settings from other mods that a world can have its own value for. Leave one on Global and the world uses that mod's normal setting.
+- **Pure endless gets the difficulty screen too.** The game starts a new pure endless world without one. With the mod, you get the same difficulty screen as a new story game, Fine-tune included. See [Endless mode](#endless-mode).
 - **Endless mode settings.** Stop map areas from falling, slow down or speed up how waves grow, turn crises off and more. They all start at the normal game values. See [Endless mode](#endless-mode).
 - When you change a value, the difficulty screen shows the Custom page. Using the screen's arrows to pick one of the game's presets resets your values.
 - The tutorial and challenges always use normal difficulty.
@@ -40,6 +41,8 @@ A negative chance of harsher weather is a chance the weather gets milder instead
 
 ## Endless mode
 
+When you start a new pure endless world, the difficulty screen opens first, the same one a new story game has. It has the same settings and presets, and Fine-tune works the same. Back takes you to the endless character screen. To start pure endless the way the game does, with no levels, turn off `EndlessScreen`.
+
 These settings work in pure endless and in endless after the story. They all start at the normal game values, so nothing changes until you change them.
 
 - **Map areas fall** (`MapPointsFall`): turn it off and no more map areas fall as the threat level goes up. Areas that already fell stay fallen. If you turn it back on, the areas for every threat level you've reached fall the next time the save loads.
@@ -56,7 +59,7 @@ Open Mod Manager's Mods screen, go to this mod's page and open the Difficulty ta
 - **Levels** can be changed here too, and they change your score. Changing Zombie Horde Intensity also changes your horde waves: extra major waves come at its third and fourth levels, and adaptive waves only at its second. Changing a level resets the values you changed under that setting, and you can undo it.
 - **Loading a preset** applies it to the world, and you can undo it.
 - **Starting money and prep time** changes take effect after your next restart. The tab tells you this next to them.
-- A pure endless world has no levels, so you can only change its values.
+- A pure endless world started without the difficulty screen has no levels, so you can only change its values. That's one started with `EndlessScreen` off, or before you installed the mod.
 - The tab doesn't show in the tutorial or challenges. To hide it, turn off `DifficultyTab`.
 
 You can also change one value at a time for the current world in this mod's settings on the Mods screen, or set it back to Global. When you change a global default, a world you're playing picks it up right away for every value it doesn't have its own number for. Starting money and prep time still wait for your next restart.

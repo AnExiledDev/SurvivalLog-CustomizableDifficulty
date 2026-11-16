@@ -17,7 +17,7 @@ public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.7.2";
+    private const string Version = "0.8.0";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
@@ -28,6 +28,7 @@ public sealed class Plugin : BasePlugin
     private readonly HashSet<string> _reportedBadText = new();
     private ConfigEntry<string> _extraWaves = null!;
     private ConfigEntry<bool> _openFineTune = null!;
+    private ConfigEntry<bool> _endlessScreen = null!;
     private ConfigEntry<bool> _mapPointsFall = null!;
     private ConfigEntry<float> _waveCountGrowth = null!;
     private ConfigEntry<float> _waveHpGrowth = null!;
@@ -71,6 +72,7 @@ public sealed class Plugin : BasePlugin
         Write($"===== Customizable Difficulty {Version} started");
 
         WorldHooks.Apply(harmony, _run, _prep.Memory, Write);
+        EndlessScreen.Apply(harmony, new EndlessStart(() => _endlessScreen.Value), Write);
         _messages = PageInbox.Listen(PageCommand.Prefix);
 
         var watched = new List<ConfigEntryBase> { _extraWaves, _openFineTune };
@@ -104,6 +106,10 @@ public sealed class Plugin : BasePlugin
         _openFineTune = Config.Bind(NewGameSection, "OpenFineTune", false,
             "Opens the Fine-tune panel as soon as the difficulty screen opens. When it's off, press Fine-tune to open it.\n" +
             "打开难度界面时直接打开「微调」面板。关闭时点「微调」按钮打开。");
+        // On by default: a new pure endless world gets the same difficulty screen a new story game does.
+        _endlessScreen = Config.Bind(NewGameSection, "EndlessScreen", true,
+            "Shows the difficulty screen when you start a new pure endless world, like a new story game. Turn it off to start pure endless the way the game does, with no difficulty levels picked.\n" +
+            "开始新的纯净无尽存档时显示难度界面，和开始「新生存」时一样。关闭后按游戏原来的方式开始纯净无尽，不选难度档位。");
         // On by default: it only adds a button and a box, and doesn't change how the game plays.
         _shareCodes = Config.Bind(PresetsSection, "ShareCodes", true,
             "Shows a Copy code button on each of your presets and a Paste code box under Yours, so you can share presets as text. Turn it off to hide both.\n" +

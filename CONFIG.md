@@ -28,6 +28,7 @@ These apply to every world that doesn't have its own values from the new-game sc
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `OpenFineTune` | `false` | Opens the Fine-tune panel as soon as the new-game difficulty screen opens. When it's off, press Fine-tune to open the panel. |
+| `EndlessScreen` | `true` | Shows the difficulty screen when you start a new pure endless world, like a new story game. Turn it off to start pure endless the way the game does, with no difficulty levels picked. |
 
 ## In game
 
