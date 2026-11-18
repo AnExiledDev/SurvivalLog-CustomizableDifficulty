@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CustomizableDifficulty.Core;
+using ExiledToolkit;
 using ExiledToolkit.Game;
 using GameCore.HotUpdate;
 
@@ -9,7 +10,8 @@ namespace CustomizableDifficulty.Adapters;
 /// <summary>
 /// The game's 24 difficulty rows. The game's values are copied the first time the table is seen, before the mod
 /// writes any, and copied again only when the game loads a new table (a new dictionary), so a row the mod wrote is never
-/// taken for the game's value.
+/// taken for the game's value. Each value written is reported to Mod Manager, and one that matches the game's counts
+/// as put back.
 /// </summary>
 internal sealed class GameRows
 {
@@ -40,8 +42,9 @@ internal sealed class GameRows
     public void Write(IReadOnlyList<RowWrite> writes)
     {
         var rows = Rows();
+        var game = Table();
 
-        if (rows == null || writes.Count == 0) return;
+        if (rows == null || game == null || writes.Count == 0) return;
 
         var missing = 0;
 
@@ -60,11 +63,32 @@ internal sealed class GameRows
                 case 2: row.Value2 = write.Value; break;
                 case 3: row.Value3 = write.Value; break;
                 case 4: row.Value4 = write.Value; break;
+                default: continue;
             }
+
+            Report(write, game[write.Type, write.Level, write.Slot]);
         }
 
         if (missing > 0) _log($"{missing} difficulty values had no row in the game's table and were skipped");
     }
+
+    private static void Report(RowWrite write, float game)
+    {
+        var table = nameof(Config_DifficultyParam);
+        var row = Key(write.Type, write.Level);
+        var field = Field(write.Slot);
+
+        if (write.Value == game) Claims.PutBack(OwnRules.Guid, table, row, field);
+        else Claims.Wrote(OwnRules.Guid, table, row, field, write.Value);
+    }
+
+    private static string Field(int slot) => slot switch
+    {
+        1 => nameof(Config_DifficultyParam.Value1),
+        2 => nameof(Config_DifficultyParam.Value2),
+        3 => nameof(Config_DifficultyParam.Value3),
+        _ => nameof(Config_DifficultyParam.Value4),
+    };
 
     private static Table Copy(Il2CppSystem.Collections.Generic.Dictionary<int, Config_DifficultyParam> rows)
     {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CustomizableDifficulty.Core;
+using ExiledToolkit;
 using ExiledToolkit.Game;
 using GameCore.HotUpdate;
 using GameInts = Il2CppSystem.Collections.Generic.List<int>;
@@ -14,7 +15,8 @@ namespace CustomizableDifficulty.Adapters;
 /// with a template id and no crisis). <c>EndlessManager</c> keeps the tier rows themselves and reads their fields each
 /// time, and the wave rows are read each time a wave is built, so a write here reaches the game at once. The game's
 /// values are copied the first time the tables are seen and again only when the game loads new ones, as
-/// <see cref="GameRows"/> does.
+/// <see cref="GameRows"/> does. Each field written is reported to Mod Manager, and one that matches the game's counts
+/// as put back.
 /// </summary>
 internal sealed class EndlessRows
 {
@@ -119,15 +121,22 @@ internal sealed class EndlessRows
         _log($"endless: copied the game's {_tiers.Count} tiers and {_hp.Count} endless wave rows");
     }
 
-    private static void WriteTiers(TierRows tiers, IReadOnlyList<TierWrite> writes)
+    private void WriteTiers(TierRows tiers, IReadOnlyList<TierWrite> writes)
     {
+        var game = new Dictionary<int, EndlessTier>();
+
+        foreach (var tier in _tiers) game[tier.Tier] = tier;
+
         foreach (var write in writes)
         {
-            if (!tiers.TryGetValue(write.Tier, out var row) || row == null) continue;
+            if (!tiers.TryGetValue(write.Tier, out var row) || row == null || !game.TryGetValue(write.Tier, out var was)) continue;
 
             row.WaveCountMul = write.WaveCountMul;
             row.CrisisConcurrent = write.CrisisConcurrent;
             row.DronePowerMul = write.DronePowerMul;
+            Report(nameof(Config_EndlessTier), write.Tier, nameof(Config_EndlessTier.WaveCountMul), write.WaveCountMul, was.WaveCountMul);
+            Report(nameof(Config_EndlessTier), write.Tier, nameof(Config_EndlessTier.CrisisConcurrent), write.CrisisConcurrent, was.CrisisConcurrent);
+            Report(nameof(Config_EndlessTier), write.Tier, nameof(Config_EndlessTier.DronePowerMul), write.DronePowerMul, was.DronePowerMul);
         }
     }
 
@@ -138,9 +147,9 @@ internal sealed class EndlessRows
         {
             if (!tiers.TryGetValue(pair.Key, out var row) || row == null) continue;
 
-            Fill(row.FallMapPoints, mapPointsFall ? pair.Value.Points : Array.Empty<int>());
-            Fill(row.StoryFallMapPoints, mapPointsFall ? pair.Value.StoryPoints : Array.Empty<int>());
-            Fill(row.DroneFallMapPoints, mapPointsFall ? pair.Value.DronePoints : Array.Empty<int>());
+            WriteFall(row.FallMapPoints, pair.Key, nameof(Config_EndlessTier.FallMapPoints), pair.Value.Points, mapPointsFall);
+            WriteFall(row.StoryFallMapPoints, pair.Key, nameof(Config_EndlessTier.StoryFallMapPoints), pair.Value.StoryPoints, mapPointsFall);
+            WriteFall(row.DroneFallMapPoints, pair.Key, nameof(Config_EndlessTier.DroneFallMapPoints), pair.Value.DronePoints, mapPointsFall);
         }
     }
 
@@ -148,17 +157,37 @@ internal sealed class EndlessRows
     {
         foreach (var pair in _hp)
         {
-            if (waves.TryGetValue(pair.Key, out var row) && row != null) row.HpMultiplier = Endless.Grown(pair.Value, growth);
+            if (!waves.TryGetValue(pair.Key, out var row) || row == null) continue;
+
+            var hp = Endless.Grown(pair.Value, growth);
+
+            row.HpMultiplier = hp;
+            Report(nameof(Config_TowerWave), pair.Key, nameof(Config_TowerWave.HpMultiplier), hp, pair.Value);
         }
+    }
+
+    /// <summary>Puts the game's points or none in one list. Mod Manager is told the list as its numbers joined with commas.</summary>
+    private static void WriteFall(GameInts? list, int tier, string field, int[] game, bool mapPointsFall)
+    {
+        if (list == null) return;
+
+        var points = mapPointsFall ? game : Array.Empty<int>();
+
+        Fill(list, points);
+        Report(nameof(Config_EndlessTier), tier, field, string.Join(",", points), string.Join(",", game));
+    }
+
+    private static void Report<T>(string table, int row, string field, T value, T game) where T : IEquatable<T>
+    {
+        if (value.Equals(game)) Claims.PutBack(OwnRules.Guid, table, row, field);
+        else Claims.Wrote(OwnRules.Guid, table, row, field, value);
     }
 
     /// <summary>Endless wave rows: only <c>EndlessManager</c> looks rows up by template. Crisis waves are left as they are.</summary>
     private static bool IsEndlessWave(Config_TowerWave? row) => row != null && row.TemplateId > 0 && row.OwnerCrisisID == 0;
 
-    private static void Fill(GameInts? list, int[] points)
+    private static void Fill(GameInts list, int[] points)
     {
-        if (list == null) return;
-
         list.Clear();
 
         foreach (var point in points) list.Add(point);

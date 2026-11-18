@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+- Mod Manager's Conflicts tab can now see what Customizable Difficulty changes in the game, like the difficulty values and the endless tiers, so it can show when another mod changes the same things.
+- Now needs Exiled's Toolkit 0.25.0 or newer.
+- Made for Survival Log 1.1.21271.
+
 ## 0.8.0
 
 - When you start a new pure endless world, you now get the difficulty screen first. It's the same screen a new story game shows, with the Fine-tune button. Back takes you to the endless character screen. If you'd rather skip it, turn off `EndlessScreen`.

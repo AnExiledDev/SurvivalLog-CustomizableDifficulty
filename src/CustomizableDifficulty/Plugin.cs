@@ -12,12 +12,12 @@ using HarmonyLib;
 namespace CustomizableDifficulty;
 
 [BepInPlugin(Guid, "Customizable Difficulty", Version)]
-[BepInDependency(ToolkitGuid, ">=0.21.0")]
+[BepInDependency(ToolkitGuid, ">=0.25.0")]
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.8.0";
+    private const string Version = "0.8.1";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
