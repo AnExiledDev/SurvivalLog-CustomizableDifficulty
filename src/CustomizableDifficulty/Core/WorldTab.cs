@@ -8,8 +8,11 @@ namespace CustomizableDifficulty.Core;
 /// <summary>One of the game's difficulty settings at one level, with the names the game's screen shows for it.</summary>
 public sealed record GameParam(int Type, int Level, string ParamName, string LevelName, string EffectDesc);
 
-/// <summary>One of the game's presets: its id, the name and text the screen shows, and its six levels.</summary>
-public sealed record GamePreset(int Id, string Name, string Desc, IReadOnlyList<int> Levels, bool IsDefault);
+/// <summary>
+/// One of the game's presets: its id, the name and text the screen shows, its six levels, and its Time Flow level
+/// (0 when it has none, as before Survival Log 1.1.22650).
+/// </summary>
+public sealed record GamePreset(int Id, string Name, string Desc, IReadOnlyList<int> Levels, bool IsDefault, int TimeFlow = 0);
 
 /// <summary>How the Difficulty tab's changes reach the running world.</summary>
 public static class WorldEdit
@@ -46,10 +49,16 @@ public static class WorldEdit
         return changes;
     }
 
-    /// <summary>The game's preset with exactly these levels, the lowest id when more than one has them; Custom when none does.</summary>
-    public static int MatchPreset(IReadOnlyList<int> levels, IReadOnlyList<GamePreset> presets)
+    /// <summary>
+    /// The game's preset with exactly these six levels and this Time Flow, the lowest id when more than one has them;
+    /// Custom when none does. A save from before Time Flow (0) matches on the six levels alone.
+    /// </summary>
+    public static int MatchPreset(IReadOnlyList<int> levels, int timeFlow, IReadOnlyList<GamePreset> presets)
     {
-        var match = presets.Where(p => p.Levels.Count == levels.Count && p.Levels.SequenceEqual(levels)).OrderBy(p => p.Id).FirstOrDefault();
+        var match = presets
+            .Where(p => p.Levels.SequenceEqual(levels) && (timeFlow == 0 || p.TimeFlow == 0 || p.TimeFlow == timeFlow))
+            .OrderBy(p => p.Id)
+            .FirstOrDefault();
 
         return match?.Id ?? CustomPresetId;
     }
@@ -95,8 +104,8 @@ public static class TabData
 
         return new JsonObject
         {
-            // A world without six levels (pure endless) has none to change.
-            ["levels"] = world.Levels is { Count: Knobs.Types } levels ? IntArray(levels) : null,
+            // A world without levels (pure endless) has none to change. Only the six go to the tab, never Time Flow.
+            ["levels"] = Knobs.Own(world.Levels) is { } levels ? IntArray(levels) : null,
             ["values"] = values,
             ["extraWaves"] = world.Rules.ExtraWaves,
             ["rules"] = rules

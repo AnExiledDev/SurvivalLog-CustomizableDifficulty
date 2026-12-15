@@ -111,17 +111,18 @@ internal sealed class WorldRun
     /// <summary>
     /// New levels for the world being played, from the Difficulty tab. The game reads the levels from the save each
     /// time it needs one, so they go there, with the id of the game's preset they match (Custom when none), and the
-    /// rows follow. False when nothing changed.
+    /// rows follow. Only the six levels change: Time Flow and the slot before it stay as the game saved them. False
+    /// when nothing changed.
     /// </summary>
     public bool ChangeLevels(IReadOnlyList<int> levels, IReadOnlyList<GamePreset> presets)
     {
-        if (_save == null || !IsLoaded(_save) || _save.DifficultyLevels is not { Count: Knobs.Types } saved) return false;
+        if (_save == null || !IsLoaded(_save) || _save.DifficultyLevels is not { Count: >= Knobs.Types } saved) return false;
 
         if (_rows.Table() is not { } table || _difficulty.ChangeLevels(levels, table) is not { } writes) return false;
 
         for (var i = 0; i < Knobs.Types; i++) saved[i] = levels[i];
 
-        _save.DifficultyPresetId = WorldEdit.MatchPreset(levels, presets);
+        _save.DifficultyPresetId = WorldEdit.MatchPreset(levels, ActionTimePace.GetLevel(_save), presets);
         _rows.Write(writes);
         SyncWaves(GameSingleton.Existing<BattleLogicWorld>());
         _log($"levels changed to {Levels(levels)}, preset {_save.DifficultyPresetId} (Prep Time and starting money from the next restart)");

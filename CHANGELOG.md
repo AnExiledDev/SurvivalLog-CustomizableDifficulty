@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2
+
+- Fixed for Survival Log 1.1.22650: the Difficulty tab lost the game's presets, and in new worlds it showed no levels to change. Both work again.
+- Time Flow, the game's new difficulty setting, has nothing to fine-tune. The panel, your presets and the Difficulty tab leave it as you picked it.
+- Made for Survival Log 1.1.22650.
+
 ## 0.8.1
 
 - Mod Manager's Conflicts tab can now see what Customizable Difficulty changes in the game, like the difficulty values and the endless tiers, so it can show when another mod changes the same things.

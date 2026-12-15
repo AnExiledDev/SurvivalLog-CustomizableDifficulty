@@ -117,13 +117,16 @@ internal sealed class DifficultyNames
 
         foreach (var row in rows.Values)
         {
-            if (row?.Levels is not { Count: Knobs.Types } levels) continue;
+            if (row?.Levels is not { Count: >= Knobs.Types } levels) continue;
 
             var copied = new List<int>(Knobs.Types);
 
             for (var i = 0; i < Knobs.Types; i++) copied.Add(levels[i]);
 
-            found.Add(new GamePreset(row.ID, Text(row.PresetName), Text(row.PresetDesc), copied, row.IsDefault != 0));
+            // Since Survival Log 1.1.22650 a preset also sets Time Flow, its seventh level.
+            var timeFlow = levels.Count > Knobs.Types ? levels[Knobs.Types] : 0;
+
+            found.Add(new GamePreset(row.ID, Text(row.PresetName), Text(row.PresetDesc), copied, row.IsDefault != 0, timeFlow));
         }
 
         _presetsFrom = rows.Pointer;

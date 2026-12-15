@@ -24,6 +24,7 @@ Set every number behind Survival Log's six difficulty settings yourself, in stor
 [*][b]Extra major horde waves[/b]: turn them on or off without changing Zombie Horde Intensity.[/*]
 [*][b]Real prep time in the save list[/b]: the save list shows how much prep time a world actually has left.[/*]
 [*][b]Score[/b]: your score still comes from the six levels. The tutorial and challenges always use normal difficulty.[/*]
+[*][b]Time Flow[/b]: it has nothing to fine-tune. Pick it on the difficulty screen as usual. Loading one of your presets doesn't change it.[/*]
 [*][b]Safe to remove[/b]: every save still loads after you delete the mod. Levels you changed in the Difficulty tab stay changed.[/*]
 [*][b]English and Chinese[/b]: everything is in both.[/*]
 [/list]
@@ -36,7 +37,7 @@ This is an early test build.
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.1.21271. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.1.22650. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.25.0 or newer. The mod won't load without it.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it you can change every setting in game and read what each one does. It also has the Difficulty tab for changing difficulty while you play. Everything else works without it.[/*]
@@ -86,6 +87,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 [*][b]大尸潮波次+1[/b]：可以单独开关，不用改「尸潮强度」。[/*]
 [*][b]存档列表显示真实的准备时间[/b]：存档列表会显示这个存档实际剩下的准备时间。[/*]
 [*][b]分数[/b]：分数仍按六项档位计算。教程和挑战始终是普通难度。[/*]
+[*][b]时间流速[/b]：没有可微调的数值，照常在难度界面里选。加载你的预设不会改变它。[/*]
 [*][b]可以放心移除[/b]：删掉模组后所有存档都能正常读取。在「难度」标签页改过的档位会保留。[/*]
 [*][b]中英双语[/b]：所有内容都有中文和英文。[/*]
 [/list]
@@ -97,7 +99,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 
 [size=5]前置需求[/size]
 [list]
-[*]Survival Log 1.1.21271。游戏更新后，在模组更新前可能无法使用。[/*]
+[*]Survival Log 1.1.22650。游戏更新后，在模组更新前可能无法使用。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.25.0 或更新版本。没有它本模组不会加载。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里修改每项设置，并看到每项的说明。边玩边改难度用的「难度」标签页也在那里。其他功能不需要它。[/*]

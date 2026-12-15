@@ -113,6 +113,22 @@ public static class Knobs
         return level is >= 1 and <= Levels ? level : StandardLevel;
     }
 
+    /// <summary>
+    /// The six levels this mod changes, from a level list as the game keeps it. Since Survival Log 1.1.22650 a new
+    /// save keeps two more after them (an unused slot, then Time Flow) and the game's presets keep seven. Null when
+    /// there are fewer than six.
+    /// </summary>
+    public static int[]? Own(IReadOnlyList<int>? levels)
+    {
+        if (levels is not { Count: >= Types }) return null;
+
+        var own = new int[Types];
+
+        for (var i = 0; i < Types; i++) own[i] = levels[i];
+
+        return own;
+    }
+
     /// <summary>The game's rule: extra major horde waves at Zombie Horde Intensity 3 or 4.</summary>
     public static bool LevelGivesExtraWaves(IReadOnlyList<int>? levels) => LevelOf(levels, HordeType) >= 3;
 }

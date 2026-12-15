@@ -16,6 +16,7 @@ Set every number behind Survival Log's six difficulty settings yourself, far pas
 - When you change a value, the difficulty screen shows the Custom page. Using the screen's arrows to pick one of the game's presets resets your values.
 - The tutorial and challenges always use normal difficulty.
 - Your score still comes from the six levels. Changing values doesn't change it.
+- Time Flow, the setting Survival Log 1.1.22650 added to the difficulty screen, has nothing to fine-tune. Pick it on the screen as usual. Loading one of your presets doesn't change it, and the Difficulty tab doesn't show it.
 
 ## The values
 
@@ -84,7 +85,7 @@ Delete `CustomizableDifficulty.dll` from `BepInEx\plugins`. Every save still loa
 
 ## Requirements
 
-- Survival Log 1.1.21271.
+- Survival Log 1.1.22650.
 - BepInEx for Survival Log.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.25.0 or newer. The mod won't load without it.
 - Optional: Mod Manager, for the Difficulty tab and for changing settings in game. Everything else works without it.

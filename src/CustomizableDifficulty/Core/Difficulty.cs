@@ -87,11 +87,12 @@ public sealed class Difficulty
     /// needs one, so the caller writes them there; this returns the rows to match. Prep Time keeps what the world
     /// started with: its row at the new level gets the values the countdown started on, so the countdown ends where it
     /// was going to, and the new level counts from the next restart. Null when there is no world, the world has no
-    /// levels (pure endless), or the levels are not six levels from 1 to 4 or are the same as now.
+    /// levels (pure endless), or the levels are not six levels from 1 to 4 or are the same as now. Whatever the world
+    /// keeps after the six (Time Flow) stays as it is.
     /// </summary>
     public List<RowWrite>? ChangeLevels(IReadOnlyList<int> levels, Table table)
     {
-        if (World is not { } world || world.Levels is not { Count: Knobs.Types } before) return null;
+        if (World is not { } world || Knobs.Own(world.Levels) is not { } before) return null;
 
         if (levels.Count != Knobs.Types) return null;
 
@@ -106,7 +107,11 @@ public sealed class Difficulty
 
         if (same) return null;
 
-        World = world with { Levels = new List<int>(levels) };
+        var kept = new List<int>(levels);
+
+        for (var i = Knobs.Types; i < world.Levels!.Count; i++) kept.Add(world.Levels[i]);
+
+        World = world with { Levels = kept };
 
         var writes = Resolver.Plan(World.Levels, World.Rules, Global, table, keepPrep: true);
         var prepLevel = Knobs.LevelOf(World.Levels, Knobs.PrepType);

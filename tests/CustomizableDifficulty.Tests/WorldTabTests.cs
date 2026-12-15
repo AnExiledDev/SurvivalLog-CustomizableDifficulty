@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Nodes;
 using CustomizableDifficulty.Core;
 using Xunit;
@@ -132,9 +133,48 @@ public class WorldTabTests
             new(4, "Hard too", "", new[] { 3, 3, 3, 3, 3, 3 }, false)
         };
 
-        Assert.Equal(2, WorldEdit.MatchPreset(new[] { 2, 2, 2, 2, 2, 2 }, presets));
-        Assert.Equal(4, WorldEdit.MatchPreset(new[] { 3, 3, 3, 3, 3, 3 }, presets));
-        Assert.Equal(WorldEdit.CustomPresetId, WorldEdit.MatchPreset(new[] { 2, 3, 2, 2, 2, 2 }, presets));
+        Assert.Equal(2, WorldEdit.MatchPreset(new[] { 2, 2, 2, 2, 2, 2 }, 0, presets));
+        Assert.Equal(4, WorldEdit.MatchPreset(new[] { 3, 3, 3, 3, 3, 3 }, 0, presets));
+        Assert.Equal(WorldEdit.CustomPresetId, WorldEdit.MatchPreset(new[] { 2, 3, 2, 2, 2, 2 }, 0, presets));
+    }
+
+    [Fact]
+    public void A_game_preset_matches_only_a_world_on_its_own_time_flow()
+    {
+        // Since 1.1.22650 the game's presets set Time Flow too, so the same six levels on the other Time Flow are Custom.
+        var presets = new List<GamePreset>
+        {
+            new(2, "Normal", "", new[] { 2, 2, 2, 2, 2, 2 }, true, TimeFlow: 1),
+            new(3, "Hard", "", new[] { 3, 3, 3, 3, 3, 3 }, false, TimeFlow: 1)
+        };
+
+        Assert.Equal(2, WorldEdit.MatchPreset(new[] { 2, 2, 2, 2, 2, 2 }, 1, presets));
+        Assert.Equal(WorldEdit.CustomPresetId, WorldEdit.MatchPreset(new[] { 2, 2, 2, 2, 2, 2 }, 2, presets));
+        // A save from before Time Flow has none, and matches on its six levels as it did before.
+        Assert.Equal(3, WorldEdit.MatchPreset(new[] { 3, 3, 3, 3, 3, 3 }, 0, presets));
+    }
+
+    [Fact]
+    public void A_world_with_time_flow_changes_its_six_levels_and_keeps_the_rest()
+    {
+        // A new save since 1.1.22650: the six levels, an unused slot, then Time Flow.
+        var difficulty = Running(Rules.None, Tables.Shown("ZombieDamage", 3), new[] { 2, 2, 2, 2, 2, 2, 0, 1 }, out _);
+        var table = Tables.Distinct();
+
+        var writes = difficulty.ChangeLevels(new[] { 2, 2, 2, 4, 2, 2 }, table);
+
+        Assert.NotNull(writes);
+        Assert.Equal(3f, Tables.At(writes!, 4, 4, 1));
+        Assert.Equal(new[] { 2, 2, 2, 4, 2, 2, 0, 1 }, difficulty.World!.Levels);
+    }
+
+    [Fact]
+    public void The_same_six_levels_in_a_world_with_time_flow_change_nothing()
+    {
+        var difficulty = Running(Rules.None, Rules.None, new[] { 2, 2, 2, 2, 2, 2, 0, 1 }, out _);
+
+        Assert.Null(difficulty.ChangeLevels(new[] { 2, 2, 2, 2, 2, 2 }, Tables.Distinct()));
+        Assert.Equal(new[] { 2, 2, 2, 2, 2, 2, 0, 1 }, difficulty.World!.Levels);
     }
 
     [Fact]
@@ -223,6 +263,16 @@ public class WorldTabTests
         Assert.Equal("More damage", data["params"]![0]!["effectDesc"]!.GetValue<string>());
         Assert.Equal(3, data["gamePresets"]![0]!["presetId"]!.GetValue<int>());
         Assert.Equal("Hard", data["gamePresets"]![0]!["name"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Tab_data_gives_the_tab_only_the_six_levels_of_a_world_with_time_flow()
+    {
+        var world = new RunningWorld(new[] { 1, 2, 3, 4, 1, 2, 0, 1 }, Rules.None, new Dictionary<string, int>());
+
+        var data = JsonNode.Parse(TabData.Build("{}", world, new Dictionary<string, string>(), new List<GameParam>(), new List<GamePreset>(), 0))!.AsObject();
+
+        Assert.Equal(new[] { 1, 2, 3, 4, 1, 2 }, data["world"]!["levels"]!.AsArray().Select(l => l!.GetValue<int>()));
     }
 
     [Fact]
