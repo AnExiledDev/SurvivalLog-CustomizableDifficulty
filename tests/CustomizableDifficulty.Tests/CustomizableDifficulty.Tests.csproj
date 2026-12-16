@@ -18,7 +18,14 @@
     <Compile Include="$(ToolkitSrc)\Core\ShareCodec.cs" Link="Toolkit\ShareCodec.cs" />
   </ItemGroup>
 
+  <!-- The page script, as the plugin ships it, run in Jint against a fake difficulty screen. -->
   <ItemGroup>
+    <EmbeddedResource Include="..\..\src\CustomizableDifficulty\page.js" LogicalName="CustomizableDifficulty.page.js" Link="page.js" />
+    <EmbeddedResource Include="FakeScreen.js" LogicalName="CustomizableDifficulty.Tests.FakeScreen.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jint" Version="4.17.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />

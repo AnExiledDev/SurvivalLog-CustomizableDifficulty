@@ -43,7 +43,7 @@
     <AssemblyMetadata Include="ModManager.Description" Value="Set every number behind the six difficulty settings yourself, far past the four levels. Each world keeps its own values through restarts, you can change them while you play, and you can save presets and share them as codes.&#10;六项难度设置背后的每个数值都可以自己来定，远超四个档位。每个存档各有一套数值，重开也会保留，游戏中也能修改，还可以保存预设并用代码分享。" />
     <AssemblyMetadata Include="ModManager.Author" Value="AnExiledDev" />
     <AssemblyMetadata Include="ModManager.Category" Value="Gameplay" />
-    <AssemblyMetadata Include="ModManager.GameVersion" Value="1.1.22650" />
+    <AssemblyMetadata Include="ModManager.GameVersion" Value="1.2.24311" />
     <AssemblyMetadata Include="ModManager.Settings" Value="Live" />
     <AssemblyMetadata Include="ModManager.NexusId" Value="147" />
     <AssemblyMetadata Include="ModManager.GitHub" Value="AnExiledDev/SurvivalLog-CustomizableDifficulty" />

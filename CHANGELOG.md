@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.3
+
+- Made for Survival Log 1.2.24311.
+- Fixed for Survival Log 1.2.24311: the "tuned" marks on the difficulty screen could show under the wrong setting. Each mark now shows under the setting you changed.
+- On the Struggling Survivor page, the panel greys out the lowest level of each setting, because that page doesn't allow it. Loading a preset with any setting at its lowest level moves the screen to the Custom page first.
+- Changing a value on the Struggling Survivor page now keeps the screen on that page instead of switching to Custom.
+
 ## 0.8.2
 
 - Fixed for Survival Log 1.1.22650: the Difficulty tab lost the game's presets, and in new worlds it showed no levels to change. Both work again.

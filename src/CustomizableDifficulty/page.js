@@ -21,6 +21,8 @@
   const TAB_TITLE = { en: 'Difficulty', zh: '难度' };
   const TYPES = [1, 2, 3, 4, 5, 6];
   const STANDARD = 2;
+  // On Hard the game takes no level below this for any of the six settings, and drops a change that asks for one.
+  const HARD_MIN_LEVEL = 2;
   const FUNDS_TYPE = 1;
   const PREP_TYPE = 2;
   const SIEGE_TYPE = 4;
@@ -216,6 +218,17 @@
   const wavesAt = level => data && data.globalWaves !== null && data.globalWaves !== undefined ? data.globalWaves : level >= 3;
   const wavesNow = () => waves === null ? wavesAt(levelOf(4)) : waves;
 
+  // The game stays on Hard until the player picks another page, and while it does the screen names Hard as its preset.
+  function isHard() {
+    if (isWorld) return false;
+
+    const id = Number(screen.selection.selectedPresetId);
+
+    return (screen.presets || []).some(p => Number(p.presetId) === id && Number(p.isHard) === 1);
+  }
+
+  const isBelowHard = level => level < HARD_MIN_LEVEL && isHard();
+
   function tunedIn(type) {
     let n = knobs.filter(k => k.type === type && has(set, k.key)).length;
 
@@ -244,6 +257,9 @@
 
     if (isWorld) useLevelsNow();
     else {
+      // Hard won't take the lowest level, so the screen moves to its Custom page first, as the arrows would.
+      if (TYPES.some(t => isBelowHard(p.levels[t - 1]))) gameCore.UnitySendEvent('SELECT_PRESET', { index: -1 });
+
       TYPES.forEach(t => {
         if (p.levels[t - 1] !== levelOf(t)) gameCore.UnitySendEvent('SET_PARAM', { index: t * 10 + p.levels[t - 1] });
       });
@@ -630,7 +646,9 @@
     const level = levelOf(type);
     const n = tunedIn(type);
     const hasLevels = !isWorld || !!worldLevels;
-    const seg = [1, 2, 3, 4].map(l => '<span class="' + (l === level ? 'on' : '') + '" data-act="level" data-type="' + type + '" data-level="' + l + '">' + esc(levelName(type, l)) + '</span>').join('');
+    const seg = [1, 2, 3, 4].map(l => isBelowHard(l)
+      ? '<span class="off">' + esc(levelName(type, l)) + '</span>'
+      : '<span class="' + (l === level ? 'on' : '') + '" data-act="level" data-type="' + type + '" data-level="' + l + '">' + esc(levelName(type, l)) + '</span>').join('');
     const desc = String(param(type, level).effectDesc || '').replace(/\n/g, ' ');
 
     return '<div class="sec" id="cdx-sec-' + type + '"><div class="sec-hd"><div class="sec-t">' + esc(typeName(type)) + '</div>' + (hasLevels ? '<div class="seg lv">' + seg + '</div>' : '') + '</div>'
@@ -851,9 +869,12 @@
     if (tags && ui.open.previousElementSibling !== tags) tags.after(ui.open);
     else if (!tags && !ui.open.parentNode) doc.body.appendChild(ui.open);
 
-    doc.querySelectorAll('.ds-tag').forEach((tag, i) => {
-      const t = i + 1;
-      const n = tunedIn(t);
+    const typeByName = paramTypesByName();
+
+    doc.querySelectorAll('.ds-tag').forEach(tag => {
+      const name = tag.querySelector('.ds-tag-name');
+      const t = name ? typeByName.get(name.textContent.trim()) : undefined;
+      const n = TYPES.indexOf(t) >= 0 ? tunedIn(t) : 0;
       let mark = tag.querySelector('.cdx-mark');
 
       if (!n) {
@@ -887,11 +908,25 @@
     }
   }
 
-  // While any value is fine-tuned the screen shows its own Custom page: the world is no longer one of the game's presets.
+  // The screen sorts its tags into groups, so a tag's place says nothing about its setting. Its name does.
+  function paramTypesByName() {
+    const types = new Map();
+
+    (screen.params || []).forEach(p => {
+      const name = String(p.paramName || '').trim();
+
+      if (!types.has(name)) types.set(name, p.paramType);
+    });
+
+    return types;
+  }
+
+  // While any value is fine-tuned the screen shows its Custom page: the world is no longer one of the game's presets.
+  // Hard is left alone. The game keeps Hard on until the player picks another page, so showing Custom there would be wrong.
   function keepCustom() {
     const custom = (screen.presets || []).length;
 
-    if (custom > 0 && countValues() > 0 && screen.focusIdx !== custom) screen.focusIdx = custom;
+    if (custom > 0 && countValues() > 0 && screen.focusIdx !== custom && !isHard()) screen.focusIdx = custom;
   }
 
   function toast(text, undo) {
@@ -961,7 +996,7 @@
 
   // On the screen the screen changes the level and tells the panel; in the tab the panel changes the world's level.
   function pickLevel(type, level) {
-    if (level === levelOf(type)) return;
+    if (level === levelOf(type) || isBelowHard(level)) return;
     if (!isWorld) return gameCore.UnitySendEvent('SET_PARAM', { index: type * 10 + level });
     if (!worldLevels) return;
 
@@ -1537,6 +1572,7 @@
 #cdx .seg span + span { border-left: 1px solid #333; }
 #cdx .seg span:hover { color: #ddd; background: rgba(255,255,255,0.04); }
 #cdx .seg span.on { background: rgba(235,163,8,0.18); color: var(--amber); }
+#cdx .seg span.off, #cdx .seg span.off:hover { color: #444; background: none; cursor: default; }
 #cdx .seg.lv span { font-family: var(--body); font-size: .86rem; padding: 5px 14px; }
 
 #cdx .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 42%) 34px; gap: 22px; align-items: center; padding: 14px 10px 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.035); transition: background .15s; }
