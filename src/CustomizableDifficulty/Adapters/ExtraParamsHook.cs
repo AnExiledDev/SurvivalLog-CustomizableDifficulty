@@ -19,7 +19,7 @@ internal static class ExtraParamsHook
     private static PatchKit? _hooks;
     private static Action<string>? _log;
     private static float[]? _values;
-    private static bool _isIn;
+    private static bool _tried;
 
     public static void Init(Harmony harmony, Action<string> log)
     {
@@ -30,7 +30,12 @@ internal static class ExtraParamsHook
     /// <summary>The values the running world sets (<see cref="ExtraParams.Overrides"/>), or null to leave every one to the game.</summary>
     public static void Use(float[]? values)
     {
-        if (values != null && !_isIn) _isIn = Hook();
+        // Hook once. If it fails, the error is logged once, not on every change.
+        if (values != null && !_tried && _hooks != null)
+        {
+            _tried = true;
+            Hook();
+        }
 
         _values = values;
     }

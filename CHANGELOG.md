@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.5
+
+- A world started on the Struggling Survivor page keeps that name after you change its levels in the Difficulty tab, the same way the game's difficulty screen names it. Before, any change made it Custom.
+- The Difficulty tab no longer offers the lowest level on a Struggling Survivor world, since that page doesn't allow it.
+- If Self-Production, Prices and Power Load can't be set on your game version, the log says so once instead of after every change.
+
 ## 0.8.4
 
 - Made for Survival Log 1.2.24330.

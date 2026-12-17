@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using CustomizableDifficulty.Core;
 using Jint;
@@ -25,6 +26,27 @@ internal sealed class PageScript
     /// <summary>The panel on a screen drawn from a buildScreen spec, given the page data the plugin would send.</summary>
     public static PageScript On(string screenSpec, bool isOpen = false, string? held = null) =>
         new(screenSpec, PageData.Build(Tables.Distinct(), Rules.None, Array.Empty<Preset>(), false, isOpen, held: held));
+
+    private PageScript(string data)
+    {
+        _engine.Execute(Resource("CustomizableDifficulty.Tests.FakeScreen.js"));
+        _engine.Execute("window.__slcdWorld = true;");
+        _engine.Execute(Resource("CustomizableDifficulty.page.js"));
+        _engine.Execute("window.__slcdtab.init(" + data + ");");
+        _engine.Execute("var tabHost = new FakeElement('div'); window.__modmanagerTabs[0].show(tabHost, null);");
+    }
+
+    /// <summary>The Difficulty tab on the Mods screen, for a running world whose save holds these levels.</summary>
+    public static PageScript InWorld(IReadOnlyList<int> levels)
+    {
+        var panel = PageData.Build(Tables.Distinct(), Rules.None, Array.Empty<Preset>(), false, true);
+        var world = new RunningWorld(levels, Rules.None, new Dictionary<string, int>());
+
+        return new(TabData.Build(panel, world, new Dictionary<string, string>(), new List<GameParam>(), new List<GamePreset>(), 0));
+    }
+
+    /// <summary>What the Difficulty tab drew.</summary>
+    public string TabHtml() => Text("tabHost.children[0].innerHTML");
 
     public void Run(string statements) => _engine.Execute(statements);
 

@@ -272,7 +272,9 @@
     return (screen.presets || []).some(p => Number(p.presetId) === id && Number(p.isHard) === 1);
   }
 
-  const isBelowHard = level => level < HARD_MIN_LEVEL && isHard();
+  // A world started on Hard keeps Hard's lowest level in the tab, so it stays a Hard world.
+  const isHardWorld = () => isWorld && !!(data && data.world && data.world.struggling);
+  const isBelowHard = level => level < HARD_MIN_LEVEL && (isHard() || isHardWorld());
   // Only the Hard page on the screen sets a level for Hard's extra settings.
   const canPickExtra = level => !isWorld && level >= HARD_MIN_LEVEL && isHard();
 

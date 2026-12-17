@@ -50,13 +50,25 @@ public static class WorldEdit
         return changes;
     }
 
+    /// <summary>The lowest level the Struggling Survivor page takes for any of the six.</summary>
+    public const int HardMinLevel = 2;
+
     /// <summary>
     /// The game's preset with exactly these six levels, this Time Flow and these extra levels, the lowest id when more
     /// than one has them; Custom when none does. A save from before Time Flow (0) matches on the six levels alone.
+    /// A world started on Struggling Survivor (the only one whose save has extra levels) keeps that preset while all
+    /// six stay at a level its page takes, whatever they are. The game's screen labels it the same way
+    /// (Reducer_Web_DifficultySelect.MatchPresetId returns it for anything picked on that page).
     /// </summary>
     public static int MatchPreset(IReadOnlyList<int> levels, int timeFlow, IReadOnlyList<GamePreset> presets, IReadOnlyList<int>? extra = null)
     {
         var saveExtra = extra ?? Array.Empty<int>();
+
+        if (saveExtra.Count > 0 && levels.All(l => l >= HardMinLevel) && presets.Where(p => p.Extra is { Count: > 0 }).OrderBy(p => p.Id).FirstOrDefault() is { } hard)
+        {
+            return hard.Id;
+        }
+
         var match = presets
             .Where(p => p.Levels.SequenceEqual(levels) && (timeFlow == 0 || p.TimeFlow == 0 || p.TimeFlow == timeFlow))
             .Where(p => (p.Extra ?? Array.Empty<int>()).SequenceEqual(saveExtra))
@@ -117,6 +129,8 @@ public static class TabData
             ["levels"] = Knobs.Own(world.Levels) is { } levels ? IntArray(levels) : null,
             // Struggling Survivor's levels, which the tab shows values for but doesn't change.
             ["extraLevels"] = IntArray(ExtraLevels(world.Levels)),
+            // A world started on Struggling Survivor: its six levels never go below that page's lowest.
+            ["struggling"] = world.Levels is { Count: > Knobs.Types + 2 },
             ["values"] = values,
             ["extraWaves"] = world.Rules.ExtraWaves,
             ["rules"] = rules

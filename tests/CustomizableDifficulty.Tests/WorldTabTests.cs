@@ -168,9 +168,53 @@ public class WorldTabTests
 
         Assert.Equal(6, WorldEdit.MatchPreset(new[] { 2, 3, 2, 3, 3, 4 }, 1, presets, new[] { 4, 4, 4 }));
         Assert.Equal(WorldEdit.CustomPresetId, WorldEdit.MatchPreset(new[] { 2, 3, 2, 3, 3, 4 }, 1, presets));
-        // A Struggling Survivor world keeps its extra levels when its six change, so it no longer matches Standard.
-        Assert.Equal(WorldEdit.CustomPresetId, WorldEdit.MatchPreset(new[] { 2, 2, 2, 2, 2, 2 }, 1, presets, new[] { 4, 4, 4 }));
+        // A Struggling Survivor world keeps its extra levels when its six change, so it never turns into Standard.
+        Assert.Equal(6, WorldEdit.MatchPreset(new[] { 2, 2, 2, 2, 2, 2 }, 1, presets, new[] { 4, 4, 4 }));
         Assert.Equal(2, WorldEdit.MatchPreset(new[] { 2, 2, 2, 2, 2, 2 }, 1, presets));
+    }
+
+    [Fact]
+    public void A_Struggling_Survivor_world_keeps_its_name_while_its_levels_stay_on_that_page()
+    {
+        // The game names anything picked on the Struggling Survivor page after it (Reducer_Web_DifficultySelect
+        // .MatchPresetId), so a world started there with Self-Production tuned to 3 is still Struggling Survivor
+        // after a level change in the tab. Only a level that page refuses (1) makes it Custom.
+        var presets = new List<GamePreset>
+        {
+            new(2, "Standard", "", new[] { 2, 2, 2, 2, 2, 2 }, true, TimeFlow: 1),
+            new(6, "Struggling Survivor", "", new[] { 2, 3, 2, 3, 3, 4 }, false, TimeFlow: 1, Extra: new[] { 4, 4, 4 })
+        };
+
+        Assert.Equal(6, WorldEdit.MatchPreset(new[] { 2, 3, 2, 3, 3, 4 }, 1, presets, new[] { 3, 4, 4 }));
+        Assert.Equal(6, WorldEdit.MatchPreset(new[] { 3, 3, 4, 3, 3, 4 }, 1, presets, new[] { 3, 4, 4 }));
+        Assert.Equal(WorldEdit.CustomPresetId, WorldEdit.MatchPreset(new[] { 1, 3, 2, 3, 3, 4 }, 1, presets, new[] { 3, 4, 4 }));
+    }
+
+    [Fact]
+    public void The_tab_offers_no_lowest_level_on_a_Struggling_Survivor_world()
+    {
+        var html = PageScript.InWorld(new[] { 2, 3, 2, 3, 3, 4, 0, 1, 4, 4, 4 }).TabHtml();
+
+        Assert.DoesNotContain("data-type=\"1\" data-level=\"1\"", html);
+        Assert.Contains("data-type=\"1\" data-level=\"2\"", html);
+    }
+
+    [Fact]
+    public void The_tab_offers_the_lowest_level_on_any_other_world()
+    {
+        var html = PageScript.InWorld(new[] { 2, 2, 2, 2, 2, 2, 0, 1 }).TabHtml();
+
+        Assert.Contains("data-type=\"1\" data-level=\"1\"", html);
+    }
+
+    [Fact]
+    public void Tab_data_marks_only_a_world_started_on_Struggling_Survivor()
+    {
+        var hard = new RunningWorld(new[] { 2, 3, 2, 3, 3, 4, 0, 1, 4, 3, 4 }, Rules.None, new Dictionary<string, int>());
+        var standard = new RunningWorld(new[] { 2, 2, 2, 2, 2, 2, 0, 1 }, Rules.None, new Dictionary<string, int>());
+
+        Assert.True(JsonNode.Parse(TabData.Build("{}", hard, new Dictionary<string, string>(), new List<GameParam>(), new List<GamePreset>(), 0))!["world"]!["struggling"]!.GetValue<bool>());
+        Assert.False(JsonNode.Parse(TabData.Build("{}", standard, new Dictionary<string, string>(), new List<GameParam>(), new List<GamePreset>(), 0))!["world"]!["struggling"]!.GetValue<bool>());
     }
 
     [Fact]
