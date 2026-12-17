@@ -26,12 +26,109 @@ public class ScreenTests
     }
 
     [Fact]
-    public void Tags_of_settings_the_panel_does_not_tune_get_no_mark()
+    public void Tags_of_settings_with_nothing_tuned_get_no_mark()
     {
         var page = PageScript.On(Standard, held: Tuned("StartingMoney"));
 
         foreach (var tag in new[] { "Day Length", "Self-Production", "Prices", "Power Load" }) Assert.Equal("", page.Text($"markOn('{tag}')"));
         Assert.Equal("1", page.Text("markOn('Starting Funds')"));
+    }
+
+    // Struggling Survivor's tags are folded away off Hard, and still get the mark.
+    [Theory]
+    [InlineData("SeedChance", "Self-Production", "8")]
+    [InlineData("TradeValue", "Prices", "9")]
+    [InlineData("DefensePower", "Power Load", "10")]
+    public void A_tuned_Struggling_Survivor_value_marks_its_tag(string key, string tag, string type)
+    {
+        var page = PageScript.On(Standard, held: Tuned(key));
+
+        Assert.Equal(type, page.Text($"markOn('{tag}')"));
+        Assert.Equal("", page.Text("markOn('Starting Funds')"));
+    }
+
+    [Fact]
+    public void The_panel_has_a_section_for_each_Struggling_Survivor_setting()
+    {
+        var html = PageScript.On(Standard, isOpen: true).Text("panelHtml()");
+
+        foreach (var type in new[] { 8, 9, 10 }) Assert.Contains($"id=\"cdx-sec-{type}\"", html);
+        Assert.DoesNotContain("id=\"cdx-sec-7\"", html);
+    }
+
+    // The game sets their level only on the Hard page, from 2 up.
+    [Fact]
+    public void On_Hard_a_Struggling_Survivor_setting_offers_levels_2_to_4()
+    {
+        var html = PageScript.On(Hard, isOpen: true).Text("panelHtml()");
+
+        Assert.DoesNotContain("data-type=\"8\" data-level=\"1\"", html);
+        Assert.Contains("data-type=\"8\" data-level=\"2\"", html);
+        Assert.Contains("data-type=\"10\" data-level=\"4\"", html);
+    }
+
+    [Fact]
+    public void On_Hard_a_Struggling_Survivor_level_is_sent_to_the_game()
+    {
+        var page = PageScript.On(Hard, isOpen: true);
+
+        page.Run("clickPanel({ act: 'level', type: 9, level: 3 })");
+
+        Assert.Equal("SET_PARAM {\"index\":93}", page.Text("core.sent.join('|')"));
+    }
+
+    [Fact]
+    public void Off_Hard_a_Struggling_Survivor_setting_has_no_level_to_pick()
+    {
+        var page = PageScript.On(Standard, isOpen: true);
+        var html = page.Text("panelHtml()");
+
+        page.Run("clickPanel({ act: 'level', type: 9, level: 3 })");
+
+        Assert.DoesNotContain("data-type=\"9\" data-level=", html);
+        Assert.Contains("Only the Hard page picks a level for this.", html);
+        Assert.Equal(0, page.Number("core.sent.length"));
+    }
+
+    // Tables.Distinct gives Seed chance 0.811 at level 1 and 0.821 at level 2.
+    [Fact]
+    public void A_Struggling_Survivor_slider_has_no_mark_for_level_1()
+    {
+        var html = PageScript.On(Standard, isOpen: true).Text("panelHtml()");
+
+        Assert.DoesNotContain("data-v=\"0.811\"", html);
+        Assert.Contains("data-v=\"0.821\"", html);
+    }
+
+    [Theory]
+    [InlineData(15, "+15")]
+    [InlineData(-15, "-15")]
+    public void Dish_quality_shows_points_with_a_sign(int points, string shown)
+    {
+        var page = PageScript.On(Standard, isOpen: true, held: "{\"levels\":[2,2,2,2,2,2],\"values\":{\"DishQuality\":" + points + "}}");
+
+        Assert.Contains("data-key=\"DishQuality\" value=\"" + shown + "\"", page.Text("panelHtml()"));
+    }
+
+    // A new level on the Hard page brings the game's values for it, as it does for the six settings.
+    [Fact]
+    public void A_new_Struggling_Survivor_level_clears_its_tuned_values()
+    {
+        var page = PageScript.On(Hard, held: Tuned("TradeValue", "[2,3,2,3,3,4]"));
+
+        page.Run("state.selection.levels = '2;3;2;3;3;4;1;4;3;4'; flush();");
+
+        Assert.Equal("", page.Text("markOn('Prices')"));
+    }
+
+    [Fact]
+    public void A_six_setting_level_change_keeps_Struggling_Survivor_values()
+    {
+        var page = PageScript.On(Hard, held: Tuned("TradeValue", "[2,3,2,3,3,4]"));
+
+        page.Run("state.selection.levels = '3;3;2;3;3;4;1;4;4;4'; flush();");
+
+        Assert.Equal("9", page.Text("markOn('Prices')"));
     }
 
     [Fact]

@@ -64,7 +64,8 @@ public sealed class Plugin : BasePlugin
         _rows = rows;
         _link = new WorldLink(Write);
         _prep = new PrepFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-prep.json"), Write);
-        _run = new WorldRun(difficulty, rows, _link, _prep, new EndlessRows(Write), EndlessInPlay, Write);
+        ExtraParamsHook.Init(harmony, Write);
+        _run = new WorldRun(difficulty, rows, _link, _prep, new EndlessRows(Write), EndlessInPlay, ExtraParamsHook.Use, Write);
         _presets = new PresetFile(Path.Combine(Paths.ConfigPath, "customizable-difficulty-presets.json"), Write);
         _page = new DifficultyPage(() => PageData.Build(rows.Table() ?? new Table(), difficulty.Global, _presets.All, GameLanguage.IsChinese(), _openFineTune.Value, _link.Others(), _shareCodes.Value, _note, _held), Write);
         _tab = new WorldTab(IsTabShown, TabJson, Write);
@@ -170,6 +171,11 @@ public sealed class Plugin : BasePlugin
         {
             english += " Prep time never goes below 30 minutes. A change during a run takes effect after your next restart.";
             chinese += "准备时间最少 30 分钟。游戏中修改要下次重开才生效。";
+        }
+        else if (knob.IsExtra)
+        {
+            english += " Only the Struggling Survivor page picks a level for this. On other pages it's x1 (0 for dish quality) unless you set it here.";
+            chinese += "只有「艰难求生」页面会为这一项选档位。其他页面为 x1（料理品质为 0），除非在这里设置。";
         }
 
         return english + "\n" + chinese;

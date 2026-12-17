@@ -6,6 +6,8 @@ The settings file is `BepInEx\config\com.dev.survivallog.customizabledifficulty.
 
 These apply to every world that doesn't have its own values from the new-game screen, including worlds you started before installing the mod. On Mod Manager's Mods screen you can also set each one for just the world you're playing, and the file keeps the global value. Leave a setting blank to use the difficulty level you picked for that world. A value past a slider's limit is set to the limit.
 
+The settings from `SeedChance` to `DefensePower` belong to Self-Production, Prices and Power Load. Only the Struggling Survivor page picks a level for those, so on every other page a blank one is `1` (`0` for `DishQuality`). They take effect right away, and don't change anything in the tutorial or challenges.
+
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `StartingMoney` | blank | Starting money, as a multiplier. `0` to `10`. You get it when a run starts, so a change during a run takes effect after your next restart. |
@@ -21,6 +23,18 @@ These apply to every world that doesn't have its own values from the new-game sc
 | `ClearWeather` | blank | The daily chance bad weather clears up, from `0` to `1`. |
 | `ExplorationLoot` | blank | Loot in containers on expeditions, as a multiplier. `0` to `5`. |
 | `GroundLoot` | blank | Loot on the ground, as a multiplier. `0` to `5`. |
+| `SeedChance` | blank | The chance to get seeds when you harvest, as a multiplier. `0.05` to `5`. |
+| `GrowthTime` | blank | How long crops take to grow, as a multiplier. `0.05` to `5`. |
+| `TrapCatch` | blank | How likely a trap is to catch prey instead of nothing, as a multiplier. `0.05` to `5`. |
+| `TrapInterval` | blank | Time between trap catches, as a multiplier. `0.05` to `5`. |
+| `CookTime` | blank | How long cooking takes, as a multiplier. `0.05` to `5`. |
+| `DishQuality` | blank | Points added to the quality of every dish you cook. `-100` to `100`. Quality stays between 0 and 100. |
+| `TradeValue` | blank | Price of goods on trading post shelves, as a multiplier. `0.05` to `5`. |
+| `TradeDiscount` | blank | Discounts trading posts give, as a multiplier. `0` to `5`. At `0` they give none. |
+| `Restock` | blank | How many goods trading post shelves restock, as a multiplier. `0` to `5`. At `0` they never restock. |
+| `PlanCost` | blank | Planning Points that furniture plans, survival plans and new furniture slots cost, as a multiplier. `0` to `5`. At `0` they're free. |
+| `HomePower` | blank | Power use of furniture other than defenses, as a multiplier. `0.05` to `5`. |
+| `DefensePower` | blank | Power use of defenses, as a multiplier. `0.05` to `5`. |
 | `ExtraMajorHordeWaves` | `Default` | `On` or `Off` for the extra major horde waves. With `Default` you get them at Zombie Horde Intensity's third and fourth levels. |
 
 ## New game

@@ -1,5 +1,5 @@
 Name: Customizable Difficulty
-Summary: Set every number behind the six difficulty settings yourself, far past the game's four levels: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot. Works in endless mode too, with settings for waves, crises and falling map areas. Change it all while you play, and save or share presets as codes.
+Summary: Set every number behind the difficulty settings, far past the game's four levels: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather, loot, crops, trading and power. Works in endless mode too, with settings for waves, crises and falling map areas. Change it while you play, and share presets as codes.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/2-changes-stay.png[/img]
@@ -13,7 +13,7 @@ Set every number behind Survival Log's six difficulty settings yourself, in stor
 [*][b]Change difficulty while you play[/b]: with Mod Manager installed, this mod's page on its Mods screen has a Difficulty tab with the same panel. Changes take effect right away and are saved with the world. Starting money and prep time changes take effect after your next restart. Changing a level changes your score. You can turn the tab off with DifficultyTab.[/*]
 [*][b]Pure endless gets the difficulty screen too[/b]: the game starts a new pure endless world without one. With the mod you get the same screen as a new story game, Fine-tune included.[/*]
 [*][b]Endless mode settings[/b]: stop map areas from falling, change how fast waves grow and zombies get tougher, turn crises off or set how many happen at once, and change how fast drone trade trips cost more power. They all start at the normal game values.[/*]
-[*][b]13 values[/b]: starting money, prep time, hunger speed, morale, health regen, health from items, zombie damage, horde size and zombie health, crawlers, the daily chance of harsher weather, the daily chance bad weather clears, and loot in containers and on the ground.[/*]
+[*][b]25 values[/b]: starting money, prep time, hunger speed, morale, health regen, health from items, zombie damage, horde size and zombie health, crawlers, the daily chance of harsher weather, the daily chance bad weather clears, and loot in containers and on the ground. Plus Struggling Survivor's Self-Production, Prices and Power Load: seed chance, crop growth time, trap catches, cooking time, dish quality, trading post prices, discounts and restock, planning prices, and power use.[/*]
 [*][b]Far past the normal levels[/b]: up to 10 times the starting money or none at all, prep time as short as 30 minutes or up to 38 hours longer, zombies that hit 5 times as hard or not at all, 5 times the loot or none, and no hunger at all.[/*]
 [*][b]Start from a game preset[/b]: the panel lists the game's presets too. Pick one, then change what you like.[/*]
 [*][b]Each world keeps its own values[/b]: they're saved with the world and stay through every restart.[/*]
@@ -25,7 +25,7 @@ Set every number behind Survival Log's six difficulty settings yourself, in stor
 [*][b]Real prep time in the save list[/b]: the save list shows how much prep time a world actually has left.[/*]
 [*][b]Score[/b]: your score still comes from the six levels. The tutorial and challenges always use normal difficulty.[/*]
 [*][b]Time Flow[/b]: it has nothing to fine-tune. Pick it on the difficulty screen as usual. Loading one of your presets doesn't change it.[/*]
-[*][b]Struggling Survivor[/b]: that page doesn't allow the lowest level of the six settings, so the panel greys it out. Loading a preset with any setting at its lowest level moves the screen to the Custom page first. Its three extra settings (Self-Production, Prices and Power Load) aren't in the panel. They work as the game sets them.[/*]
+[*][b]Struggling Survivor[/b]: that page doesn't allow the lowest level of the six settings, so the panel greys it out. Loading a preset with any setting at its lowest level moves the screen to the Custom page first. Only that page picks a level for Self-Production, Prices and Power Load, but their sliders work on every page.[/*]
 [*][b]Safe to remove[/b]: every save still loads after you delete the mod. Levels you changed in the Difficulty tab stay changed.[/*]
 [*][b]English and Chinese[/b]: everything is in both.[/*]
 [/list]
@@ -77,7 +77,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 [*][b]边玩边改难度[/b]：装了 Mod Manager 后，它的「模组」界面里本模组的页面会多一个「难度」标签页，里面是同样的面板。改动立刻生效，并随存档保存。初始资金和准备时间要下次重开才生效。改档位会影响分数。用 DifficultyTab 可以关掉这个标签页。[/*]
 [*][b]纯净无尽也有难度界面[/b]：游戏开始新的纯净无尽存档时没有难度界面。装了模组后，会出现和开始「新生存」时一样的难度界面，也能用「微调」。[/*]
 [*][b]无尽模式设置[/b]：可以让地图区域不再沦陷，调整尸潮变大和丧尸变强的速度，关闭危机或设定同时发生几个危机，以及调整无人机交易出行耗电增加的速度。默认都和普通游戏一样。[/*]
-[*][b]13 个数值[/b]：初始资金、准备时间、饱腹消耗速度、心态、生命自愈速度、物品恢复生命、丧尸伤害、尸潮数量与血量、爬行者数量、每日天气变恶劣的几率、每日坏天气转晴的几率，以及探索容器物资和地面物资。[/*]
+[*][b]25 个数值[/b]：初始资金、准备时间、饱腹消耗速度、心态、生命自愈速度、物品恢复生命、丧尸伤害、尸潮数量与血量、爬行者数量、每日天气变恶劣的几率、每日坏天气转晴的几率，以及探索容器物资和地面物资。还有「艰难求生」的「自给产出」「物价」「电力负担」：种子几率、作物生长时间、陷阱捕获、烹饪时间、料理品质、交易点价格、让利和补货、规划价格，以及耗电。[/*]
 [*][b]远超普通档位[/b]：初始资金最多 10 倍，也可以一分没有。准备时间最短 30 分钟，最多延长 38 小时。丧尸伤害最多 5 倍，也可以完全没有伤害。物资最多 5 倍，也可以一点没有。还可以完全不会饿。[/*]
 [*][b]从游戏预设开始[/b]：面板里也有游戏的预设。选一个，再改你想改的。[/*]
 [*][b]每个存档各有一套数值[/b]：随存档保存，每次重开都在。[/*]
@@ -89,7 +89,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 [*][b]存档列表显示真实的准备时间[/b]：存档列表会显示这个存档实际剩下的准备时间。[/*]
 [*][b]分数[/b]：分数仍按六项档位计算。教程和挑战始终是普通难度。[/*]
 [*][b]时间流速[/b]：没有可微调的数值，照常在难度界面里选。加载你的预设不会改变它。[/*]
-[*][b]艰难求生[/b]：这一页不允许六项设置用最低档，所以面板里最低档是灰的。加载有最低档的预设时，界面会先切到「自定义」页。它另外的三项设置（「自给产出」「物价」「电力负担」）不在面板里，按游戏设定生效。[/*]
+[*][b]艰难求生[/b]：这一页不允许六项设置用最低档，所以面板里最低档是灰的。加载有最低档的预设时，界面会先切到「自定义」页。只有这一页能为「自给产出」「物价」「电力负担」选档位，但它们的滑块在所有页面都生效。[/*]
 [*][b]可以放心移除[/b]：删掉模组后所有存档都能正常读取。在「难度」标签页改过的档位会保留。[/*]
 [*][b]中英双语[/b]：所有内容都有中文和英文。[/*]
 [/list]

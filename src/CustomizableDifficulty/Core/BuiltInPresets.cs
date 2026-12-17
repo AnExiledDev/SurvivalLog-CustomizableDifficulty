@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CustomizableDifficulty.Core;
 
@@ -13,8 +14,9 @@ public sealed record BuiltInPreset(string English, string Chinese, string DescEn
 
 /// <summary>
 /// The mod's own presets. Each covers something the game's five cannot: easier than its easiest, harder than its
-/// hardest, and scarce supplies with weak zombies. Every one sets all thirteen values and the waves, and its levels
-/// match how hard it plays, because the run score follows the levels.
+/// hardest, and scarce supplies with weak zombies. Every one sets all thirteen values of the six settings and the waves,
+/// and its levels match how hard it plays, because the run score follows the levels. None sets Struggling Survivor's
+/// values, so those follow the level the world has.
 /// </summary>
 public static class BuiltInPresets
 {
@@ -49,14 +51,16 @@ public static class BuiltInPresets
         return false;
     }
 
-    /// <param name="values">The thirteen shown values in the order of <see cref="Knobs.All"/>.</param>
+    /// <param name="values">The thirteen shown values of the six settings, in the order of <see cref="Knobs.All"/>.</param>
     private static BuiltInPreset Make(string english, string chinese, string descEnglish, string descChinese, int[] levels, bool extraWaves, params double[] values)
     {
-        if (values.Length != Knobs.All.Count) throw new ArgumentException($"{english} has {values.Length} values, not {Knobs.All.Count}");
+        var knobs = Knobs.All.Where(knob => !knob.IsExtra).ToList();
+
+        if (values.Length != knobs.Count) throw new ArgumentException($"{english} has {values.Length} values, not {knobs.Count}");
 
         var shown = new Dictionary<string, double>();
 
-        for (var i = 0; i < values.Length; i++) shown[Knobs.All[i].Key] = values[i];
+        for (var i = 0; i < values.Length; i++) shown[knobs[i].Key] = values[i];
 
         return new BuiltInPreset(english, chinese, descEnglish, descChinese, new Preset(english, levels, shown, extraWaves));
     }

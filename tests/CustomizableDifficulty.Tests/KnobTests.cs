@@ -6,11 +6,38 @@ namespace CustomizableDifficulty.Tests;
 public class KnobTests
 {
     [Fact]
-    public void There_are_thirteen_knobs_with_unique_type_slot_pairs()
+    public void There_are_twenty_five_knobs_with_unique_type_slot_pairs()
     {
-        Assert.Equal(13, Knobs.All.Count);
-        Assert.Equal(13, new System.Collections.Generic.HashSet<string>(System.Linq.Enumerable.Select(Knobs.All, WorldCounters.KeyOf)).Count);
+        Assert.Equal(25, Knobs.All.Count);
+        Assert.Equal(25, new System.Collections.Generic.HashSet<string>(System.Linq.Enumerable.Select(Knobs.All, WorldCounters.KeyOf)).Count);
     }
+
+    // The game reads Struggling Survivor's levels from the save at the place of their type number
+    // (DifficultyExtraParams.Read), after an unused slot and Day Length.
+    [Theory]
+    [InlineData(6, 1)]
+    [InlineData(8, 4)]
+    [InlineData(9, 1)]
+    [InlineData(10, 3)]
+    public void Levels_come_from_where_the_save_keeps_them(int type, int level) =>
+        Assert.Equal(level, Knobs.LevelOf(new[] { 3, 3, 3, 3, 3, 1, 0, 3, 4, 1, 3 }, type));
+
+    [Fact]
+    public void A_save_without_Struggling_Survivors_levels_has_them_at_standard() =>
+        Assert.Equal(Knobs.StandardLevel, Knobs.LevelOf(new[] { 3, 3, 3, 3, 3, 3, 0, 3 }, 8));
+
+    // DifficultyExtraParams.Positive turns 0 or less into x1 for every multiplier but discounts, restocking and
+    // planning prices, so a 0 on those sliders would play as x1.
+    [Theory]
+    [InlineData("SeedChance", 0.05)]
+    [InlineData("CookTime", 0.05)]
+    [InlineData("TradeValue", 0.05)]
+    [InlineData("HomePower", 0.05)]
+    [InlineData("TradeDiscount", 0)]
+    [InlineData("Restock", 0)]
+    [InlineData("PlanCost", 0)]
+    public void Multipliers_the_game_reads_as_x1_at_0_stop_above_it(string key, double lowest) =>
+        Assert.Equal(lowest, Knobs.Find(key)!.Clamp(0), 6);
 
     [Theory]
     [InlineData("HungerSpeed", 0.25, 1.25)]

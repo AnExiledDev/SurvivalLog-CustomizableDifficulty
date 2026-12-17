@@ -304,6 +304,16 @@ public class WorldTabTests
     }
 
     [Fact]
+    public void Tab_data_carries_Struggling_Survivors_levels_from_where_the_save_keeps_them()
+    {
+        var world = new RunningWorld(new[] { 2, 3, 2, 3, 3, 4, 0, 1, 4, 3, 4 }, Rules.None, new Dictionary<string, int>());
+
+        var data = JsonNode.Parse(TabData.Build("{}", world, new Dictionary<string, string>(), new List<GameParam>(), new List<GamePreset>(), 0))!.AsObject();
+
+        Assert.Equal(new[] { 4, 3, 4 }, data["world"]!["extraLevels"]!.AsArray().Select(l => l!.GetValue<int>()));
+    }
+
+    [Fact]
     public void Tab_data_for_a_world_without_levels_has_none()
     {
         var world = new RunningWorld(null, Rules.None, new Dictionary<string, int>());
@@ -311,6 +321,7 @@ public class WorldTabTests
         var data = JsonNode.Parse(TabData.Build("{}", world, new Dictionary<string, string>(), new List<GameParam>(), new List<GamePreset>(), 0))!.AsObject();
 
         Assert.Null(data["world"]!["levels"]);
+        Assert.Equal(new[] { 2, 2, 2 }, data["world"]!["extraLevels"]!.AsArray().Select(l => l!.GetValue<int>()));
     }
 
     [Fact]

@@ -90,7 +90,7 @@ internal sealed class DifficultyNames
 
         var found = new List<GameParam>();
 
-        for (var type = 1; type <= Knobs.Types; type++)
+        for (var type = 1; type <= Knobs.LastType; type++)
         {
             for (var level = 1; level <= Knobs.Levels; level++)
             {

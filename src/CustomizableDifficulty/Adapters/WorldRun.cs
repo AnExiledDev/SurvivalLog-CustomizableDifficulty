@@ -9,9 +9,10 @@ using GameCore.HotUpdate.Battle.Logic;
 namespace CustomizableDifficulty.Adapters;
 
 /// <summary>
-/// Carries <see cref="Difficulty"/>'s decisions into the game: the rows at a world's start and close, the global
-/// defaults when they change, the extra-waves tag, and the world rules the Toolkit plays. All on the game's main
-/// thread; a world rule change may come from any thread, so it waits in a queue for the next frame.
+/// Carries <see cref="Difficulty"/>'s decisions into the game: the rows at a world's start and close, Struggling
+/// Survivor's values, the global defaults when they change, the extra-waves tag, and the world rules the Toolkit plays.
+/// All on the game's main thread; a world rule change may come from any thread, so it waits in a queue for the next
+/// frame.
 /// </summary>
 internal sealed class WorldRun
 {
@@ -21,12 +22,14 @@ internal sealed class WorldRun
     private readonly PrepFile _prep;
     private readonly EndlessRows _endless;
     private readonly Func<EndlessRules> _endlessRules;
+    private readonly Action<float[]?> _useExtras;
     private readonly Action<string> _log;
     private readonly ConcurrentQueue<(string Id, int? Stored)> _changes = new();
     private GameSaveData? _save;
 
     /// <param name="endlessRules">The endless settings in play: the world's own where it sets them, else global.</param>
-    public WorldRun(Difficulty difficulty, GameRows rows, WorldLink link, PrepFile prep, EndlessRows endless, Func<EndlessRules> endlessRules, Action<string> log)
+    /// <param name="useExtras">Takes Struggling Survivor's values as the running world sets them (<see cref="Difficulty.ExtraOverrides"/>).</param>
+    public WorldRun(Difficulty difficulty, GameRows rows, WorldLink link, PrepFile prep, EndlessRows endless, Func<EndlessRules> endlessRules, Action<float[]?> useExtras, Action<string> log)
     {
         _difficulty = difficulty;
         _rows = rows;
@@ -34,6 +37,7 @@ internal sealed class WorldRun
         _prep = prep;
         _endless = endless;
         _endlessRules = endlessRules;
+        _useExtras = useExtras;
         _log = log;
         _link.Listen((id, stored) => _changes.Enqueue((id, stored)));
     }
@@ -52,6 +56,7 @@ internal sealed class WorldRun
         if (table == null)
         {
             _difficulty.Leave();
+            UseExtras();
             _link.End();
             _endless.Reset();
             _log("the game's difficulty table is not loaded, so this world gets the game's values");
@@ -62,6 +67,7 @@ internal sealed class WorldRun
         var writes = _difficulty.Start(facts, new SaveCounters(save), table);
 
         _rows.Write(writes);
+        UseExtras();
 
         if (_difficulty.World is not { } world)
         {
@@ -145,6 +151,9 @@ internal sealed class WorldRun
             SyncWaves(GameSingleton.Existing<BattleLogicWorld>());
         }
 
+        // These need no rows, so they follow even when the game's table is not loaded.
+        UseExtras();
+
         if (OwnRules.KnobOf(id) == Knobs.Prep) _prep.Set(_save.FileName, _difficulty.WorldPrep());
 
         _log(stored == null ? $"world rule {id}: this world now uses global" : $"world rule {id}: this world now keeps {stored}" + (OwnRules.KnobOf(id) == Knobs.Prep ? " (Prep Time from the next restart)" : ""));
@@ -163,11 +172,15 @@ internal sealed class WorldRun
 
         if (_rows.Table() is { } table) _rows.Write(_difficulty.Close(table));
         else _difficulty.Close(new Table());
+
+        UseExtras();
     }
 
     public void UseGlobal(Rules global)
     {
         var writes = _difficulty.UseGlobal(global, _difficulty.World != null ? _rows.Table() : null);
+
+        UseExtras();
 
         if (writes == null) return;
 
@@ -175,6 +188,8 @@ internal sealed class WorldRun
         SyncWaves(GameSingleton.Existing<BattleLogicWorld>());
         _log("the running world took the new global defaults (Prep Time from the next restart)");
     }
+
+    private void UseExtras() => _useExtras(_difficulty.ExtraOverrides());
 
     /// <summary>
     /// Sets or clears the extra-waves tag after the game's code has set it from the level. Never clears it while a

@@ -20,6 +20,10 @@
   const TAB_ID = 'difficulty';
   const TAB_TITLE = { en: 'Difficulty', zh: '难度' };
   const TYPES = [1, 2, 3, 4, 5, 6];
+  // Hard's extra settings (Self-Production, Prices, Power Load). Only the Hard page picks a level for them, from 2 up;
+  // on every other page the game keeps them at Standard.
+  const EXTRA_TYPES = [8, 9, 10];
+  const ALL_TYPES = TYPES.concat(EXTRA_TYPES);
   const STANDARD = 2;
   // On Hard the game takes no level below this for any of the six settings, and drops a change that asks for one.
   const HARD_MIN_LEVEL = 2;
@@ -55,7 +59,9 @@
       levelsNote: 'Changing a level changes your score. Extra major horde waves depend on the {siege} level, and adaptive waves only come at {standard}.',
       noLevels: 'This world has no difficulty levels, so only the values can be changed here.',
       restartFunds: 'You get starting money when a run starts, so a change here takes effect after your next restart.',
-      restartPrep: 'The countdown that is running keeps its time. A change here takes effect after your next restart.'
+      restartPrep: 'The countdown that is running keeps its time. A change here takes effect after your next restart.',
+      extraOffHard: 'Only the {page} page picks a level for this. On other pages it stays at {level}, but the sliders here still work.',
+      extraTab: "This world's level for it was set when the world started and can't be changed here. The sliders here still work."
     },
     zh: {
       tabDiff: '难度', tabMods: '其他模组', deco: '// 微调', changedN: '已改 <b>{n}</b> 项', onlyChanged: '只看已改', close: '关闭',
@@ -80,7 +86,9 @@
       levelsNote: '改档位会改变评分。「大尸潮波次+1」取决于「{siege}」的档位，自适应尸潮只在「{standard}」档出现。',
       noLevels: '这个存档没有难度档位，这里只能修改数值。',
       restartFunds: '初始资金在每轮开始时发放，所以这里的改动要下次重开才生效。',
-      restartPrep: '正在进行的倒计时不变，这里的改动要下次重开才生效。'
+      restartPrep: '正在进行的倒计时不变，这里的改动要下次重开才生效。',
+      extraOffHard: '只有「{page}」页面能为这一项选档位。其他页面固定为「{level}」，但这里的滑块照样生效。',
+      extraTab: '这个存档这一项的档位在开局时就定了，这里不能改。这里的滑块照样生效。'
     }
   };
 
@@ -104,7 +112,30 @@
     ExplorationLoot: { en: ['{p}% more loot in exploration containers than Standard.', '{p}% less loot in exploration containers than Standard.', 'The same loot in containers as Standard.', 'Exploration containers are always empty.'],
       zh: ['探索容器物资比标准多 {p}%。', '探索容器物资比标准少 {p}%。', '探索容器物资与标准相同。', '探索容器永远是空的。'] },
     GroundLoot: { en: ['{p}% more loot on the ground than Standard.', '{p}% less loot on the ground than Standard.', 'The same loot on the ground as Standard.', 'There is never any loot on the ground.'],
-      zh: ['地面物资比标准多 {p}%。', '地面物资比标准少 {p}%。', '地面物资与标准相同。', '地上永远不会有物资。'] }
+      zh: ['地面物资比标准多 {p}%。', '地面物资比标准少 {p}%。', '地面物资与标准相同。', '地上永远不会有物资。'] },
+    SeedChance: { en: ['Harvests give seeds {p}% more often than Standard.', 'Harvests give seeds {p}% less often than Standard.', 'Harvests give seeds as often as Standard.'],
+      zh: ['收获时获得种子的几率比标准高 {p}%。', '收获时获得种子的几率比标准低 {p}%。', '收获时获得种子的几率与标准相同。'] },
+    GrowthTime: { en: ['Crops take {p}% longer to grow than Standard.', 'Crops take {p}% less time to grow than Standard.', 'Crops take as long to grow as Standard.'],
+      zh: ['作物生长时间比标准长 {p}%。', '作物生长时间比标准短 {p}%。', '作物生长时间与标准相同。'] },
+    // The value weighs prey against an empty trap, so it says more or less often without a share.
+    TrapCatch: { en: ['Traps catch prey more often than Standard.', 'Traps catch prey less often than Standard.', 'Traps catch prey as often as Standard.'],
+      zh: ['陷阱捕到猎物比标准更频繁。', '陷阱捕到猎物比标准更少。', '陷阱捕到猎物的频率与标准相同。'] },
+    TrapInterval: { en: ['Traps take {p}% longer between catches than Standard.', 'Traps take {p}% less time between catches than Standard.', 'Traps take as long between catches as Standard.'],
+      zh: ['陷阱两次捕获的间隔比标准长 {p}%。', '陷阱两次捕获的间隔比标准短 {p}%。', '陷阱两次捕获的间隔与标准相同。'] },
+    CookTime: { en: ['Cooking takes {p}% longer than Standard.', 'Cooking takes {p}% less time than Standard.', 'Cooking takes as long as Standard.'],
+      zh: ['烹饪时间比标准长 {p}%。', '烹饪时间比标准短 {p}%。', '烹饪时间与标准相同。'] },
+    TradeValue: { en: ['Goods on trading post shelves cost {p}% more than Standard.', 'Goods on trading post shelves cost {p}% less than Standard.', 'Goods on trading post shelves cost the same as Standard.'],
+      zh: ['交易点货架上的货物比标准贵 {p}%。', '交易点货架上的货物比标准便宜 {p}%。', '交易点货架上的货物价格与标准相同。'] },
+    TradeDiscount: { en: ['Trading posts give {p}% bigger discounts than Standard.', 'Trading posts give {p}% smaller discounts than Standard.', 'Trading posts give the same discounts as Standard.', 'Trading posts give no discounts.'],
+      zh: ['交易点的让利比标准多 {p}%。', '交易点的让利比标准少 {p}%。', '交易点的让利与标准相同。', '交易点不再让利。'] },
+    Restock: { en: ['Trading post shelves restock {p}% more goods than Standard.', 'Trading post shelves restock {p}% fewer goods than Standard.', 'Trading post shelves restock as much as Standard.', 'Trading post shelves never restock.'],
+      zh: ['交易点货架补货比标准多 {p}%。', '交易点货架补货比标准少 {p}%。', '交易点货架补货与标准相同。', '交易点货架不再补货。'] },
+    PlanCost: { en: ['Plans cost {p}% more Planning Points than Standard.', 'Plans cost {p}% fewer Planning Points than Standard.', 'Plans cost as many Planning Points as Standard.', 'Plans cost no Planning Points.'],
+      zh: ['规划花费的信念点比标准多 {p}%。', '规划花费的信念点比标准少 {p}%。', '规划花费的信念点与标准相同。', '规划不花信念点。'] },
+    HomePower: { en: ['Furniture other than defenses uses {p}% more power than Standard.', 'Furniture other than defenses uses {p}% less power than Standard.', 'Furniture other than defenses uses as much power as Standard.'],
+      zh: ['防御设施以外的家具耗电比标准多 {p}%。', '防御设施以外的家具耗电比标准少 {p}%。', '防御设施以外的家具耗电与标准相同。'] },
+    DefensePower: { en: ['Defenses use {p}% more power than Standard.', 'Defenses use {p}% less power than Standard.', 'Defenses use as much power as Standard.'],
+      zh: ['防御设施耗电比标准多 {p}%。', '防御设施耗电比标准少 {p}%。', '防御设施耗电与标准相同。'] }
   };
 
   // The panel shows Prep Time as total hours and the weather values as two-way sliders, so their row names say that.
@@ -138,6 +169,7 @@
   let isTabListed = false;
   let isRedrawOwed = false;
   let lastLevels = currentLevels();
+  let lastExtra = currentExtraLevels();
   let ui = null;
   let isTyping = false;
   let lastNoteId = 0;
@@ -207,9 +239,22 @@
     });
   }
 
+  // Hard's extra settings as the screen has them now (Standard off Hard), or in the tab as the world started with them.
+  function currentExtraLevels() {
+    const world = isWorld && data && data.world ? data.world.extraLevels : null;
+    const parts = isWorld ? (Array.isArray(world) ? world : []) : String(screen.selection.levels || '').split(';');
+
+    return EXTRA_TYPES.map((t, i) => {
+      const n = Number(isWorld ? parts[i] : parts[t - 1]);
+
+      return n >= 1 && n <= 4 ? n : STANDARD;
+    });
+  }
+
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const same = (a, b) => Math.abs(a - b) < 1e-6;
-  const levelOf = type => lastLevels[type - 1];
+  const isExtraType = type => EXTRA_TYPES.indexOf(type) >= 0;
+  const levelOf = type => isExtraType(type) ? lastExtra[type - EXTRA_TYPES[0]] : lastLevels[type - 1];
   // A value set in the plugin's config for every world takes the place of the level's own value.
   const hasGlobal = knob => knob.global !== null && knob.global !== undefined;
   const baseAt = (knob, level) => hasGlobal(knob) ? knob.global : knob.levels[level - 1];
@@ -228,6 +273,8 @@
   }
 
   const isBelowHard = level => level < HARD_MIN_LEVEL && isHard();
+  // Only the Hard page on the screen sets a level for Hard's extra settings.
+  const canPickExtra = level => !isWorld && level >= HARD_MIN_LEVEL && isHard();
 
   function tunedIn(type) {
     let n = knobs.filter(k => k.type === type && has(set, k.key)).length;
@@ -237,11 +284,11 @@
     return n;
   }
 
-  const countValues = () => TYPES.reduce((n, t) => n + tunedIn(t), 0);
+  const countValues = () => ALL_TYPES.reduce((n, t) => n + tunedIn(t), 0);
   const countRules = () => Object.keys(others).length;
 
   function snapshot() {
-    return { set: Object.assign({}, set), waves, others: Object.assign({}, others), levels: lastLevels.slice() };
+    return { set: Object.assign({}, set), waves, others: Object.assign({}, others), levels: lastLevels.slice(), extra: lastExtra.slice() };
   }
 
   // Values for a level go in once the screen shows that level; until then a level change is not the player's.
@@ -249,20 +296,31 @@
     set = {};
     waves = null;
     others = Object.assign({}, snap.others);
-    startPending({ levels: snap.levels, values: snap.set, waves: snap.waves, exact: true });
+    startPending({ levels: snap.levels, extraLevels: snap.extra, values: snap.set, waves: snap.waves, exact: true });
   }
 
   function startPending(p) {
-    pending = { levels: p.levels, values: p.values || {}, waves: p.waves === undefined ? null : p.waves, exact: !!p.exact, done: {} };
+    pending = { levels: p.levels, extraLevels: p.extraLevels || null, values: p.values || {}, waves: p.waves === undefined ? null : p.waves, exact: !!p.exact, done: {} };
 
     if (isWorld) useLevelsNow();
     else {
       // Hard won't take the lowest level, so the screen moves to its Custom page first, as the arrows would.
-      if (TYPES.some(t => isBelowHard(p.levels[t - 1]))) gameCore.UnitySendEvent('SELECT_PRESET', { index: -1 });
+      const leavesHard = TYPES.some(t => isBelowHard(p.levels[t - 1]));
+
+      if (leavesHard) gameCore.UnitySendEvent('SELECT_PRESET', { index: -1 });
 
       TYPES.forEach(t => {
         if (p.levels[t - 1] !== levelOf(t)) gameCore.UnitySendEvent('SET_PARAM', { index: t * 10 + p.levels[t - 1] });
       });
+
+      // Only an undo brings levels for Hard's extra settings, and only while the screen stays on Hard.
+      if (pending.extraLevels && !leavesHard) {
+        EXTRA_TYPES.forEach((t, i) => {
+          const level = pending.extraLevels[i];
+
+          if (level !== levelOf(t) && canPickExtra(level)) gameCore.UnitySendEvent('SET_PARAM', { index: t * 10 + level });
+        });
+      }
     }
 
     applyPending();
@@ -298,6 +356,25 @@
       if (type === 4) setWaves(pending.waves);
     }
 
+    // Hard's extra settings wait for the six: a preset that leaves Hard puts them back at Standard on the way.
+    const sixWaiting = waiting;
+
+    EXTRA_TYPES.forEach((type, i) => {
+      if (pending.done[type]) return;
+
+      const want = pending.extraLevels ? pending.extraLevels[i] : levelOf(type);
+
+      if (sixWaiting || (levelOf(type) !== want && canPickExtra(want))) {
+        waiting = true;
+        return;
+      }
+
+      pending.done[type] = true;
+      knobs.forEach(k => {
+        if (k.type === type && has(pending.values, k.key) && !same(pending.values[k.key], base(k))) set[k.key] = pending.values[k.key];
+      });
+    });
+
     if (!waiting) pending = null;
   }
 
@@ -321,7 +398,20 @@
       if (!loading) clearType(t);
     });
 
+    const extra = currentExtraLevels();
+
+    EXTRA_TYPES.forEach((t, i) => {
+      if (extra[i] === lastExtra[i] || (pending && !pending.done[t])) return;
+
+      const n = tunedIn(t);
+
+      if (n > 0) cleared.push({ type: t, n });
+
+      clearType(t);
+    });
+
     lastLevels = levels;
+    lastExtra = extra;
     applyPending();
 
     if (cleared.length === 1) {
@@ -365,7 +455,7 @@
 
   function fmt(knob, v) {
     if (knob.key === 'PrepHours') return trim(prepTotal(v)) + ' h';
-    if (knob.key === 'Morale') return (v > 0 ? '+' : '') + trim(v);
+    if (knob.key === 'Morale' || knob.key === 'DishQuality') return (v > 0 ? '+' : '') + trim(v);
     if (knob.key === 'HarsherWeather') return (v > 0 ? '+' : '') + Math.round(v * 100) + '%';
     if (knob.key === 'ClearWeather') return Math.round(v * 100) + '%';
 
@@ -405,6 +495,12 @@
       if (same(v, 0)) return { text: zh ? '天气不会每天额外变恶劣或变温和。' : 'No daily chance of the weather turning harsher or milder.' };
 
       return { text: fill(zh ? (v > 0 ? '每天有 {p}% 的几率天气变得更恶劣一级。' : '每天有 {p}% 的几率天气变得更温和一级。') : (v > 0 ? 'Each day there is a {p}% chance the weather turns one step harsher.' : 'Each day there is a {p}% chance the weather turns one step milder.'), { p: Math.round(Math.abs(v) * 100) }) };
+    }
+
+    if (knob.key === 'DishQuality') {
+      if (same(v, 0)) return { text: zh ? '料理品质与标准相同。' : 'Dishes come out at the same quality as Standard.' };
+
+      return { text: fill(zh ? (v > 0 ? '料理品质比标准高 {p} 点。' : '料理品质比标准低 {p} 点。') : (v > 0 ? 'Dishes come out {p} quality points higher than Standard.' : 'Dishes come out {p} quality points lower than Standard.'), { p: trim(Math.abs(v)) }) };
     }
 
     if (knob.key === 'ClearWeather') {
@@ -513,8 +609,11 @@
     return '<div class="bars">' + levels.map(l => '<span class="l' + l + '"></span>').join('') + '</div>';
   }
 
+  // A preset keeps the six levels only, so Hard's extra settings are at the level they have now.
+  const presetLevel = (p, type) => isExtraType(type) ? levelOf(type) : p.levels[type - 1];
+
   function presetValue(p, knob) {
-    return p.values && has(p.values, knob.key) ? p.values[knob.key] : baseAt(knob, p.levels[knob.type - 1]);
+    return p.values && has(p.values, knob.key) ? p.values[knob.key] : baseAt(knob, presetLevel(p, knob.type));
   }
 
   // A saved preset that holds exactly what is set now, other mods' settings included. Its Update button is hidden.
@@ -534,7 +633,7 @@
   }
 
   function changedIn(p) {
-    return knobs.filter(k => !same(presetValue(p, k), baseAt(k, p.levels[k.type - 1]))).length;
+    return knobs.filter(k => !same(presetValue(p, k), baseAt(k, presetLevel(p, k.type)))).length;
   }
 
   // The game's presets, as the screen lists them: picking one is that preset as it is, a base to fine-tune from.
@@ -625,7 +724,7 @@
 
     out += '<div class="sets">';
 
-    TYPES.forEach(type => {
+    ALL_TYPES.forEach(type => {
       const list = knobs.filter(k => k.type === type && (!view.onlyChanged || has(set, k.key)));
       const showWaves = type === 4 && (!view.onlyChanged || waves !== null);
 
@@ -645,16 +744,27 @@
   function section(type, list, showWaves) {
     const level = levelOf(type);
     const n = tunedIn(type);
-    const hasLevels = !isWorld || !!worldLevels;
-    const seg = [1, 2, 3, 4].map(l => isBelowHard(l)
+    const isExtra = isExtraType(type);
+    // Hard's extra settings have no level 1, and a level only the Hard page on the screen can pick.
+    const hasLevels = isExtra || !isWorld || !!worldLevels;
+    const canPick = isExtra ? canPickExtra(STANDARD) : hasLevels;
+    const seg = (isExtra ? [2, 3, 4] : [1, 2, 3, 4]).map(l => isBelowHard(l)
       ? '<span class="off">' + esc(levelName(type, l)) + '</span>'
       : '<span class="' + (l === level ? 'on' : '') + '" data-act="level" data-type="' + type + '" data-level="' + l + '">' + esc(levelName(type, l)) + '</span>').join('');
     const desc = String(param(type, level).effectDesc || '').replace(/\n/g, ' ');
 
-    return '<div class="sec" id="cdx-sec-' + type + '"><div class="sec-hd"><div class="sec-t">' + esc(typeName(type)) + '</div>' + (hasLevels ? '<div class="seg lv">' + seg + '</div>' : '') + '</div>'
+    return '<div class="sec" id="cdx-sec-' + type + '"><div class="sec-hd"><div class="sec-t">' + esc(typeName(type)) + '</div>' + (canPick ? '<div class="seg lv">' + seg + '</div>' : '') + '</div>'
       + '<div class="sec-sub">' + (hasLevels ? '<span>' + esc(levelName(type, level)) + ': ' + esc(desc) + '</span>' : '')
       + (n ? '<span class="tuned">' + fill(T.tuned, { n }) + '</span><span class="link" data-act="reset-type" data-type="' + type + '">' + T.resetSection + '</span>' : '') + '</div>'
-      + restartNote(type) + list.map(knobRow).join('') + (showWaves ? wavesRow() : '') + '</div>';
+      + restartNote(type) + (isExtra && !canPick ? extraNote(type) : '') + list.map(knobRow).join('') + (showWaves ? wavesRow() : '') + '</div>';
+  }
+
+  // Why a section of Hard's extra settings has no level to pick.
+  function extraNote(type) {
+    const hard = isWorld ? null : (screen.presets || []).find(p => Number(p.isHard) === 1);
+    const text = isWorld ? T.extraTab : fill(T.extraOffHard, { page: hard ? hard.name : '', level: levelName(type, STANDARD) });
+
+    return '<div class="sec-sub"><span class="restart">' + esc(text) + '</span></div>';
   }
 
   // In the tab: what the world being played takes now, and what waits for the next restart.
@@ -712,6 +822,9 @@
     const groups = [];
 
     knob.levels.forEach((lv, i) => {
+      // Hard's extra settings have no level 1.
+      if (isExtraType(knob.type) && i + 1 < HARD_MIN_LEVEL) return;
+
       const g = groups.find(x => same(x.v, lv));
 
       if (g) g.levels.push(i + 1);
@@ -874,7 +987,7 @@
     doc.querySelectorAll('.ds-tag').forEach(tag => {
       const name = tag.querySelector('.ds-tag-name');
       const t = name ? typeByName.get(name.textContent.trim()) : undefined;
-      const n = TYPES.indexOf(t) >= 0 ? tunedIn(t) : 0;
+      const n = ALL_TYPES.indexOf(t) >= 0 ? tunedIn(t) : 0;
       let mark = tag.querySelector('.cdx-mark');
 
       if (!n) {
@@ -997,6 +1110,7 @@
   // On the screen the screen changes the level and tells the panel; in the tab the panel changes the world's level.
   function pickLevel(type, level) {
     if (level === levelOf(type) || isBelowHard(level)) return;
+    if (isExtraType(type) && !canPickExtra(level)) return;
     if (!isWorld) return gameCore.UnitySendEvent('SET_PARAM', { index: type * 10 + level });
     if (!worldLevels) return;
 
@@ -1820,7 +1934,10 @@
 
     const isAdopted = isWorld && takeWorld(next);
 
-    if (first || isAdopted) lastLevels = currentLevels();
+    if (first || isAdopted) {
+      lastLevels = currentLevels();
+      lastExtra = currentExtraLevels();
+    }
 
     const kept = isAdopted ? next.world.values || {} : set;
     set = {};

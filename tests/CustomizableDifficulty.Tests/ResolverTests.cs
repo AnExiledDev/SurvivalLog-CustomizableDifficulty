@@ -19,6 +19,18 @@ public class ResolverTests
         foreach (var w in writes) Assert.Equal(table[w.Type, w.Level, w.Slot], w.Value);
     }
 
+    // The game has no rows for them at the standard level, so the mod answers DifficultyExtraParams.Read instead.
+    [Fact]
+    public void Struggling_Survivors_values_are_never_written_to_rows()
+    {
+        var world = Rules.FromShown(new Dictionary<string, double> { ["TradeValue"] = 3, ["HomePower"] = 2 }, null);
+
+        var writes = Resolver.Plan(Levels, world, Tables.Shown("SeedChance", 0.5), Tables.Distinct(), keepPrep: false);
+
+        Assert.Equal(96, writes.Count);
+        Assert.All(writes, w => Assert.InRange(w.Type, 1, Knobs.Types));
+    }
+
     [Fact]
     public void World_beats_global_beats_level_and_only_the_picked_level_row_changes()
     {

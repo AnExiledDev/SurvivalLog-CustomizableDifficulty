@@ -115,6 +115,8 @@ public static class TabData
         {
             // A world without levels (pure endless) has none to change. Only the six go to the tab, never Time Flow.
             ["levels"] = Knobs.Own(world.Levels) is { } levels ? IntArray(levels) : null,
+            // Struggling Survivor's levels, which the tab shows values for but doesn't change.
+            ["extraLevels"] = IntArray(ExtraLevels(world.Levels)),
             ["values"] = values,
             ["extraWaves"] = world.Rules.ExtraWaves,
             ["rules"] = rules
@@ -158,6 +160,15 @@ public static class TabData
         }
 
         return array;
+    }
+
+    private static List<int> ExtraLevels(IReadOnlyList<int>? levels)
+    {
+        var extra = new List<int>();
+
+        for (var type = Knobs.FirstExtraType; type <= Knobs.LastType; type++) extra.Add(Knobs.LevelOf(levels, type));
+
+        return extra;
     }
 
     private static JsonArray IntArray(IReadOnlyList<int> values) => new(values.Select(v => (JsonNode?)v).ToArray());

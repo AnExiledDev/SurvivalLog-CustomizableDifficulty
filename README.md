@@ -1,6 +1,6 @@
 # Customizable Difficulty
 
-Set every number behind Survival Log's six difficulty settings yourself, far past the game's four levels. Pick your levels on the new-game screen as usual, then press Fine-tune under them. Each value has a slider under its setting: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot. The notches on a slider mark the four levels, and the line under it says what the value does. It works in endless mode too.
+Set every number behind Survival Log's difficulty settings yourself, far past the game's four levels. Pick your levels on the new-game screen as usual, then press Fine-tune under them. Each value has a slider under its setting: starting money, prep time, hunger, morale, health, zombie damage, horde size, crawlers, weather and loot, plus crops, traps, cooking, trading posts, planning prices and power use. The notches on a slider mark the four levels, and the line under it says what the value does. It works in endless mode too.
 
 - **Each world keeps its own values.** What you set on the new-game screen is saved with that world and stays through every restart.
 - **Global defaults.** Set values in the mod's settings and they apply to every world that doesn't have its own, including worlds you started before installing the mod.
@@ -18,11 +18,11 @@ Set every number behind Survival Log's six difficulty settings yourself, far pas
 - The tutorial and challenges always use normal difficulty.
 - Your score still comes from the six levels. Changing values doesn't change it.
 - Time Flow, the setting Survival Log 1.1.22650 added to the difficulty screen, has nothing to fine-tune. Pick it on the screen as usual. Loading one of your presets doesn't change it, and the Difficulty tab doesn't show it.
-- Struggling Survivor's three extra settings (Self-Production, Prices and Power Load, added in Survival Log 1.2) aren't in the panel. They work as the game sets them, and only in a world started on that page.
+- Struggling Survivor has three more settings: Self-Production, Prices and Power Load. Only that page picks a level for them. On every other page they stay at Standard, but their sliders still work, so you can make trading posts cheaper or crops grow faster on any page.
 
 ## The values
 
-Each slider starts at the value of the level you picked. You can set any value inside these limits:
+Each slider starts at the value of the level you picked. You can set any value inside these limits. Self-Production, Prices and Power Load have no first level, so their sliders start at the Standard value unless you picked a level on the Struggling Survivor page.
 
 | Setting | Value | Levels 1 / 2 / 3 / 4 | Slider |
 | --- | --- | --- | --- |
@@ -39,8 +39,20 @@ Each slider starts at the value of the level you picked. You can set any value i
 | Extreme Weather | Daily chance bad weather clears | 50% / 0 / 0 / 0 | 0 to 100% |
 | Exploration Resources | Loot in containers on expeditions | x1.3 / x1 / x0.75 / x0.5 | x0 to x5 |
 | Exploration Resources | Loot on the ground | x1.3 / x1 / x0.75 / x0.5 | x0 to x5 |
+| Self-Production | Seed chance from harvests | none / x1 / x0.75 / x0.5 | x0.05 to x5 |
+| Self-Production | Crop growth time | none / x1 / x1.5 / x2 | x0.05 to x5 |
+| Self-Production | Trap catch chance | none / x1 / x0.75 / x0.5 | x0.05 to x5 |
+| Self-Production | Time between trap catches | none / x1 / x1.5 / x2 | x0.05 to x5 |
+| Self-Production | Cooking time | none / x1 / x2 / x3 | x0.05 to x5 |
+| Self-Production | Dish quality bonus | none / 0 / -10 / -20 | -100 to +100 |
+| Prices | Price of goods at trading posts | none / x1 / x1.5 / x2 | x0.05 to x5 |
+| Prices | Discounts trading posts give | none / x1 / x0.75 / x0.5 | x0 to x5 |
+| Prices | Trading post shelf restock | none / x1 / x0.75 / x0.5 | x0 to x5 |
+| Prices | Planning prices | none / x1 / x1.5 / x2 | x0 to x5 |
+| Power Load | Power use of furniture other than defenses | none / x1 / x1.5 / x2 | x0.05 to x5 |
+| Power Load | Power use of defenses | none / x1 / x2 / x4 | x0.05 to x5 |
 
-A negative chance of harsher weather is a chance the weather gets milder instead. Prep time starts at 10 hours (12 after a restart), and it never goes below 30 minutes.
+A negative chance of harsher weather is a chance the weather gets milder instead. Dish quality goes from 0 to 100, and the bonus is added to every dish you cook. Planning prices are the Planning Points that furniture plans, survival plans and new furniture slots cost. Prep time starts at 10 hours (12 after a restart), and it never goes below 30 minutes.
 
 ## Endless mode
 

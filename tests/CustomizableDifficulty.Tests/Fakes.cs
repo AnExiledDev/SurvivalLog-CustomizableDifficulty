@@ -31,6 +31,10 @@ internal static class Tables
         for (var level = 1; level <= Knobs.Levels; level++)
         for (var slot = 1; slot <= Knobs.Slots; slot++) table[type, level, slot] = (type * 100 + level * 10 + slot) / 1000f;
 
+        for (var type = Knobs.FirstExtraType; type <= Knobs.LastType; type++)
+        for (var level = 1; level <= Knobs.Levels; level++)
+        for (var slot = 1; slot <= Knobs.ExtraSlots; slot++) table[type, level, slot] = (type * 100 + level * 10 + slot) / 1000f;
+
         return table;
     }
 

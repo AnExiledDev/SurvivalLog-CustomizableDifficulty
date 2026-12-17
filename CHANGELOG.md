@@ -4,6 +4,8 @@
 
 - Made for Survival Log 1.2.24330.
 - A world started on the Struggling Survivor page now shows as Struggling Survivor in the save list and on the Difficulty tab only when its Self-Production, Prices and Power Load still match that page.
+- Self-Production, Prices and Power Load, the three settings Struggling Survivor added, now have sliders in the panel and the Difficulty tab: seed chance, crop growth time, trap catches, cooking time, dish quality, trading post prices, discounts and restock, planning prices, and the power use of furniture and defenses.
+- These sliders work on every page. Like before, only the Struggling Survivor page picks a level for those three settings.
 
 ## 0.8.3
 

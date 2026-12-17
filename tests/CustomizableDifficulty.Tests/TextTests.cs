@@ -157,7 +157,7 @@ public class TextTests
     {
         var json = System.Text.Json.Nodes.JsonNode.Parse(PageData.Build(Tables.Distinct(), Tables.Shown("Morale", 7), new Preset[0], false, true))!;
 
-        Assert.Equal(13, json["knobs"]!.AsArray().Count);
+        Assert.Equal(25, json["knobs"]!.AsArray().Count);
         Assert.Equal(7, json["knobs"]![3]!["global"]!.GetValue<double>());
         Assert.Null(json["knobs"]![0]!["global"]);
         Assert.True(json["open"]!.GetValue<bool>());

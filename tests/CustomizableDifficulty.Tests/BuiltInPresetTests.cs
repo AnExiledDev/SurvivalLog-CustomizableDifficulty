@@ -8,7 +8,7 @@ namespace CustomizableDifficulty.Tests;
 public class BuiltInPresetTests
 {
     [Fact]
-    public void Every_built_in_preset_sets_all_thirteen_values_inside_their_sliders()
+    public void Every_built_in_preset_sets_the_thirteen_values_of_the_six_settings_inside_their_sliders()
     {
         foreach (var builtIn in BuiltInPresets.All)
         {
@@ -20,6 +20,13 @@ public class BuiltInPresetTests
 
             foreach (var knob in Knobs.All)
             {
+                // Struggling Survivor's values follow the level the world has.
+                if (knob.IsExtra)
+                {
+                    Assert.False(preset.Shown.ContainsKey(knob.Key), $"{builtIn.English} sets {knob.Key}");
+                    continue;
+                }
+
                 Assert.True(preset.Shown.TryGetValue(knob.Key, out var value), $"{builtIn.English} lacks {knob.Key}");
                 Assert.Equal(knob.Clamp(value), value);
             }

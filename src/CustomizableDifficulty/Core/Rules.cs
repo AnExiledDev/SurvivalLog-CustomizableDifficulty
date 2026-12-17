@@ -68,10 +68,14 @@ public sealed class Rules
     }
 }
 
-/// <summary>The game's 24 difficulty rows as plain numbers: [type 1-6][level 1-4][slot 1-4], read before the mod writes any.</summary>
+/// <summary>
+/// The game's difficulty values as plain numbers: [type 1-10][level 1-4][slot 1-6], read before the mod writes any.
+/// The six settings take slots 1 to 4. Struggling Survivor's three (types 8 to 10) hold what the game reads at each
+/// level, which is its default where the level has no row. Day Length (type 7) stays empty.
+/// </summary>
 public sealed class Table
 {
-    private readonly float[,,] _values = new float[Knobs.Types, Knobs.Levels, Knobs.Slots];
+    private readonly float[,,] _values = new float[Knobs.LastType, Knobs.Levels, Knobs.ExtraSlots];
 
     public float this[int type, int level, int slot]
     {
@@ -95,7 +99,8 @@ public static class Resolver
     /// <summary>
     /// Every row back to the game's value, then this world's values into the rows of its levels, so nothing one world
     /// wrote can reach the next. With <paramref name="keepPrep"/> the Prep Time rows are left out entirely: a running
-    /// countdown reads that row again at its end and must find what it started with.
+    /// countdown reads that row again at its end and must find what it started with. Struggling Survivor's values are
+    /// never written to rows (<see cref="ExtraParams"/>).
     /// </summary>
     public static List<RowWrite> Plan(IReadOnlyList<int>? levels, Rules world, Rules global, Table table, bool keepPrep)
     {
@@ -113,7 +118,7 @@ public static class Resolver
 
         foreach (var knob in Knobs.All)
         {
-            if (keepPrep && knob.Type == Knobs.PrepType) continue;
+            if (knob.IsExtra || (keepPrep && knob.Type == Knobs.PrepType)) continue;
 
             var level = Knobs.LevelOf(levels, knob.Type);
             var value = (float)Value(knob, levels, world, global, table);

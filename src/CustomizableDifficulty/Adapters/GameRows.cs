@@ -8,10 +8,11 @@ using GameCore.HotUpdate;
 namespace CustomizableDifficulty.Adapters;
 
 /// <summary>
-/// The game's 24 difficulty rows. The game's values are copied the first time the table is seen, before the mod
-/// writes any, and copied again only when the game loads a new table (a new dictionary), so a row the mod wrote is never
-/// taken for the game's value. Each value written is reported to Mod Manager, and one that matches the game's counts
-/// as put back.
+/// The game's 24 difficulty rows of the six settings. The game's values are copied the first time the table is seen,
+/// before the mod writes any, and copied again only when the game loads a new table (a new dictionary), so a row the
+/// mod wrote is never taken for the game's value. Each value written is reported to Mod Manager, and one that matches
+/// the game's counts as put back. Struggling Survivor's values are copied too, as the game reads them, and never
+/// written (<see cref="ExtraParams"/>).
 /// </summary>
 internal sealed class GameRows
 {
@@ -112,8 +113,35 @@ internal sealed class GameRows
             }
         }
 
+        CopyExtra(rows, table);
+
         return table;
     }
+
+    // DifficultyExtraParams.Read gives its default at the standard level without reading a row, and when the level
+    // has no row; the copy does the same.
+    private static void CopyExtra(Il2CppSystem.Collections.Generic.Dictionary<int, Config_DifficultyParam> rows, Table table)
+    {
+        for (var type = Knobs.FirstExtraType; type <= Knobs.LastType; type++)
+        {
+            for (var level = 1; level <= Knobs.Levels; level++)
+            {
+                var row = level != Knobs.StandardLevel && rows.TryGetValue(Key(type, level), out var found) ? found : null;
+
+                for (var slot = 1; slot <= Knobs.ExtraSlots; slot++) table[type, level, slot] = row == null ? ExtraParams.GameDefault(type, slot) : Value(row, slot);
+            }
+        }
+    }
+
+    private static float Value(Config_DifficultyParam row, int slot) => slot switch
+    {
+        1 => row.Value1,
+        2 => row.Value2,
+        3 => row.Value3,
+        4 => row.Value4,
+        5 => row.Value5,
+        _ => row.Value6
+    };
 
     private static int Key(int type, int level) => type * 10 + level;
 

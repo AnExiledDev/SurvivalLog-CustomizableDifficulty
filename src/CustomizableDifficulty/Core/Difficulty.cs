@@ -156,6 +156,9 @@ public sealed class Difficulty
     /// <summary>Whether the running world wants the extra major horde waves; null outside a world the mod runs.</summary>
     public bool? WantedExtraWaves() => World is { } world ? Resolver.ExtraWaves(world.Levels, world.Rules, Global) : null;
 
+    /// <summary>Struggling Survivor's values as the running world sets them (<see cref="ExtraParams.Overrides"/>).</summary>
+    public float[]? ExtraOverrides() => ExtraParams.Overrides(World, Global);
+
     /// <summary>Prep Time as the running world sets it (seconds), or null when it follows global or the level.</summary>
     public double? WorldPrep() => World?.Rules.Get(Knobs.Prep);
 
