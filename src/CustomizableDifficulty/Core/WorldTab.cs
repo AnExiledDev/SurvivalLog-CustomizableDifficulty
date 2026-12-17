@@ -10,9 +10,10 @@ public sealed record GameParam(int Type, int Level, string ParamName, string Lev
 
 /// <summary>
 /// One of the game's presets: its id, the name and text the screen shows, its six levels, and its Time Flow level
-/// (0 when it has none, as before Survival Log 1.1.22650).
+/// (0 when it has none, as before Survival Log 1.1.22650), and any levels it sets after Time Flow (Struggling
+/// Survivor's Self-Production, Prices and Power Load since Survival Log 1.2.24311).
 /// </summary>
-public sealed record GamePreset(int Id, string Name, string Desc, IReadOnlyList<int> Levels, bool IsDefault, int TimeFlow = 0);
+public sealed record GamePreset(int Id, string Name, string Desc, IReadOnlyList<int> Levels, bool IsDefault, int TimeFlow = 0, IReadOnlyList<int>? Extra = null);
 
 /// <summary>How the Difficulty tab's changes reach the running world.</summary>
 public static class WorldEdit
@@ -50,18 +51,26 @@ public static class WorldEdit
     }
 
     /// <summary>
-    /// The game's preset with exactly these six levels and this Time Flow, the lowest id when more than one has them;
-    /// Custom when none does. A save from before Time Flow (0) matches on the six levels alone.
+    /// The game's preset with exactly these six levels, this Time Flow and these extra levels, the lowest id when more
+    /// than one has them; Custom when none does. A save from before Time Flow (0) matches on the six levels alone.
     /// </summary>
-    public static int MatchPreset(IReadOnlyList<int> levels, int timeFlow, IReadOnlyList<GamePreset> presets)
+    public static int MatchPreset(IReadOnlyList<int> levels, int timeFlow, IReadOnlyList<GamePreset> presets, IReadOnlyList<int>? extra = null)
     {
+        var saveExtra = extra ?? Array.Empty<int>();
         var match = presets
             .Where(p => p.Levels.SequenceEqual(levels) && (timeFlow == 0 || p.TimeFlow == 0 || p.TimeFlow == timeFlow))
+            .Where(p => (p.Extra ?? Array.Empty<int>()).SequenceEqual(saveExtra))
             .OrderBy(p => p.Id)
             .FirstOrDefault();
 
         return match?.Id ?? CustomPresetId;
     }
+
+    /// <summary>
+    /// The levels a save holds after Time Flow: the six, an unused slot, Time Flow, then these. Only a world started
+    /// on Struggling Survivor has them (Self-Production, Prices and Power Load, since Survival Log 1.2.24311).
+    /// </summary>
+    public static IReadOnlyList<int> SaveExtra(IReadOnlyList<int> saved) => saved.Skip(Knobs.Types + 2).ToList();
 }
 
 /// <summary>Everything the Difficulty tab draws from: the panel's data, plus the running world's own values and the game's names.</summary>

@@ -122,7 +122,7 @@ internal sealed class WorldRun
 
         for (var i = 0; i < Knobs.Types; i++) saved[i] = levels[i];
 
-        _save.DifficultyPresetId = WorldEdit.MatchPreset(levels, ActionTimePace.GetLevel(_save), presets);
+        _save.DifficultyPresetId = WorldEdit.MatchPreset(levels, ActionTimePace.GetLevel(_save), presets, WorldEdit.SaveExtra(SavedLevels(saved)));
         _rows.Write(writes);
         SyncWaves(GameSingleton.Existing<BattleLogicWorld>());
         _log($"levels changed to {Levels(levels)}, preset {_save.DifficultyPresetId} (Prep Time and starting money from the next restart)");
@@ -205,4 +205,13 @@ internal sealed class WorldRun
     }
 
     private static string Levels(IReadOnlyList<int>? levels) => levels == null ? "none" : string.Join(",", levels);
+
+    private static List<int> SavedLevels(Il2CppSystem.Collections.Generic.List<int> saved)
+    {
+        var copy = new List<int>(saved.Count);
+
+        for (var i = 0; i < saved.Count; i++) copy.Add(saved[i]);
+
+        return copy;
+    }
 }

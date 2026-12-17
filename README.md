@@ -18,6 +18,7 @@ Set every number behind Survival Log's six difficulty settings yourself, far pas
 - The tutorial and challenges always use normal difficulty.
 - Your score still comes from the six levels. Changing values doesn't change it.
 - Time Flow, the setting Survival Log 1.1.22650 added to the difficulty screen, has nothing to fine-tune. Pick it on the screen as usual. Loading one of your presets doesn't change it, and the Difficulty tab doesn't show it.
+- Struggling Survivor's three extra settings (Self-Production, Prices and Power Load, added in Survival Log 1.2) aren't in the panel. They work as the game sets them, and only in a world started on that page.
 
 ## The values
 
@@ -86,7 +87,7 @@ Delete `CustomizableDifficulty.dll` from `BepInEx\plugins`. Every save still loa
 
 ## Requirements
 
-- Survival Log 1.2.24311.
+- Survival Log 1.2.24330.
 - BepInEx for Survival Log.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.25.0 or newer. The mod won't load without it.
 - Optional: Mod Manager, for the Difficulty tab and for changing settings in game. Everything else works without it.

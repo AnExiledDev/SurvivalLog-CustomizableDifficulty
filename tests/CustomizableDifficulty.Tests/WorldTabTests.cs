@@ -155,6 +155,34 @@ public class WorldTabTests
     }
 
     [Fact]
+    public void Struggling_survivor_matches_only_a_world_with_its_extra_levels()
+    {
+        // Since 1.2.24311 the Struggling Survivor preset also sets Self-Production, Prices and Power Load. The game
+        // writes those to the save only for a world started on that preset (DifficultySelectContext.TryConsume), and
+        // reads them from the save (DifficultyExtraParams.GetLevel), so the same six levels without them are Custom.
+        var presets = new List<GamePreset>
+        {
+            new(2, "Standard", "", new[] { 2, 2, 2, 2, 2, 2 }, true, TimeFlow: 1),
+            new(6, "Struggling Survivor", "", new[] { 2, 3, 2, 3, 3, 4 }, false, TimeFlow: 1, Extra: new[] { 4, 4, 4 })
+        };
+
+        Assert.Equal(6, WorldEdit.MatchPreset(new[] { 2, 3, 2, 3, 3, 4 }, 1, presets, new[] { 4, 4, 4 }));
+        Assert.Equal(WorldEdit.CustomPresetId, WorldEdit.MatchPreset(new[] { 2, 3, 2, 3, 3, 4 }, 1, presets));
+        // A Struggling Survivor world keeps its extra levels when its six change, so it no longer matches Standard.
+        Assert.Equal(WorldEdit.CustomPresetId, WorldEdit.MatchPreset(new[] { 2, 2, 2, 2, 2, 2 }, 1, presets, new[] { 4, 4, 4 }));
+        Assert.Equal(2, WorldEdit.MatchPreset(new[] { 2, 2, 2, 2, 2, 2 }, 1, presets));
+    }
+
+    [Fact]
+    public void A_save_keeps_extra_levels_after_time_flow()
+    {
+        // Save layout since 1.2.24311: six levels, an unused slot, Time Flow, then the Struggling Survivor levels.
+        Assert.Equal(new[] { 4, 3, 2 }, WorldEdit.SaveExtra(new[] { 2, 3, 2, 3, 3, 4, 0, 1, 4, 3, 2 }));
+        Assert.Empty(WorldEdit.SaveExtra(new[] { 2, 2, 2, 2, 2, 2, 0, 1 }));
+        Assert.Empty(WorldEdit.SaveExtra(new[] { 2, 2, 2, 2, 2, 2 }));
+    }
+
+    [Fact]
     public void A_world_with_time_flow_changes_its_six_levels_and_keeps_the_rest()
     {
         // A new save since 1.1.22650: the six levels, an unused slot, then Time Flow.

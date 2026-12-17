@@ -126,7 +126,12 @@ internal sealed class DifficultyNames
             // Since Survival Log 1.1.22650 a preset also sets Time Flow, its seventh level.
             var timeFlow = levels.Count > Knobs.Types ? levels[Knobs.Types] : 0;
 
-            found.Add(new GamePreset(row.ID, Text(row.PresetName), Text(row.PresetDesc), copied, row.IsDefault != 0, timeFlow));
+            // Since 1.2.24311 Struggling Survivor also sets Self-Production, Prices and Power Load after Time Flow.
+            var extra = new List<int>();
+
+            for (var i = Knobs.Types + 1; i < levels.Count; i++) extra.Add(levels[i]);
+
+            found.Add(new GamePreset(row.ID, Text(row.PresetName), Text(row.PresetDesc), copied, row.IsDefault != 0, timeFlow, extra));
         }
 
         _presetsFrom = rows.Pointer;

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.4
+
+- Made for Survival Log 1.2.24330.
+- A world started on the Struggling Survivor page now shows as Struggling Survivor in the save list and on the Difficulty tab only when its Self-Production, Prices and Power Load still match that page.
+
 ## 0.8.3
 
 - Made for Survival Log 1.2.24311.
