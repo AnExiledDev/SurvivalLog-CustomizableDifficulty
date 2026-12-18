@@ -13,7 +13,7 @@ Description (Steam BBCode):
 [*]It also needs [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.25.0 or later. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] is optional, and adds a Difficulty tab for changing difficulty while you play.[/*]
 [*]BepInEx mods can do anything on your PC, and nobody checks them. Only install mods from authors you trust.[/*]
 [*]Subscribing doesn't put it in the game, and unsubscribing doesn't take it out. The guide shows how.[/*]
-[*]Made for Survival Log 1.2.24330. A game update can break it until the mod is updated.[/*]
+[*]Made for Survival Log 1.2.24510. A game update can break it until the mod is updated.[/*]
 [/list]
 
 Set every number behind Survival Log's six difficulty settings yourself, in story games and in endless mode. It changes the game's rules: zombie damage, hunger, loot, prices and more, as far as you set them.
@@ -45,7 +45,7 @@ For bugs, send BepInEx\LogOutput.log.
 [*]还需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.25.0 或更高版本。[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 可选，装了会多一个「难度」标签页，可以边玩边改难度。[/*]
 [*]BepInEx 模组能在你的电脑上做任何事，且无人审核。只安装你信任的作者的模组。[/*]
 [*]订阅不会把它装进游戏，取消订阅也不会移除它。教程里有做法。[/*]
-[*]适用于 Survival Log 1.2.24330。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]适用于 Survival Log 1.2.24510。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [/list]
 
 在剧情模式和无尽模式中，自己设定 Survival Log 六项难度设置背后的每个数值。它会改变游戏规则：丧尸伤害、饥饿、物资、价格等，改多少由你决定。

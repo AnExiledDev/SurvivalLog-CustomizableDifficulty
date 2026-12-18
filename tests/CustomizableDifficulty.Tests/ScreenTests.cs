@@ -3,7 +3,7 @@ using Xunit;
 namespace CustomizableDifficulty.Tests;
 
 // The panel on the game's difficulty screen, run against a screen laid out like the game's: tags sorted into groups,
-// and a Hard page where the game takes no level below 2 for the six settings.
+// and a Hard page. Since 1.2.24510 the game takes any level on any page.
 public class ScreenTests
 {
     private const string Standard = "{ hard: false }";
@@ -56,7 +56,7 @@ public class ScreenTests
         Assert.DoesNotContain("id=\"cdx-sec-7\"", html);
     }
 
-    // The game sets their level only on the Hard page, from 2 up.
+    // They have no level 1.
     [Fact]
     public void On_Hard_a_Struggling_Survivor_setting_offers_levels_2_to_4()
     {
@@ -77,17 +77,18 @@ public class ScreenTests
         Assert.Equal("SET_PARAM {\"index\":93}", page.Text("core.sent.join('|')"));
     }
 
+    // Since 1.2.24510 the game takes a level for them on any page (Reducer_Web_DifficultySelect.RA_SetParam).
     [Fact]
-    public void Off_Hard_a_Struggling_Survivor_setting_has_no_level_to_pick()
+    public void Off_Hard_a_Struggling_Survivor_level_is_sent_to_the_game()
     {
         var page = PageScript.On(Standard, isOpen: true);
         var html = page.Text("panelHtml()");
 
         page.Run("clickPanel({ act: 'level', type: 9, level: 3 })");
 
-        Assert.DoesNotContain("data-type=\"9\" data-level=", html);
-        Assert.Contains("Only the Hard page picks a level for this.", html);
-        Assert.Equal(0, page.Number("core.sent.length"));
+        Assert.Contains("data-type=\"9\" data-level=\"3\"", html);
+        Assert.DoesNotContain("data-type=\"9\" data-level=\"1\"", html);
+        Assert.Equal("SET_PARAM {\"index\":93}", page.Text("core.sent.join('|')"));
     }
 
     // Tables.Distinct gives Seed chance 0.811 at level 1 and 0.821 at level 2.
@@ -132,13 +133,13 @@ public class ScreenTests
     }
 
     [Fact]
-    public void On_Hard_the_lowest_level_is_not_sent_to_the_game()
+    public void On_Hard_the_lowest_level_is_sent_to_the_game()
     {
         var page = PageScript.On(Hard, isOpen: true);
 
         page.Run("clickPanel({ act: 'level', type: 1, level: 1 })");
 
-        Assert.Equal(0, page.Number("core.sent.length"));
+        Assert.Equal("SET_PARAM {\"index\":11}", page.Text("core.sent.join('|')"));
     }
 
     [Fact]
@@ -162,12 +163,12 @@ public class ScreenTests
     }
 
     [Fact]
-    public void On_Hard_the_level_picker_shows_the_lowest_level_greyed_out()
+    public void On_Hard_the_level_picker_offers_the_lowest_level()
     {
         var html = PageScript.On(Hard, isOpen: true).Text("panelHtml()");
 
-        Assert.DoesNotContain("data-type=\"1\" data-level=\"1\"", html);
-        Assert.Contains("<span class=\"off\">L1</span>", html);
+        Assert.Contains("data-type=\"1\" data-level=\"1\"", html);
+        Assert.DoesNotContain("class=\"off\"", html);
         Assert.Contains("data-type=\"1\" data-level=\"2\"", html);
     }
 
@@ -180,17 +181,16 @@ public class ScreenTests
         Assert.DoesNotContain("class=\"off\"", html);
     }
 
-    // Builder has every level at 1. Hard drops those, so the screen goes to Custom first, as the game does when the
-    // player picks Custom.
+    // Builder has every level at 1. Since 1.2.24510 Hard takes those, so only the levels are sent.
     [Fact]
-    public void On_Hard_loading_a_preset_with_the_lowest_level_leaves_Hard_first()
+    public void On_Hard_loading_a_preset_with_the_lowest_level_only_sends_the_levels()
     {
         var page = PageScript.On(Hard, isOpen: true);
 
         page.Run("clickPanel({ act: 'load', id: 'b:0' })");
 
         Assert.Equal(
-            "SELECT_PRESET {\"index\":-1}|SET_PARAM {\"index\":11}|SET_PARAM {\"index\":21}|SET_PARAM {\"index\":31}|SET_PARAM {\"index\":41}|SET_PARAM {\"index\":51}|SET_PARAM {\"index\":61}",
+            "SET_PARAM {\"index\":11}|SET_PARAM {\"index\":21}|SET_PARAM {\"index\":31}|SET_PARAM {\"index\":41}|SET_PARAM {\"index\":51}|SET_PARAM {\"index\":61}",
             page.Text("core.sent.join('|')"));
     }
 
@@ -218,7 +218,7 @@ public class ScreenTests
             page.Text("core.sent.join('|')"));
     }
 
-    // The game keeps Hard on until the player picks another page, so the screen must keep showing Hard.
+    // Values aren't levels, so the game still names the pick Hard, and the screen keeps showing it.
     [Fact]
     public void A_tuned_value_on_Hard_keeps_the_screen_on_Hard()
     {

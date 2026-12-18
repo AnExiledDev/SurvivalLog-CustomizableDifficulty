@@ -6,7 +6,7 @@ The settings file is `BepInEx\config\com.dev.survivallog.customizabledifficulty.
 
 These apply to every world that doesn't have its own values from the new-game screen, including worlds you started before installing the mod. On Mod Manager's Mods screen you can also set each one for just the world you're playing, and the file keeps the global value. Leave a setting blank to use the difficulty level you picked for that world. A value past a slider's limit is set to the limit.
 
-The settings from `SeedChance` to `DefensePower` belong to Self-Production, Prices and Power Load. Only the Struggling Survivor page picks a level for those, so on every other page a blank one is `1` (`0` for `DishQuality`). They take effect right away, and don't change anything in the tutorial or challenges.
+The settings from `SeedChance` to `DefensePower` belong to Self-Production, Prices and Power Load. A blank one uses the value of the level you picked, which at Standard is `1` (`0` for `DishQuality`). They take effect right away, and don't change anything in the tutorial or challenges.
 
 | Setting | Default | What it does |
 | --- | --- | --- |

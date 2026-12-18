@@ -14,15 +14,15 @@ Set every number behind Survival Log's difficulty settings yourself, far past th
 - **Extra major horde waves** can be turned on or off on their own, without changing Zombie Horde Intensity.
 - **Other mods' settings for each world.** The panel's Other mods tab lists settings from other mods that a world can have its own value for. Leave one on Global and the world uses that mod's normal setting.
 - When you change a value, the difficulty screen shows the Custom page. Using the screen's arrows to pick one of the game's presets resets your values.
-- Struggling Survivor is the exception: change a value there and the screen stays on Struggling Survivor. That page doesn't allow the lowest level of the six settings, so the panel greys it out. Loading a preset with any setting at its lowest level moves the screen to the Custom page first.
+- Struggling Survivor is the exception: change a value there and the screen stays on Struggling Survivor.
 - The tutorial and challenges always use normal difficulty.
 - Your score still comes from the six levels. Changing values doesn't change it.
 - Time Flow, the setting Survival Log 1.1.22650 added to the difficulty screen, has nothing to fine-tune. Pick it on the screen as usual. Loading one of your presets doesn't change it, and the Difficulty tab doesn't show it.
-- Struggling Survivor has three more settings: Self-Production, Prices and Power Load. Only that page picks a level for them. On every other page they stay at Standard, but their sliders still work, so you can make trading posts cheaper or crops grow faster on any page.
+- Struggling Survivor has three more settings: Self-Production, Prices and Power Load. You can pick their levels and move their sliders on any page, so you can make trading posts cheaper or crops grow faster without playing Struggling Survivor.
 
 ## The values
 
-Each slider starts at the value of the level you picked. You can set any value inside these limits. Self-Production, Prices and Power Load have no first level, so their sliders start at the Standard value unless you picked a level on the Struggling Survivor page.
+Each slider starts at the value of the level you picked. You can set any value inside these limits. Self-Production, Prices and Power Load have no first level, so their sliders start at the Standard value unless you picked another level.
 
 | Setting | Value | Levels 1 / 2 / 3 / 4 | Slider |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ Delete `CustomizableDifficulty.dll` from `BepInEx\plugins`. Every save still loa
 
 ## Requirements
 
-- Survival Log 1.2.24330.
+- Survival Log 1.2.24510.
 - BepInEx for Survival Log.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.25.0 or newer. The mod won't load without it.
 - Optional: Mod Manager, for the Difficulty tab and for changing settings in game. Everything else works without it.

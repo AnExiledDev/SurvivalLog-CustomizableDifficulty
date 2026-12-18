@@ -50,37 +50,32 @@ public static class WorldEdit
         return changes;
     }
 
-    /// <summary>The lowest level the Struggling Survivor page takes for any of the six.</summary>
-    public const int HardMinLevel = 2;
-
     /// <summary>
     /// The game's preset with exactly these six levels, this Time Flow and these extra levels, the lowest id when more
-    /// than one has them; Custom when none does. A save from before Time Flow (0) matches on the six levels alone.
-    /// A world started on Struggling Survivor (the only one whose save has extra levels) keeps that preset while all
-    /// six stay at a level its page takes, whatever they are. The game's screen labels it the same way
-    /// (Reducer_Web_DifficultySelect.MatchPresetId returns it for anything picked on that page).
+    /// than one has them; Custom when none does. A save from before Time Flow (0) matches on the six levels alone. A
+    /// save or preset without extra levels has them at Standard. Since Survival Log 1.2.24510 the game's screen names
+    /// a pick the same way (Reducer_Web_DifficultySelect.MatchPresetId compares all ten levels).
     /// </summary>
     public static int MatchPreset(IReadOnlyList<int> levels, int timeFlow, IReadOnlyList<GamePreset> presets, IReadOnlyList<int>? extra = null)
     {
-        var saveExtra = extra ?? Array.Empty<int>();
-
-        if (saveExtra.Count > 0 && levels.All(l => l >= HardMinLevel) && presets.Where(p => p.Extra is { Count: > 0 }).OrderBy(p => p.Id).FirstOrDefault() is { } hard)
-        {
-            return hard.Id;
-        }
+        var saveExtra = Extras(extra);
 
         var match = presets
             .Where(p => p.Levels.SequenceEqual(levels) && (timeFlow == 0 || p.TimeFlow == 0 || p.TimeFlow == timeFlow))
-            .Where(p => (p.Extra ?? Array.Empty<int>()).SequenceEqual(saveExtra))
+            .Where(p => Extras(p.Extra).SequenceEqual(saveExtra))
             .OrderBy(p => p.Id)
             .FirstOrDefault();
 
         return match?.Id ?? CustomPresetId;
     }
 
+    private static IReadOnlyList<int> Extras(IReadOnlyList<int>? extra) =>
+        extra is { Count: > 0 } ? extra : Enumerable.Repeat(Knobs.StandardLevel, Knobs.LastType - Knobs.FirstExtraType + 1).ToList();
+
     /// <summary>
-    /// The levels a save holds after Time Flow: the six, an unused slot, Time Flow, then these. Only a world started
-    /// on Struggling Survivor has them (Self-Production, Prices and Power Load, since Survival Log 1.2.24311).
+    /// The levels a save holds after Time Flow: the six, an unused slot, Time Flow, then these (Self-Production,
+    /// Prices and Power Load). A world started on Struggling Survivor has them, and since Survival Log 1.2.24510 so
+    /// does any world started with one of them off Standard.
     /// </summary>
     public static IReadOnlyList<int> SaveExtra(IReadOnlyList<int> saved) => saved.Skip(Knobs.Types + 2).ToList();
 }
@@ -127,10 +122,8 @@ public static class TabData
         {
             // A world without levels (pure endless) has none to change. Only the six go to the tab, never Time Flow.
             ["levels"] = Knobs.Own(world.Levels) is { } levels ? IntArray(levels) : null,
-            // Struggling Survivor's levels, which the tab shows values for but doesn't change.
+            // Self-Production, Prices and Power Load, which the tab shows values for but doesn't change.
             ["extraLevels"] = IntArray(ExtraLevels(world.Levels)),
-            // A world started on Struggling Survivor: its six levels never go below that page's lowest.
-            ["struggling"] = world.Levels is { Count: > Knobs.Types + 2 },
             ["values"] = values,
             ["extraWaves"] = world.Rules.ExtraWaves,
             ["rules"] = rules

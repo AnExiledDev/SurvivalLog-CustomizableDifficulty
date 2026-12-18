@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.6
+
+- Made for Survival Log 1.2.24510.
+- The panel now follows the game's new difficulty rules. Struggling Survivor now takes the lowest level of the six settings, and you can pick levels for Self-Production, Prices and Power Load on any page.
+- In the Difficulty tab, a world keeps the name of one of the game's presets only while all its levels still match it, the same way the game's difficulty screen names it. Any other change makes it Custom.
+
 ## 0.8.5
 
 - A world started on the Struggling Survivor page keeps that name after you change its levels in the Difficulty tab, the same way the game's difficulty screen names it. Before, any change made it Custom.

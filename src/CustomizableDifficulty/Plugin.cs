@@ -17,7 +17,7 @@ public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.8.5";
+    private const string Version = "0.8.6";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
@@ -174,8 +174,8 @@ public sealed class Plugin : BasePlugin
         }
         else if (knob.IsExtra)
         {
-            english += " Only the Struggling Survivor page picks a level for this. On other pages it's x1 (0 for dish quality) unless you set it here.";
-            chinese += "只有「艰难求生」页面会为这一项选档位。其他页面为 x1（料理品质为 0），除非在这里设置。";
+            english += " At Standard it's x1 (0 for dish quality) unless you set it here.";
+            chinese += "「标准」档为 x1（料理品质为 0），除非在这里设置。";
         }
 
         return english + "\n" + chinese;

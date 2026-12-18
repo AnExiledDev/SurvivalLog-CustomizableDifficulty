@@ -20,13 +20,12 @@
   const TAB_ID = 'difficulty';
   const TAB_TITLE = { en: 'Difficulty', zh: '难度' };
   const TYPES = [1, 2, 3, 4, 5, 6];
-  // Hard's extra settings (Self-Production, Prices, Power Load). Only the Hard page picks a level for them, from 2 up;
-  // on every other page the game keeps them at Standard.
+  // Self-Production, Prices and Power Load. Since 1.2.24510 the screen takes a level for them on any page.
   const EXTRA_TYPES = [8, 9, 10];
   const ALL_TYPES = TYPES.concat(EXTRA_TYPES);
   const STANDARD = 2;
-  // On Hard the game takes no level below this for any of the six settings, and drops a change that asks for one.
-  const HARD_MIN_LEVEL = 2;
+  // Self-Production, Prices and Power Load have no level 1.
+  const EXTRA_MIN_LEVEL = 2;
   const FUNDS_TYPE = 1;
   const PREP_TYPE = 2;
   const SIEGE_TYPE = 4;
@@ -60,7 +59,6 @@
       noLevels: 'This world has no difficulty levels, so only the values can be changed here.',
       restartFunds: 'You get starting money when a run starts, so a change here takes effect after your next restart.',
       restartPrep: 'The countdown that is running keeps its time. A change here takes effect after your next restart.',
-      extraOffHard: 'Only the {page} page picks a level for this. On other pages it stays at {level}, but the sliders here still work.',
       extraTab: "This world's level for it was set when the world started and can't be changed here. The sliders here still work."
     },
     zh: {
@@ -87,7 +85,6 @@
       noLevels: '这个存档没有难度档位，这里只能修改数值。',
       restartFunds: '初始资金在每轮开始时发放，所以这里的改动要下次重开才生效。',
       restartPrep: '正在进行的倒计时不变，这里的改动要下次重开才生效。',
-      extraOffHard: '只有「{page}」页面能为这一项选档位。其他页面固定为「{level}」，但这里的滑块照样生效。',
       extraTab: '这个存档这一项的档位在开局时就定了，这里不能改。这里的滑块照样生效。'
     }
   };
@@ -239,7 +236,7 @@
     });
   }
 
-  // Hard's extra settings as the screen has them now (Standard off Hard), or in the tab as the world started with them.
+  // Self-Production, Prices and Power Load as the screen has them now, or in the tab as the world started with them.
   function currentExtraLevels() {
     const world = isWorld && data && data.world ? data.world.extraLevels : null;
     const parts = isWorld ? (Array.isArray(world) ? world : []) : String(screen.selection.levels || '').split(';');
@@ -263,7 +260,7 @@
   const wavesAt = level => data && data.globalWaves !== null && data.globalWaves !== undefined ? data.globalWaves : level >= 3;
   const wavesNow = () => waves === null ? wavesAt(levelOf(4)) : waves;
 
-  // The game stays on Hard until the player picks another page, and while it does the screen names Hard as its preset.
+  // The screen names Hard as its preset while all ten levels match it.
   function isHard() {
     if (isWorld) return false;
 
@@ -272,11 +269,8 @@
     return (screen.presets || []).some(p => Number(p.presetId) === id && Number(p.isHard) === 1);
   }
 
-  // A world started on Hard keeps Hard's lowest level in the tab, so it stays a Hard world.
-  const isHardWorld = () => isWorld && !!(data && data.world && data.world.struggling);
-  const isBelowHard = level => level < HARD_MIN_LEVEL && (isHard() || isHardWorld());
-  // Only the Hard page on the screen sets a level for Hard's extra settings.
-  const canPickExtra = level => !isWorld && level >= HARD_MIN_LEVEL && isHard();
+  // Only the screen sets a level for Self-Production, Prices and Power Load. A world keeps the ones it started with.
+  const canPickExtra = level => !isWorld && level >= EXTRA_MIN_LEVEL;
 
   function tunedIn(type) {
     let n = knobs.filter(k => k.type === type && has(set, k.key)).length;
@@ -306,17 +300,12 @@
 
     if (isWorld) useLevelsNow();
     else {
-      // Hard won't take the lowest level, so the screen moves to its Custom page first, as the arrows would.
-      const leavesHard = TYPES.some(t => isBelowHard(p.levels[t - 1]));
-
-      if (leavesHard) gameCore.UnitySendEvent('SELECT_PRESET', { index: -1 });
-
       TYPES.forEach(t => {
         if (p.levels[t - 1] !== levelOf(t)) gameCore.UnitySendEvent('SET_PARAM', { index: t * 10 + p.levels[t - 1] });
       });
 
-      // Only an undo brings levels for Hard's extra settings, and only while the screen stays on Hard.
-      if (pending.extraLevels && !leavesHard) {
+      // Only an undo brings levels for Self-Production, Prices and Power Load.
+      if (pending.extraLevels) {
         EXTRA_TYPES.forEach((t, i) => {
           const level = pending.extraLevels[i];
 
@@ -358,7 +347,7 @@
       if (type === 4) setWaves(pending.waves);
     }
 
-    // Hard's extra settings wait for the six: a preset that leaves Hard puts them back at Standard on the way.
+    // Self-Production, Prices and Power Load wait for the six.
     const sixWaiting = waiting;
 
     EXTRA_TYPES.forEach((type, i) => {
@@ -611,7 +600,7 @@
     return '<div class="bars">' + levels.map(l => '<span class="l' + l + '"></span>').join('') + '</div>';
   }
 
-  // A preset keeps the six levels only, so Hard's extra settings are at the level they have now.
+  // A preset keeps the six levels only, so Self-Production, Prices and Power Load are at the level they have now.
   const presetLevel = (p, type) => isExtraType(type) ? levelOf(type) : p.levels[type - 1];
 
   function presetValue(p, knob) {
@@ -747,26 +736,21 @@
     const level = levelOf(type);
     const n = tunedIn(type);
     const isExtra = isExtraType(type);
-    // Hard's extra settings have no level 1, and a level only the Hard page on the screen can pick.
+    // Self-Production, Prices and Power Load have no level 1, and only the screen picks a level for them.
     const hasLevels = isExtra || !isWorld || !!worldLevels;
     const canPick = isExtra ? canPickExtra(STANDARD) : hasLevels;
-    const seg = (isExtra ? [2, 3, 4] : [1, 2, 3, 4]).map(l => isBelowHard(l)
-      ? '<span class="off">' + esc(levelName(type, l)) + '</span>'
-      : '<span class="' + (l === level ? 'on' : '') + '" data-act="level" data-type="' + type + '" data-level="' + l + '">' + esc(levelName(type, l)) + '</span>').join('');
+    const seg = (isExtra ? [2, 3, 4] : [1, 2, 3, 4]).map(l => '<span class="' + (l === level ? 'on' : '') + '" data-act="level" data-type="' + type + '" data-level="' + l + '">' + esc(levelName(type, l)) + '</span>').join('');
     const desc = String(param(type, level).effectDesc || '').replace(/\n/g, ' ');
 
     return '<div class="sec" id="cdx-sec-' + type + '"><div class="sec-hd"><div class="sec-t">' + esc(typeName(type)) + '</div>' + (canPick ? '<div class="seg lv">' + seg + '</div>' : '') + '</div>'
       + '<div class="sec-sub">' + (hasLevels ? '<span>' + esc(levelName(type, level)) + ': ' + esc(desc) + '</span>' : '')
       + (n ? '<span class="tuned">' + fill(T.tuned, { n }) + '</span><span class="link" data-act="reset-type" data-type="' + type + '">' + T.resetSection + '</span>' : '') + '</div>'
-      + restartNote(type) + (isExtra && !canPick ? extraNote(type) : '') + list.map(knobRow).join('') + (showWaves ? wavesRow() : '') + '</div>';
+      + restartNote(type) + (isExtra && !canPick ? extraNote() : '') + list.map(knobRow).join('') + (showWaves ? wavesRow() : '') + '</div>';
   }
 
-  // Why a section of Hard's extra settings has no level to pick.
-  function extraNote(type) {
-    const hard = isWorld ? null : (screen.presets || []).find(p => Number(p.isHard) === 1);
-    const text = isWorld ? T.extraTab : fill(T.extraOffHard, { page: hard ? hard.name : '', level: levelName(type, STANDARD) });
-
-    return '<div class="sec-sub"><span class="restart">' + esc(text) + '</span></div>';
+  // Why Self-Production, Prices and Power Load have no level to pick in the tab.
+  function extraNote() {
+    return '<div class="sec-sub"><span class="restart">' + esc(T.extraTab) + '</span></div>';
   }
 
   // In the tab: what the world being played takes now, and what waits for the next restart.
@@ -824,8 +808,8 @@
     const groups = [];
 
     knob.levels.forEach((lv, i) => {
-      // Hard's extra settings have no level 1.
-      if (isExtraType(knob.type) && i + 1 < HARD_MIN_LEVEL) return;
+      // Self-Production, Prices and Power Load have no level 1.
+      if (isExtraType(knob.type) && i + 1 < EXTRA_MIN_LEVEL) return;
 
       const g = groups.find(x => same(x.v, lv));
 
@@ -1037,7 +1021,7 @@
   }
 
   // While any value is fine-tuned the screen shows its Custom page: the world is no longer one of the game's presets.
-  // Hard is left alone. The game keeps Hard on until the player picks another page, so showing Custom there would be wrong.
+  // Hard is left alone, as it always was: its page already shows every setting.
   function keepCustom() {
     const custom = (screen.presets || []).length;
 
@@ -1111,7 +1095,7 @@
 
   // On the screen the screen changes the level and tells the panel; in the tab the panel changes the world's level.
   function pickLevel(type, level) {
-    if (level === levelOf(type) || isBelowHard(level)) return;
+    if (level === levelOf(type)) return;
     if (isExtraType(type) && !canPickExtra(level)) return;
     if (!isWorld) return gameCore.UnitySendEvent('SET_PARAM', { index: type * 10 + level });
     if (!worldLevels) return;
