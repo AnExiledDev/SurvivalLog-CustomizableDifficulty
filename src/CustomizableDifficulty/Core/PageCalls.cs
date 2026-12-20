@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Nodes;
 using ExiledToolkit.Web;
 
@@ -35,9 +36,12 @@ public static class PageCalls
 
     public static readonly string Probe = Wrap($"return {Api}?'{PageAnswer.Ok}':'{PageAnswer.Missing}';");
 
-    /// <summary>Runs the panel script inside the frame, so it sees the screen's own state, then hands it its data.</summary>
-    public static string Install(string script, string data) =>
-        Wrap($"if(!{Api})w.eval({JsText.Literal(script)});if(!{Api})return 'install left nothing';{Api}.init({data});return '{PageAnswer.Ok}';");
+    /// <summary>
+    /// Runs the panel script inside the frame, so it sees the screen's state, then hands it its words (see
+    /// <see cref="PanelTexts.ScreenWords"/>) and its data.
+    /// </summary>
+    public static string Install(string script, string words, string data) =>
+        Wrap($"if(!{Api})w.eval({JsText.Literal(script)});if(!{Api})return 'install left nothing';{words}{Api}.init({data});return '{PageAnswer.Ok}';");
 
     private static string Wrap(string body) => "(function(){try{" + FindFrame + body + "}catch(e){return 'error: '+e;}})()";
 }
@@ -47,10 +51,10 @@ public static class PageCalls
 /// the first time its data carries it, however often the data is sent again.
 /// </summary>
 /// <param name="Kind">"copy" or "paste".</param>
-/// <param name="WordKey">The words in <see cref="Words"/>; "{name}" in them is filled with <paramref name="Name"/>.</param>
+/// <param name="WordKey">The note in <see cref="PanelTexts.Notes"/>; "{name}" in it is filled with <paramref name="Name"/>.</param>
 public sealed record PageNote(int Id, string Kind, bool IsOk, string WordKey, string? Name = null);
 
-/// <summary>Everything the panel draws from, as one JSON object: words, sliders, the game's level values, global defaults and presets.</summary>
+/// <summary>Everything the panel draws from, as one JSON object: sliders, the game's level values, global defaults and presets.</summary>
 public static class PageData
 {
     public static string Build(Table table, Rules global, IReadOnlyList<Preset> presets, bool isChinese, bool openFineTune, IReadOnlyList<OtherRule>? others = null, bool shareCodes = false, PageNote? note = null, string? held = null)
@@ -67,7 +71,7 @@ public static class PageData
             {
                 ["key"] = knob.Key,
                 ["type"] = knob.Type,
-                ["name"] = isChinese ? knob.Chinese : knob.English,
+                ["name"] = KnobTexts.PanelName(knob).Pick(isChinese),
                 ["min"] = knob.Min,
                 ["max"] = knob.Max,
                 ["step"] = knob.Step,
@@ -79,16 +83,16 @@ public static class PageData
 
         var types = new JsonArray();
 
-        foreach (var (english, chinese) in Knobs.TypeNames) types.Add(isChinese ? chinese : english);
+        foreach (var type in KnobTexts.Types) types.Add(type.Pick(isChinese));
 
         var data = new JsonObject
         {
-            ["lang"] = isChinese ? "zh" : "en",
-            ["words"] = Words.Json(isChinese),
+            ["title"] = new JsonObject { ["en"] = PanelTexts.TabTitle.Pick(false), ["zh"] = PanelTexts.TabTitle.Pick(true) },
             ["types"] = types,
             ["knobs"] = knobs,
             ["globalWaves"] = global.ExtraWaves,
             ["builtIn"] = BuiltInJson(isChinese),
+            ["builtInNames"] = new JsonArray(BuiltInPresets.Names().Select(name => (JsonNode?)name).ToArray()),
             ["presets"] = PresetsJson(presets),
             ["open"] = openFineTune,
             ["rules"] = OthersJson(others ?? System.Array.Empty<OtherRule>(), isChinese),
@@ -105,7 +109,7 @@ public static class PageData
         ["id"] = note.Id,
         ["kind"] = note.Kind,
         ["ok"] = note.IsOk,
-        ["text"] = Words.Pick(note.WordKey, isChinese).Replace("{name}", note.Name ?? "")
+        ["text"] = PanelTexts.Note(note.WordKey, isChinese).Replace("{name}", note.Name ?? "")
     };
 
     public static JsonArray OthersJson(IReadOnlyList<OtherRule> others, bool isChinese)
@@ -152,8 +156,8 @@ public static class PageData
 
         foreach (var builtIn in BuiltInPresets.All)
         {
-            var item = Presets.ToJson(builtIn.Preset with { Name = builtIn.Name(isChinese) });
-            item["desc"] = builtIn.Desc(isChinese);
+            var item = Presets.ToJson(builtIn.Preset with { Name = builtIn.Name.Pick(isChinese) });
+            item["desc"] = builtIn.Desc.Pick(isChinese);
             array.Add(item);
         }
 

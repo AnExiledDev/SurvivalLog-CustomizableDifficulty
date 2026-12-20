@@ -31,7 +31,7 @@ internal sealed class WorldTab
     {
         _isWanted = isWanted;
         _data = data;
-        _page = new WebPage(typeof(Plugin).Assembly, "CustomizableDifficulty.page.js", "window.__slcdtab", PageCommand.Prefix + "noscript", log) { Name = "difficulty tab" };
+        _page = new WebPage(typeof(Plugin).Assembly, "CustomizableDifficulty.page.js", "window.__slcdtab", PageCommand.Prefix + "noscript", log) { Name = "difficulty tab", Words = PanelTexts.TabWords.Script };
     }
 
     public void Tick()

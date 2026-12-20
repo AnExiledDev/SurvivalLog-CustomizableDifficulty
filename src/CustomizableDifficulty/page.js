@@ -18,7 +18,6 @@
   const doc = document;
   const GUID = 'com.dev.survivallog.customizabledifficulty';
   const TAB_ID = 'difficulty';
-  const TAB_TITLE = { en: 'Difficulty', zh: '难度' };
   const TYPES = [1, 2, 3, 4, 5, 6];
   // Self-Production, Prices and Power Load. Since 1.2.24510 the screen takes a level for them on any page.
   const EXTRA_TYPES = [8, 9, 10];
@@ -34,124 +33,9 @@
   const MAX_PRESETS = 50;
   const PREFIX = 'slmod|cdiff|';
 
-  const TEXT = {
-    en: {
-      tabDiff: 'DIFFICULTY', tabMods: 'OTHER MODS', deco: '// FINE-TUNE', changedN: '<b>{n}</b> CHANGED', onlyChanged: 'Changed only', close: 'CLOSE',
-      grpGame: "The game's presets", grpMod: 'More presets', grpYours: 'Yours', grpSave: 'Save these settings', yoursEmpty: 'Presets you save show up here.',
-      builtIn: 'BUILT IN', pmeta: '{v} values \u00b7 {r} mod settings', pmeta11: '{v} value \u00b7 {r} mod setting', pmeta10: '{v} value \u00b7 {r} mod settings', pmeta01: '{v} values \u00b7 {r} mod setting', pmetaNone: 'The levels only',
-      saveNote: 'Saves the six levels, every changed value and what you set for other mods.', replaceNote: 'You already have a preset with this name. Saving replaces it.',
-      saved: 'Saved "{name}".', updated: 'Updated "{name}" to these settings.', loaded: 'Loaded "{name}".', deleted: 'Deleted "{name}".', undo: 'Undo',
-      levelToast1: '{type} is now {level}. Its fine-tuned value went back to {level}.',
-      levelToast: '{type} is now {level}. The {n} values you changed under it went back to {level}.',
-      presetToast1: 'Picked "{name}". The fine-tuned value was cleared.',
-      presetToast: 'Picked "{name}". The {n} values you changed were reset.',
-      resetToast: 'Every value is back to its level.', sectionToast: '{type}: every value is back to {level}.',
-      intro: "<b>Pick a level for each setting, then drag a slider to change just that value.</b> The notches on a slider are the four levels. Click one to jump to it. Everything here is saved with this world.",
-      score: '<b>Your score</b> only comes from the six levels. Changing values doesn\'t change it.',
-      emptyBig: 'NOTHING CHANGED', emptyText: 'Every value matches its level.', emptyMods: 'Nothing from other mods is set for this world. Every mod uses its global setting.',
-      tuned: '{n} changed', resetSection: 'Reset section \u21ba', fineNote: 'Changed. {level} is {v}.', globalNote: 'Changed. Your global setting is {v}.', fromGlobal: 'From your global setting instead of {level}.', past: 'Past the four levels.',
-      hordeWarn: 'Hordes above x2 can lower the frame rate.', prepRestart: 'After a game over, the next run starts from 12 h instead of 10, so you get {t} h.',
-      follow: 'Follow level ({v})', wavesFollow: 'Follows the level: {v} at {level}.', milder: 'MILDER', harsher: 'HARSHER',
-      modsSub: '{n} settings \u00b7 {s} set for this world', modsSub1: '{n} setting \u00b7 {s} set for this world', worldOnly: 'This world only. Global is {g}.', globalChip: 'Global \u00b7 {g}', usesGlobal: 'Uses the global setting: {g}.',
-      tagMark: '\u25c6 {n} tuned', resetAll: 'Reset all', done: 'Done', rules: '{n} MOD SETTINGS', rules1: '{n} MOD SETTING',
-      tabIntro: '<b>Changes here take effect right away</b> and are saved with this world. The notches on a slider are the four levels. Click one to jump to it.',
-      levelsNote: 'Changing a level changes your score. Extra major horde waves depend on the {siege} level, and adaptive waves only come at {standard}.',
-      noLevels: 'This world has no difficulty levels, so only the values can be changed here.',
-      restartFunds: 'You get starting money when a run starts, so a change here takes effect after your next restart.',
-      restartPrep: 'The countdown that is running keeps its time. A change here takes effect after your next restart.',
-      extraTab: "This world's level for it was set when the world started and can't be changed here. The sliders here still work."
-    },
-    zh: {
-      tabDiff: '难度', tabMods: '其他模组', deco: '// 微调', changedN: '已改 <b>{n}</b> 项', onlyChanged: '只看已改', close: '关闭',
-      grpGame: '游戏预设', grpMod: '更多预设', grpYours: '我的预设', grpSave: '保存当前设置', yoursEmpty: '保存的预设会显示在这里，下次开新档时直接选用。',
-      builtIn: '内置', pmeta: '{v} 项数值 \u00b7 {r} 项模组设置', pmetaNone: '只有档位',
-      saveNote: '保存六个档位、所有改动的数值和你为其他模组设的值。', replaceNote: '已有同名的预设，保存会覆盖它。',
-      saved: '已保存「{name}」。', updated: '已把「{name}」更新为当前设置。', loaded: '已载入「{name}」。', deleted: '已删除「{name}」。', undo: '撤销',
-      levelToast1: '{type}已改为「{level}」，微调的数值已回到该档位。',
-      levelToast: '{type}已改为「{level}」，你改过的 {n} 项数值已回到该档位。',
-      presetToast1: '已选择「{name}」，微调的数值已清除。',
-      presetToast: '已选择「{name}」，你改过的 {n} 项数值已重置。',
-      resetToast: '所有数值已回到各自档位。', sectionToast: '{type}：所有数值已回到「{level}」。',
-      intro: '<b>先为每项设置选一个档位，再拖动滑块单独调整某个数值。</b>滑块上的刻度是四个档位，点一下就能跳过去。这里的设置都随这个存档保存。',
-      score: '<b>评分</b>只看六个档位，改数值不影响评分。',
-      emptyBig: '没有改动', emptyText: '所有数值都与档位一致。', emptyMods: '这个存档没有单独设置其他模组的选项，各模组都使用全局设置。',
-      tuned: '已改 {n} 项', resetSection: '重置本节 \u21ba', fineNote: '已改。「{level}」档为 {v}。', globalNote: '已改。全局设置为 {v}。', fromGlobal: '使用全局设置，而不是「{level}」档的数值。', past: '超出了四个档位。',
-      hordeWarn: '尸潮超过 x2 可能会降低帧率。', prepRestart: '游戏结束后，下一轮从 12 小时算起，而不是 10 小时，所以你会有 {t} 小时。',
-      follow: '跟随档位（{v}）', wavesFollow: '跟随档位：「{level}」为{v}。', milder: '更温和', harsher: '更恶劣',
-      modsSub: '{n} 项设置\u00b7 已设 {s} 项',worldOnly: '仅对这个存档生效。全局为 {g}。', globalChip: '全局 \u00b7 {g}', usesGlobal: '使用全局设置：{g}。',
-      tagMark: '\u25c6 已调 {n}', resetAll: '全部重置', done: '完成', rules: '已设 <b>{n}</b> 项模组设置',
-      tabIntro: '<b>这里的改动立刻生效</b>，并随这个存档保存。滑块上的刻度是四个档位，点一下就能跳过去。',
-      levelsNote: '改档位会改变评分。「大尸潮波次+1」取决于「{siege}」的档位，自适应尸潮只在「{standard}」档出现。',
-      noLevels: '这个存档没有难度档位，这里只能修改数值。',
-      restartFunds: '初始资金在每轮开始时发放，所以这里的改动要下次重开才生效。',
-      restartPrep: '正在进行的倒计时不变，这里的改动要下次重开才生效。',
-      extraTab: '这个存档这一项的档位在开局时就定了，这里不能改。这里的滑块照样生效。'
-    }
-  };
-
-  // One plain sentence per value, always against Standard, so a number never has to be read on its own.
-  // [more, less, same, at zero]
-  const SAY = {
-    StartingMoney: { en: ['{p}% more starting money than Standard.', '{p}% less starting money than Standard.', 'The same starting money as Standard.', 'No starting money at all.'],
-      zh: ['初始资金比标准多 {p}%。', '初始资金比标准少 {p}%。', '初始资金与标准相同。', '开局没有任何资金。'] },
-    HungerSpeed: { en: ['You get hungry {p}% faster than Standard.', 'You get hungry {p}% slower than Standard.', 'You get hungry as fast as Standard.', 'You never get hungry.'],
-      zh: ['饱腹下降比标准快 {p}%。', '饱腹下降比标准慢 {p}%。', '饱腹下降速度与标准相同。', '永远不会饿。'] },
-    HealthRegen: { en: ['Health comes back {p}% faster than Standard.', 'Health comes back {p}% slower than Standard.', 'Health comes back as fast as Standard.', 'Health never comes back on its own.'],
-      zh: ['生命自愈比标准快 {p}%。', '生命自愈比标准慢 {p}%。', '生命自愈速度与标准相同。', '生命不会自己恢复。'] },
-    HealthFromItems: { en: ['Items heal {p}% more than Standard.', 'Items heal {p}% less than Standard.', 'Items heal as much as Standard.', 'Items heal nothing.'],
-      zh: ['物品恢复的生命比标准多 {p}%。', '物品恢复的生命比标准少 {p}%。', '物品恢复的生命与标准相同。', '物品不再恢复生命。'] },
-    ZombieDamage: { en: ['Zombies hit {p}% harder than Standard.', 'Zombies do {p}% less damage than Standard.', 'Zombies hit as hard as Standard.', 'Zombies do no damage at all.'],
-      zh: ['丧尸伤害比标准高 {p}%。', '丧尸伤害比标准低 {p}%。', '丧尸伤害与标准相同。', '丧尸完全不造成伤害。'] },
-    HordeSize: { en: ['Hordes are {p}% bigger and tougher than Standard.', 'Hordes are {p}% smaller and weaker than Standard.', 'Hordes are the same as Standard.'],
-      zh: ['尸潮数量与血量比标准多 {p}%。', '尸潮数量与血量比标准少 {p}%。', '尸潮与标准相同。'] },
-    Crawlers: { en: ['{p}% more crawlers than Standard.', '{p}% fewer crawlers than Standard.', 'As many crawlers as Standard.'],
-      zh: ['爬行者比标准多 {p}%。', '爬行者比标准少 {p}%。', '爬行者数量与标准相同。'] },
-    ExplorationLoot: { en: ['{p}% more loot in exploration containers than Standard.', '{p}% less loot in exploration containers than Standard.', 'The same loot in containers as Standard.', 'Exploration containers are always empty.'],
-      zh: ['探索容器物资比标准多 {p}%。', '探索容器物资比标准少 {p}%。', '探索容器物资与标准相同。', '探索容器永远是空的。'] },
-    GroundLoot: { en: ['{p}% more loot on the ground than Standard.', '{p}% less loot on the ground than Standard.', 'The same loot on the ground as Standard.', 'There is never any loot on the ground.'],
-      zh: ['地面物资比标准多 {p}%。', '地面物资比标准少 {p}%。', '地面物资与标准相同。', '地上永远不会有物资。'] },
-    SeedChance: { en: ['Harvests give seeds {p}% more often than Standard.', 'Harvests give seeds {p}% less often than Standard.', 'Harvests give seeds as often as Standard.'],
-      zh: ['收获时获得种子的几率比标准高 {p}%。', '收获时获得种子的几率比标准低 {p}%。', '收获时获得种子的几率与标准相同。'] },
-    GrowthTime: { en: ['Crops take {p}% longer to grow than Standard.', 'Crops take {p}% less time to grow than Standard.', 'Crops take as long to grow as Standard.'],
-      zh: ['作物生长时间比标准长 {p}%。', '作物生长时间比标准短 {p}%。', '作物生长时间与标准相同。'] },
-    // The value weighs prey against an empty trap, so it says more or less often without a share.
-    TrapCatch: { en: ['Traps catch prey more often than Standard.', 'Traps catch prey less often than Standard.', 'Traps catch prey as often as Standard.'],
-      zh: ['陷阱捕到猎物比标准更频繁。', '陷阱捕到猎物比标准更少。', '陷阱捕到猎物的频率与标准相同。'] },
-    TrapInterval: { en: ['Traps take {p}% longer between catches than Standard.', 'Traps take {p}% less time between catches than Standard.', 'Traps take as long between catches as Standard.'],
-      zh: ['陷阱两次捕获的间隔比标准长 {p}%。', '陷阱两次捕获的间隔比标准短 {p}%。', '陷阱两次捕获的间隔与标准相同。'] },
-    CookTime: { en: ['Cooking takes {p}% longer than Standard.', 'Cooking takes {p}% less time than Standard.', 'Cooking takes as long as Standard.'],
-      zh: ['烹饪时间比标准长 {p}%。', '烹饪时间比标准短 {p}%。', '烹饪时间与标准相同。'] },
-    TradeValue: { en: ['Goods on trading post shelves cost {p}% more than Standard.', 'Goods on trading post shelves cost {p}% less than Standard.', 'Goods on trading post shelves cost the same as Standard.'],
-      zh: ['交易点货架上的货物比标准贵 {p}%。', '交易点货架上的货物比标准便宜 {p}%。', '交易点货架上的货物价格与标准相同。'] },
-    TradeDiscount: { en: ['Trading posts give {p}% bigger discounts than Standard.', 'Trading posts give {p}% smaller discounts than Standard.', 'Trading posts give the same discounts as Standard.', 'Trading posts give no discounts.'],
-      zh: ['交易点的让利比标准多 {p}%。', '交易点的让利比标准少 {p}%。', '交易点的让利与标准相同。', '交易点不再让利。'] },
-    Restock: { en: ['Trading post shelves restock {p}% more goods than Standard.', 'Trading post shelves restock {p}% fewer goods than Standard.', 'Trading post shelves restock as much as Standard.', 'Trading post shelves never restock.'],
-      zh: ['交易点货架补货比标准多 {p}%。', '交易点货架补货比标准少 {p}%。', '交易点货架补货与标准相同。', '交易点货架不再补货。'] },
-    PlanCost: { en: ['Plans cost {p}% more Planning Points than Standard.', 'Plans cost {p}% fewer Planning Points than Standard.', 'Plans cost as many Planning Points as Standard.', 'Plans cost no Planning Points.'],
-      zh: ['规划花费的信念点比标准多 {p}%。', '规划花费的信念点比标准少 {p}%。', '规划花费的信念点与标准相同。', '规划不花信念点。'] },
-    HomePower: { en: ['Furniture other than defenses uses {p}% more power than Standard.', 'Furniture other than defenses uses {p}% less power than Standard.', 'Furniture other than defenses uses as much power as Standard.'],
-      zh: ['防御设施以外的家具耗电比标准多 {p}%。', '防御设施以外的家具耗电比标准少 {p}%。', '防御设施以外的家具耗电与标准相同。'] },
-    DefensePower: { en: ['Defenses use {p}% more power than Standard.', 'Defenses use {p}% less power than Standard.', 'Defenses use as much power as Standard.'],
-      zh: ['防御设施耗电比标准多 {p}%。', '防御设施耗电比标准少 {p}%。', '防御设施耗电与标准相同。'] }
-  };
-
-  // The panel shows Prep Time as total hours and the weather values as two-way sliders, so their row names say that.
-  const LABEL = {
-    PrepHours: { en: 'Prep time', zh: '准备时间' },
-    HarsherWeather: { en: 'Weather turning harsher or milder', zh: '天气变恶劣或变温和' },
-    ClearWeather: { en: 'Bad weather clearing up', zh: '坏天气转晴' }
-  };
-  const knobLabel = knob => LABEL[knob.key] ? LABEL[knob.key][lang] : knob.name;
-
-  // A player's preset may not take a built-in name, in either language.
-  const BUILT_IN_NAMES = ['builder', 'scavenger', 'nightmare', '\u5b89\u5fc3\u5efa\u9020', '\u62fe\u8352\u6c42\u751f', '\u5669\u68a6'];
-
   const MOD_LOOK = { 'Game Rules': ['GR', '#3c5a2a'], 'Loot Restock': ['LR', '#5a3a1a'], 'Day Length': ['DL', '#30305a'] };
 
-  let lang = 'en';
-  let T = TEXT.en;
   let data = null;
-  let words = {};
   let knobs = [];
   let rules = [];
   let builtIn = [];
@@ -249,6 +133,9 @@
   }
 
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  // Every line the panel shows comes from the mod in the game's language (PanelTexts.cs), by name.
+  const hasWord = name => !!window.__slcdWords && has(window.__slcdWords, name);
+  const word = name => hasWord(name) ? window.__slcdWords[name] : name;
   const same = (a, b) => Math.abs(a - b) < 1e-6;
   const isExtraType = type => EXTRA_TYPES.indexOf(type) >= 0;
   const levelOf = type => isExtraType(type) ? lastExtra[type - EXTRA_TYPES[0]] : lastLevels[type - 1];
@@ -407,7 +294,7 @@
 
     if (cleared.length === 1) {
       const c = cleared[0];
-      toast(fill(c.n === 1 ? T.levelToast1 : T.levelToast, { type: typeName(c.type), level: levelName(c.type, levelOf(c.type)), n: c.n }), () => restore(before));
+      toast(fill(c.n === 1 ? word('levelToast1') : word('levelToast'), { type: typeName(c.type), level: levelName(c.type, levelOf(c.type)), n: c.n }), () => restore(before));
     }
 
     changed();
@@ -460,7 +347,7 @@
   const shownMax = knob => toShown(knob, knob.max);
 
   function parseShown(knob, text) {
-    let n = Number(String(text).replace(/[x\u00d7h%+\s小时]/gi, ''));
+    let n = Number(String(text).replace(/[xh%+\s]|[^\x00-\x7f]/gi, ''));
 
     if (!isFinite(n) || String(text).trim() === '') return null;
     if (knob.key === 'HarsherWeather' || knob.key === 'ClearWeather') n = n / 100;
@@ -472,50 +359,36 @@
     return Math.round(Math.round(v / knob.step) * knob.step * 10000) / 10000;
   }
 
+  // What a value means against Standard. Most read as a percent more or less (<key>.more and .less); Prep Time reads
+  // as total hours, and Morale, dish quality and the weather chances as the amount itself.
   function sayValue(knob, v) {
-    const zh = lang === 'zh';
+    const key = knob.key;
 
-    if (knob.key === 'PrepHours') return { text: fill(zh ? '灾难前有 {t} 小时准备（标准为 10 小时）。' : '{t} h to get ready before the disaster (Standard: 10 h).', { t: trim(prepTotal(v)) }) };
-    if (knob.key === 'Morale') {
-      if (same(v, 0)) return { text: zh ? '心态与标准相同。' : 'Morale settles where it does on Standard.' };
+    if (key === 'PrepHours') return { text: fill(word('PrepHours.total'), { t: trim(prepTotal(v)) }) };
+    if (key === 'Morale' || key === 'DishQuality' || key === 'HarsherWeather' || key === 'ClearWeather') {
+      if (same(v, 0)) return { text: word(key + '.same') };
 
-      return { text: fill(zh ? (v > 0 ? '心态会稳定在比标准高 {p} 点的位置。' : '心态会稳定在比标准低 {p} 点的位置。') : (v > 0 ? 'Morale settles {p} points higher than Standard.' : 'Morale settles {p} points lower than Standard.'), { p: trim(Math.abs(v)) }) };
+      const isChance = key === 'HarsherWeather' || key === 'ClearWeather';
+      const p = isChance ? Math.round(Math.abs(v) * 100) : trim(Math.abs(v));
+
+      return { text: fill(word(key + (v > 0 ? '.more' : '.less')), { p }) };
     }
 
-    if (knob.key === 'HarsherWeather') {
-      if (same(v, 0)) return { text: zh ? '天气不会每天额外变恶劣或变温和。' : 'No daily chance of the weather turning harsher or milder.' };
-
-      return { text: fill(zh ? (v > 0 ? '每天有 {p}% 的几率天气变得更恶劣一级。' : '每天有 {p}% 的几率天气变得更温和一级。') : (v > 0 ? 'Each day there is a {p}% chance the weather turns one step harsher.' : 'Each day there is a {p}% chance the weather turns one step milder.'), { p: Math.round(Math.abs(v) * 100) }) };
-    }
-
-    if (knob.key === 'DishQuality') {
-      if (same(v, 0)) return { text: zh ? '料理品质与标准相同。' : 'Dishes come out at the same quality as Standard.' };
-
-      return { text: fill(zh ? (v > 0 ? '料理品质比标准高 {p} 点。' : '料理品质比标准低 {p} 点。') : (v > 0 ? 'Dishes come out {p} quality points higher than Standard.' : 'Dishes come out {p} quality points lower than Standard.'), { p: trim(Math.abs(v)) }) };
-    }
-
-    if (knob.key === 'ClearWeather') {
-      if (same(v, 0)) return { text: zh ? '坏天气没有每天转晴的几率。' : 'Bad weather has no daily chance to clear up.' };
-
-      return { text: fill(zh ? '每天有 {p}% 的几率坏天气转晴。' : 'Each day there is a {p}% chance bad weather clears up.', { p: Math.round(v * 100) }) };
-    }
-
-    const lines = SAY[knob.key][lang];
     const standard = knob.levels[STANDARD - 1];
 
-    if (same(v, 0) && lines[3]) return { text: lines[3], warn: knob.key.indexOf('Loot') >= 0 };
+    if (same(v, 0) && hasWord(key + '.zero')) return { text: word(key + '.zero'), warn: key.indexOf('Loot') >= 0 };
 
     const p = Math.round(Math.abs(v / standard - 1) * 100);
 
-    if (p === 0) return { text: lines[2] };
+    if (p === 0) return { text: word(key + '.same') };
 
-    return { text: fill(v > standard ? lines[0] : lines[1], { p }) };
+    return { text: fill(word(key + (v > standard ? '.more' : '.less')), { p }) };
   }
 
   function fineNote(knob) {
-    if (hasGlobal(knob)) return fill(T.globalNote, { v: fmt(knob, base(knob)) });
+    if (hasGlobal(knob)) return fill(word('globalNote'), { v: fmt(knob, base(knob)) });
 
-    return fill(T.fineNote, { level: levelName(knob.type, levelOf(knob.type)), v: fmt(knob, base(knob)) });
+    return fill(word('fineNote'), { level: levelName(knob.type, levelOf(knob.type)), v: fmt(knob, base(knob)) });
   }
 
   function notesFor(knob, v) {
@@ -524,10 +397,10 @@
     const hi = Math.max.apply(null, knob.levels);
 
     if (has(set, knob.key)) notes.push({ cls: 'note', text: fineNote(knob) });
-    else if (hasGlobal(knob)) notes.push({ cls: 'note', text: fill(T.fromGlobal, { level: levelName(knob.type, levelOf(knob.type)) }) });
-    if (knob.key === 'HordeSize' && v > 2) notes.push({ cls: 'warn', text: T.hordeWarn });
-    if ((v < lo - 1e-6 || v > hi + 1e-6) && !(knob.key === 'HordeSize' && v > 2)) notes.push({ cls: 'dim', text: T.past });
-    if (knob.key === 'PrepHours') notes.push({ cls: 'dim', text: fill(T.prepRestart, { t: trim(Math.max(0.5, PREP_RESTART_BASE + v)) }) });
+    else if (hasGlobal(knob)) notes.push({ cls: 'note', text: fill(word('fromGlobal'), { level: levelName(knob.type, levelOf(knob.type)) }) });
+    if (knob.key === 'HordeSize' && v > 2) notes.push({ cls: 'warn', text: word('hordeWarn') });
+    if ((v < lo - 1e-6 || v > hi + 1e-6) && !(knob.key === 'HordeSize' && v > 2)) notes.push({ cls: 'dim', text: word('past') });
+    if (knob.key === 'PrepHours') notes.push({ cls: 'dim', text: fill(word('prepRestart'), { t: trim(Math.max(0.5, PREP_RESTART_BASE + v)) }) });
 
     return notes;
   }
@@ -569,15 +442,15 @@
     ui.root.innerHTML = '<div class="win">'
       + '<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>'
       + '<div class="hd"><div class="hd-tabs">'
-      + '<div class="hd-title' + (view.tab === 'diff' ? ' on' : '') + '" data-act="tab" data-tab="diff">' + T.tabDiff + (nValues ? ' <i>' + nValues + '</i>' : '') + '</div>'
-      + (rules.length ? '<div class="hd-title' + (view.tab === 'mods' ? ' on' : '') + '" data-act="tab" data-tab="mods">' + T.tabMods + (nRules ? ' <i>' + nRules + '</i>' : '') + '</div>' : '')
-      + '</div><div class="hd-deco"><span>' + T.deco + '</span><span>' + fill(T.changedN, { n: nValues }) + '</span>' + (nRules ? '<span>' + fill(nRules === 1 && T.rules1 ? T.rules1 : T.rules, { n: nRules }) + '</span>' : '') + '</div><div class="hd-sp"></div>'
-      + '<span class="chip' + (view.onlyChanged ? ' on' : '') + '" data-act="only">' + T.onlyChanged + '</span>'
-      + (isWorld ? '' : '<div class="hint-k"><span class="kbd">ESC</span> ' + T.close + '</div><div class="close-btn" data-act="close">&#x2715;</div>') + '</div>'
+      + '<div class="hd-title' + (view.tab === 'diff' ? ' on' : '') + '" data-act="tab" data-tab="diff">' + word('tabDiff') + (nValues ? ' <i>' + nValues + '</i>' : '') + '</div>'
+      + (rules.length ? '<div class="hd-title' + (view.tab === 'mods' ? ' on' : '') + '" data-act="tab" data-tab="mods">' + word('tabMods') + (nRules ? ' <i>' + nRules + '</i>' : '') + '</div>' : '')
+      + '</div><div class="hd-deco"><span>' + word('deco') + '</span><span>' + fill(word('changedN'), { n: nValues }) + '</span>' + (nRules ? '<span>' + fill(nRules === 1 ? word('rules1') : word('rules'), { n: nRules }) + '</span>' : '') + '</div><div class="hd-sp"></div>'
+      + '<span class="chip' + (view.onlyChanged ? ' on' : '') + '" data-act="only">' + word('onlyChanged') + '</span>'
+      + (isWorld ? '' : '<div class="hint-k"><span class="kbd">ESC</span> ' + word('close') + '</div><div class="close-btn" data-act="close">&#x2715;</div>') + '</div>'
       + '<div class="bd"><div class="rail"><div class="list">' + (view.tab === 'diff' ? presetRail() : modRail()) + '</div>' + (view.tab === 'diff' ? saveBox() + pasteBox() : '') + '</div>'
       + '<div class="pane" data-tab="' + view.tab + '">' + (view.tab === 'diff' ? diffPane() : modsPane()) + '</div></div>'
-      + '<div class="ft"><div class="status-dot' + (nValues ? ' warn' : '') + '"></div><div class="ft-t"><span>' + T.score + '</span></div>'
-      + '<div class="ft-acts"><span class="key-btn' + (nValues || nRules ? '' : ' dim') + '" data-act="reset-all">' + T.resetAll + '</span>' + (isWorld ? '' : '<span class="key-btn primary" data-act="close">' + T.done + '</span>') + '</div></div>'
+      + '<div class="ft"><div class="status-dot' + (nValues ? ' warn' : '') + '"></div><div class="ft-t"><span>' + word('score') + '</span></div>'
+      + '<div class="ft-acts"><span class="key-btn' + (nValues || nRules ? '' : ' dim') + '" data-act="reset-all">' + word('resetAll') + '</span>' + (isWorld ? '' : '<span class="key-btn primary" data-act="close">' + word('done') + '</span>') + '</div></div>'
       + (view.toast ? toastHtml(newToast ? 'toast new' : 'toast') : '')
       + '</div>';
 
@@ -593,7 +466,7 @@
   }
 
   function toastHtml(cls) {
-    return '<div class="' + cls + '"><span>' + esc(view.toast.text) + '</span>' + (view.toast.undo ? '<span class="' + (cls.indexOf('toast ') === 0 || cls === 'toast' ? 'key-btn' : 'undo') + '" data-act="undo">' + T.undo + '</span>' : '') + '</div>';
+    return '<div class="' + cls + '"><span>' + esc(view.toast.text) + '</span>' + (view.toast.undo ? '<span class="' + (cls.indexOf('toast ') === 0 || cls === 'toast' ? 'key-btn' : 'undo') + '" data-act="undo">' + word('undo') + '</span>' : '') + '</div>';
   }
 
   function bars(levels) {
@@ -638,22 +511,22 @@
   // The player's own presets come first: the list scrolls, and the one just saved should be in sight.
   function presetRail() {
     const games = gamePresets();
-    let out = '<div class="grp">' + T.grpYours + '</div>';
+    let out = '<div class="grp">' + word('grpYours') + '</div>';
 
-    if (!yours.length) out += '<div class="rail-empty">' + T.yoursEmpty + '</div>';
+    if (!yours.length) out += '<div class="rail-empty">' + word('yoursEmpty') + '</div>';
 
     yours.forEach(p => {
       const nr = p.rules ? Object.keys(p.rules).length : 0;
       const nv = changedIn(p);
-      const form = T['pmeta' + (nv === 1 ? 1 : 0) + (nr === 1 ? 1 : 0)] || T.pmeta;
-      const meta = nv || nr ? fill(form, { v: nv, r: nr }) : T.pmetaNone;
+      const form = nv === 1 ? (nr === 1 ? word('pmeta11') : word('pmeta10')) : (nr === 1 ? word('pmeta01') : word('pmeta'));
+      const meta = nv || nr ? fill(form, { v: nv, r: nr }) : word('pmetaNone');
       out += '<div class="pc' + (matches(p) ? ' sel' : '') + '" data-act="load" data-id="' + esc(p.id) + '">' + bars(p.levels)
         + '<div><div class="pname">' + esc(p.name) + '</div><div class="pmeta">' + esc(meta) + '</div></div>'
-        + '<span class="pacts">' + (sameAsNow(p) ? '' : '<span class="pcopy" data-act="update" data-id="' + esc(p.id) + '">' + esc(words.update) + '</span>') + (data.shareCodes ? '<span class="pcopy" data-act="copy" data-id="' + esc(p.id) + '">' + esc(words.copyCode) + '</span>' : '')
-        + '<span class="pdel" data-act="delete" data-id="' + esc(p.id) + '" title="' + esc(words['delete']) + '">&#x2715;</span></span></div>';
+        + '<span class="pacts">' + (sameAsNow(p) ? '' : '<span class="pcopy" data-act="update" data-id="' + esc(p.id) + '">' + esc(word('update')) + '</span>') + (data.shareCodes ? '<span class="pcopy" data-act="copy" data-id="' + esc(p.id) + '">' + esc(word('copyCode')) + '</span>' : '')
+        + '<span class="pdel" data-act="delete" data-id="' + esc(p.id) + '" title="' + esc(word('delete')) + '">&#x2715;</span></span></div>';
     });
 
-    if (games.length) out += '<div class="grp">' + T.grpGame + '</div>';
+    if (games.length) out += '<div class="grp">' + word('grpGame') + '</div>';
 
     games.forEach(g => {
       const on = g.levels.every((l, i) => l === lastLevels[i]) && countValues() === 0;
@@ -661,12 +534,12 @@
         + '<div><div class="pname">' + esc(g.name) + '</div><div class="psub clip">' + esc(g.desc) + '</div></div><span></span></div>';
     });
 
-    out += '<div class="grp">' + T.grpMod + '</div>';
+    out += '<div class="grp">' + word('grpMod') + '</div>';
 
     builtIn.forEach(b => {
       out += '<div class="pc' + (matches(b) ? ' sel' : '') + '" data-act="load" data-id="' + b.id + '">' + bars(b.levels)
         + '<div><div class="pname">' + esc(b.name) + '</div><div class="psub">' + esc(b.desc) + '</div></div>'
-        + '<span class="pip bi">' + T.builtIn + '</span></div>';
+        + '<span class="pip bi">' + word('builtIn') + '</span></div>';
     });
 
     return out;
@@ -675,23 +548,23 @@
   function saveState() {
     const name = view.saveName.trim();
 
-    if (!name) return { ok: false, cls: '', text: T.saveNote };
-    if (BUILT_IN_NAMES.indexOf(name.toLowerCase()) >= 0) return { ok: false, cls: 'warn', text: words.nameTaken };
+    if (!name) return { ok: false, cls: '', text: word('saveNote') };
+    if ((data.builtInNames || []).indexOf(name.toLowerCase()) >= 0) return { ok: false, cls: 'warn', text: word('nameTaken') };
 
     const exists = yours.some(p => p.name.toLowerCase() === name.toLowerCase());
 
-    if (!exists && yours.length >= MAX_PRESETS) return { ok: false, cls: 'warn', text: words.full };
-    if (exists) return { ok: true, cls: 'note', text: T.replaceNote };
+    if (!exists && yours.length >= MAX_PRESETS) return { ok: false, cls: 'warn', text: word('full') };
+    if (exists) return { ok: true, cls: 'note', text: word('replaceNote') };
 
-    return { ok: true, cls: '', text: T.saveNote };
+    return { ok: true, cls: '', text: word('saveNote') };
   }
 
   function saveBox() {
     const s = saveState();
 
-    return '<div class="save"><div class="grp" style="padding-left:0;padding-right:0">' + T.grpSave + '</div>'
-      + '<div class="save-row"><input class="txt" data-act="save-name" maxlength="40" placeholder="' + esc(words.namePlaceholder) + '" value="' + esc(view.saveName) + '">'
-      + '<span class="key-btn primary' + (s.ok ? '' : ' dim') + '" data-act="save">' + esc(words.save) + '</span></div>'
+    return '<div class="save"><div class="grp" style="padding-left:0;padding-right:0">' + word('grpSave') + '</div>'
+      + '<div class="save-row"><input class="txt" data-act="save-name" maxlength="40" placeholder="' + esc(word('namePlaceholder')) + '" value="' + esc(view.saveName) + '">'
+      + '<span class="key-btn primary' + (s.ok ? '' : ' dim') + '" data-act="save">' + esc(word('save')) + '</span></div>'
       + '<div class="save-note ' + s.cls + '">' + esc(s.text) + '</div></div>';
   }
 
@@ -701,9 +574,9 @@
 
     const note = view.pasteNote;
 
-    return '<div class="save paste"><div class="grp" style="padding-left:0;padding-right:0">' + esc(words.pasteCode) + '</div>'
-      + '<div class="save-row"><textarea class="txt code" data-act="paste-text" rows="3" spellcheck="false" placeholder="' + esc(words.pastePlaceholder) + '">' + esc(view.pasteText) + '</textarea>'
-      + '<span class="key-btn primary" data-act="paste-add">' + esc(words.add) + '</span></div>'
+    return '<div class="save paste"><div class="grp" style="padding-left:0;padding-right:0">' + esc(word('pasteCode')) + '</div>'
+      + '<div class="save-row"><textarea class="txt code" data-act="paste-text" rows="3" spellcheck="false" placeholder="' + esc(word('pastePlaceholder')) + '">' + esc(view.pasteText) + '</textarea>'
+      + '<span class="key-btn primary" data-act="paste-add">' + esc(word('add')) + '</span></div>'
       + (note ? '<div class="save-note paste-note ' + note.cls + '">' + esc(note.text) + '</div>' : '') + '</div>';
   }
 
@@ -711,7 +584,7 @@
     let out = '';
     let shown = 0;
 
-    if (!view.onlyChanged) out += '<div class="notice"><span class="ico">i</span><div>' + (isWorld ? worldIntro() : T.intro) + '</div></div>';
+    if (!view.onlyChanged) out += '<div class="notice"><span class="ico">i</span><div>' + (isWorld ? worldIntro() : word('intro')) + '</div></div>';
 
     out += '<div class="sets">';
 
@@ -727,7 +600,7 @@
 
     out += '</div>';
 
-    if (!shown) return '<div class="empty"><div class="big">' + T.emptyBig + '</div>' + T.emptyText + '</div>';
+    if (!shown) return '<div class="empty"><div class="big">' + word('emptyBig') + '</div>' + word('emptyText') + '</div>';
 
     return out;
   }
@@ -744,24 +617,24 @@
 
     return '<div class="sec" id="cdx-sec-' + type + '"><div class="sec-hd"><div class="sec-t">' + esc(typeName(type)) + '</div>' + (canPick ? '<div class="seg lv">' + seg + '</div>' : '') + '</div>'
       + '<div class="sec-sub">' + (hasLevels ? '<span>' + esc(levelName(type, level)) + ': ' + esc(desc) + '</span>' : '')
-      + (n ? '<span class="tuned">' + fill(T.tuned, { n }) + '</span><span class="link" data-act="reset-type" data-type="' + type + '">' + T.resetSection + '</span>' : '') + '</div>'
+      + (n ? '<span class="tuned">' + fill(word('tuned'), { n }) + '</span><span class="link" data-act="reset-type" data-type="' + type + '">' + word('resetSection') + '</span>' : '') + '</div>'
       + restartNote(type) + (isExtra && !canPick ? extraNote() : '') + list.map(knobRow).join('') + (showWaves ? wavesRow() : '') + '</div>';
   }
 
   // Why Self-Production, Prices and Power Load have no level to pick in the tab.
   function extraNote() {
-    return '<div class="sec-sub"><span class="restart">' + esc(T.extraTab) + '</span></div>';
+    return '<div class="sec-sub"><span class="restart">' + esc(word('extraTab')) + '</span></div>';
   }
 
   // In the tab: what the world being played takes now, and what waits for the next restart.
   function worldIntro() {
-    const levels = worldLevels ? fill(T.levelsNote, { siege: esc(typeName(SIEGE_TYPE)), standard: esc(levelName(SIEGE_TYPE, STANDARD)) }) : T.noLevels;
+    const levels = worldLevels ? fill(word('levelsNote'), { siege: esc(typeName(SIEGE_TYPE)), standard: esc(levelName(SIEGE_TYPE, STANDARD)) }) : word('noLevels');
 
-    return T.tabIntro + '<br>' + levels;
+    return word('tabIntro') + '<br>' + levels;
   }
 
   function restartNote(type) {
-    const text = !isWorld ? '' : type === FUNDS_TYPE ? T.restartFunds : type === PREP_TYPE ? T.restartPrep : '';
+    const text = !isWorld ? '' : type === FUNDS_TYPE ? word('restartFunds') : type === PREP_TYPE ? word('restartPrep') : '';
 
     return text ? '<div class="sec-sub"><span class="restart">' + esc(text) + '</span></div>' : '';
   }
@@ -773,7 +646,7 @@
     const notes = notesFor(knob, v);
 
     return '<div class="row' + (chg ? ' chg' : '') + '" data-key="' + knob.key + '">'
-      + '<div><div class="lab">' + esc(knobLabel(knob)) + '</div>'
+      + '<div><div class="lab">' + esc(knob.name) + '</div>'
       + '<div class="hint say' + (said.warn ? ' warn' : '') + '">' + esc(said.text) + '</div>'
       + notes.map(x => '<div class="hint ' + x.cls + '">' + esc(x.text) + '</div>').join('') + '</div>'
       + '<div class="ctl">' + slider(knob, v) + '<input class="num' + (view.bad[knob.key] ? ' bad' : '') + '" data-act="num" data-key="' + knob.key + '" value="' + esc(view.bad[knob.key] || fmt(knob, v)) + '"></div>'
@@ -825,7 +698,7 @@
       return '<span class="notch' + (g.levels.indexOf(level) >= 0 ? ' cur' : '') + edge + '" data-v="' + g.v + '"'
         + ' data-cur="' + esc(levelName(knob.type, level)) + '" data-l="' + esc(names + ': ' + fmt(knob, g.v)) + '" style="left:' + at(p) + '"></span>';
     }).join('');
-    const ends = knob.key === 'HarsherWeather' ? '<div class="ends"><span>' + T.milder + '</span><span>' + T.harsher + '</span></div>' : '';
+    const ends = knob.key === 'HarsherWeather' ? '<div class="ends"><span>' + word('milder') + '</span><span>' + word('harsher') + '</span></div>' : '';
 
     return '<div class="slider">' + ends + '<div class="track"><span class="fill" style="' + fillStyle(knob, v) + '"></span>' + hotZone(knob) + '</div>'
       + '<input type="range" data-act="slide" data-key="' + knob.key + '" min="' + shownMin(knob) + '" max="' + shownMax(knob) + '" step="' + knob.step + '" value="' + toShown(knob, v) + '">' + notches + '</div>';
@@ -833,12 +706,12 @@
 
   function wavesRow() {
         const level = levelOf(4);
-    const follow = wavesAt(level) ? words.on : words.off;
-    const opts = [[null, fill(T.follow, { v: follow })], [true, words.on], [false, words.off]];
+    const follow = wavesAt(level) ? word('on') : word('off');
+    const opts = [[null, fill(word('follow'), { v: follow })], [true, word('on')], [false, word('off')]];
     const seg = opts.map(o => '<span class="' + (o[0] === waves ? 'on' : '') + '" data-act="waves" data-v="' + o[0] + '">' + esc(o[1]) + '</span>').join('');
-    const hint = waves === null ? fill(T.wavesFollow, { v: follow, level: levelName(4, level) }) : fill(T.fineNote, { level: levelName(4, level), v: follow });
+    const hint = waves === null ? fill(word('wavesFollow'), { v: follow, level: levelName(4, level) }) : fill(word('fineNote'), { level: levelName(4, level), v: follow });
 
-    return '<div class="row' + (waves !== null ? ' chg' : '') + '"><div><div class="lab">' + esc(words.extraWaves) + '</div><div class="hint ' + (waves !== null ? 'note' : 'say') + '">' + esc(hint) + '</div></div>'
+    return '<div class="row' + (waves !== null ? ' chg' : '') + '"><div><div class="lab">' + esc(word('extraWaves')) + '</div><div class="hint ' + (waves !== null ? 'note' : 'say') + '">' + esc(hint) + '</div></div>'
       + '<div class="ctl"><div class="seg">' + seg + '</div></div><div class="reset" data-act="waves" data-v="null">&#x21BA;</div></div>';
   }
 
@@ -849,14 +722,14 @@
   }
 
   function modRail() {
-    let out = '<div class="grp">' + T.tabMods + '</div>';
+    let out = '<div class="grp">' + word('tabMods') + '</div>';
 
     modNames().forEach(m => {
       const list = rules.filter(r => r.mod === m);
       const nSet = list.filter(r => has(others, r.id)).length;
       const look = MOD_LOOK[m] || [m.slice(0, 2).toUpperCase(), '#444'];
       out += '<div class="mod' + (m === view.mod ? ' sel' : '') + '" data-act="mod" data-mod="' + esc(m) + '"><div class="mono" style="background:' + look[1] + '">' + look[0] + '</div>'
-        + '<div><div class="mname">' + esc(m) + '</div><div class="msub">' + fill(list.length === 1 && T.modsSub1 ? T.modsSub1 : T.modsSub, { n: list.length, s: nSet }) + '</div></div>'
+        + '<div><div class="mname">' + esc(m) + '</div><div class="msub">' + fill(list.length === 1 ? word('modsSub1') : word('modsSub'), { n: list.length, s: nSet }) + '</div></div>'
         + (nSet ? '<span class="pip chg">' + nSet + '</span>' : '') + '</div>';
     });
 
@@ -866,7 +739,7 @@
   const labelOf = key => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ ([A-Z])(?=[a-z])/g, (m, c) => ' ' + c.toLowerCase());
 
   function globalText(rule) {
-    if (rule.kind === 'bool') return rule.global === 'true' ? words.on : words.off;
+    if (rule.kind === 'bool') return rule.global === 'true' ? word('on') : word('off');
 
     return rule.global;
   }
@@ -877,9 +750,9 @@
   function modsPane() {
     const list = rules.filter(r => r.mod === view.mod && (!view.onlyChanged || has(others, r.id)));
 
-    if (!list.length) return '<div class="empty"><div class="big">' + T.emptyBig + '</div>' + T.emptyMods + '</div>';
+    if (!list.length) return '<div class="empty"><div class="big">' + word('emptyBig') + '</div>' + word('emptyMods') + '</div>';
 
-    let out = view.onlyChanged ? '' : '<div class="notice"><span class="ico">i</span><div>' + esc(words.otherHint) + '</div></div>';
+    let out = view.onlyChanged ? '' : '<div class="notice"><span class="ico">i</span><div>' + esc(word('otherHint')) + '</div></div>';
     let sectionName = '';
 
     out += '<div class="sets">';
@@ -899,17 +772,17 @@
     const isSet = has(others, rule.id);
     const g = globalText(rule);
     const bad = view.bad[rule.id];
-    const note = bad ? '<div class="hint warn">' + esc(words.badNumber) + '</div>' : '<div class="hint ' + (isSet ? 'note' : 'dim') + '">' + esc(isSet ? fill(T.worldOnly, { g }) : fill(T.usesGlobal, { g })) + '</div>';
+    const note = bad ? '<div class="hint warn">' + esc(word('badNumber')) + '</div>' : '<div class="hint ' + (isSet ? 'note' : 'dim') + '">' + esc(isSet ? fill(word('worldOnly'), { g }) : fill(word('usesGlobal'), { g })) + '</div>';
     let ctl;
     let chip = '';
 
     if (rule.kind === 'bool' || rule.kind === 'choice') {
-      const opts = [['', words.global + ' (' + g + ')']].concat(rule.kind === 'bool' ? [['true', words.on], ['false', words.off]] : (rule.choices || []).map(c => [c, c]));
+      const opts = [['', word('global') + ' (' + g + ')']].concat(rule.kind === 'bool' ? [['true', word('on')], ['false', word('off')]] : (rule.choices || []).map(c => [c, c]));
       ctl = '<div class="seg">' + opts.map(o => '<span class="' + ((isSet ? others[rule.id] : '') === o[0] ? 'on' : '') + '" data-act="rule" data-id="' + esc(rule.id) + '" data-v="' + o[0] + '">' + esc(o[1]) + '</span>').join('') + '</div>';
     } else {
       const value = isSet ? Number(others[rule.id]) : Number(rule.global);
       const ranged = rule.min !== null && rule.max !== null;
-      chip = '<span class="chip' + (isSet ? '' : ' on') + '" data-act="rule" data-id="' + esc(rule.id) + '" data-v="">' + esc(fill(T.globalChip, { g })) + '</span>';
+      chip = '<span class="chip' + (isSet ? '' : ' on') + '" data-act="rule" data-id="' + esc(rule.id) + '" data-v="">' + esc(fill(word('globalChip'), { g })) + '</span>';
       ctl = (ranged ? ruleSlider(rule, value) : '')
         + '<input class="num' + (bad ? ' bad' : '') + '" data-act="rule-num" data-id="' + esc(rule.id) + '" placeholder="' + esc(rule.global) + '" value="' + esc(bad || (isSet ? others[rule.id] : '')) + '">';
     }
@@ -945,7 +818,7 @@
     const global = Number(rule.global);
     const inRange = isFinite(global) && global >= rule.min && global <= rule.max;
     const g = ruleAt(rule, global);
-    const mark = inRange ? '<span class="notch cur' + (g < 0.1 ? ' lo' : g > 0.9 ? ' hi' : '') + '" style="left:' + at(g) + '" data-cur="' + esc(words.global) + '"></span>' : '';
+    const mark = inRange ? '<span class="notch cur' + (g < 0.1 ? ' lo' : g > 0.9 ? ' hi' : '') + '" style="left:' + at(g) + '" data-cur="' + esc(word('global')) + '"></span>' : '';
 
     return '<div class="slider"><div class="track"><span class="fill" style="left:0;width:' + at(ruleAt(rule, value)) + '"></span></div>' + mark
       + '<input type="range" data-act="rule-slide" data-id="' + esc(rule.id) + '" min="0" max="' + SLIDE + '" step="1" value="' + Math.round(ruleAt(rule, value) * SLIDE) + '"></div>';
@@ -960,7 +833,7 @@
 
     const n = countValues() + countRules();
     ui.open.classList.toggle('on', n > 0);
-    ui.open.querySelector('.t').textContent = words.open;
+    ui.open.querySelector('.t').textContent = word('open');
     ui.open.querySelector('.n').textContent = n;
 
     const tags = doc.querySelector('.ds-tags');
@@ -989,7 +862,7 @@
       }
 
       mark.dataset.type = t;
-      mark.textContent = fill(T.tagMark, { n });
+      mark.textContent = fill(word('tagMark'), { n });
     });
 
     let screenToast = doc.querySelector('.cdx-screen-toast');
@@ -1117,7 +990,7 @@
   function resetType(type) {
     const before = snapshot();
     clearType(type);
-    toast(fill(T.sectionToast, { type: typeName(type), level: levelName(type, levelOf(type)) }), () => restore(before));
+    toast(fill(word('sectionToast'), { type: typeName(type), level: levelName(type, levelOf(type)) }), () => restore(before));
     changed();
   }
 
@@ -1127,7 +1000,7 @@
     waves = null;
     others = {};
     pending = null;
-    toast(T.resetToast, () => restore(before));
+    toast(word('resetToast'), () => restore(before));
     changed();
   }
 
@@ -1183,7 +1056,7 @@
     if (p.rules) others = knownRules(p.rules);
     if (id.indexOf('u:') === 0) view.saveName = p.name;
 
-    toast(fill(T.loaded, { name: p.name }), () => restore(before));
+    toast(fill(word('loaded'), { name: p.name }), () => restore(before));
     startPending({ levels: p.levels, values: p.values, waves: p.extraWaves });
     changed();
   }
@@ -1198,7 +1071,7 @@
     set = {};
     waves = null;
     pending = null;
-    toast(fill(T.loaded, { name: g.name }), () => restore(before));
+    toast(fill(word('loaded'), { name: g.name }), () => restore(before));
 
     if (isWorld) startPending({ levels: g.levels });
     else gameCore.UnitySendEvent('SELECT_PRESET', { index: g.presetId });
@@ -1221,7 +1094,7 @@
     send('save', JSON.stringify({ name, levels: preset.levels, values: preset.values, extraWaves: waves === null ? undefined : waves, rules: preset.rules }));
     view.saveName = '';
     view.railToTop = true;
-    toast(fill(T.saved, { name }), null);
+    toast(fill(word('saved'), { name }), null);
     changed();
   }
 
@@ -1237,7 +1110,7 @@
 
     yours[i] = preset;
     write(preset);
-    toast(fill(T.updated, { name: old.name }), () => {
+    toast(fill(word('updated'), { name: old.name }), () => {
       const at = yours.findIndex(p => p.id === id);
 
       if (at >= 0) yours[at] = old;
@@ -1254,7 +1127,7 @@
 
     const gone = yours.splice(i, 1)[0];
     send('delete', gone.name);
-    toast(fill(T.deleted, { name: gone.name }), () => {
+    toast(fill(word('deleted'), { name: gone.name }), () => {
       yours.splice(i, 0, gone);
       send('save', JSON.stringify({ name: gone.name, levels: gone.levels, values: gone.values, extraWaves: gone.extraWaves === null ? undefined : gone.extraWaves, rules: gone.rules }));
     });
@@ -1528,7 +1401,7 @@
     set = {};
     waves = null;
     pending = null;
-    toast(fill(n === 1 ? T.presetToast1 : T.presetToast, { name: screen.presets[index].name, n }), () => restore(before));
+    toast(fill(n === 1 ? word('presetToast1') : word('presetToast'), { name: screen.presets[index].name, n }), () => restore(before));
     sendValues();
     refreshScreen();
   }
@@ -1855,7 +1728,7 @@
 
     if (!Array.isArray(window.__modmanagerTabs)) window.__modmanagerTabs = [];
 
-    window.__modmanagerTabs.push({ guid: GUID, id: TAB_ID, title: TAB_TITLE, show: showTab, hide() {}, escape() { return false; } });
+    window.__modmanagerTabs.push({ guid: GUID, id: TAB_ID, title: data.title, show: showTab, hide() {}, escape() { return false; } });
     isTabListed = true;
     tellModManager();
   }
@@ -1908,9 +1781,6 @@
 
     const first = data === null;
     data = next;
-    lang = next.lang === 'zh' ? 'zh' : 'en';
-    T = TEXT[lang];
-    words = next.words || {};
     knobs = next.knobs;
     rules = next.rules || [];
     builtIn = (next.builtIn || []).map((b, i) => Object.assign({}, b, { id: 'b:' + i, desc: b.desc || '' }));

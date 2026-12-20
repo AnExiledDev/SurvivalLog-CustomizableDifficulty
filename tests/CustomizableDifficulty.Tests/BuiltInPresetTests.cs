@@ -23,11 +23,11 @@ public class BuiltInPresetTests
                 // Struggling Survivor's values follow the level the world has.
                 if (knob.IsExtra)
                 {
-                    Assert.False(preset.Shown.ContainsKey(knob.Key), $"{builtIn.English} sets {knob.Key}");
+                    Assert.False(preset.Shown.ContainsKey(knob.Key), $"{builtIn.Name.En} sets {knob.Key}");
                     continue;
                 }
 
-                Assert.True(preset.Shown.TryGetValue(knob.Key, out var value), $"{builtIn.English} lacks {knob.Key}");
+                Assert.True(preset.Shown.TryGetValue(knob.Key, out var value), $"{builtIn.Name.En} lacks {knob.Key}");
                 Assert.Equal(knob.Clamp(value), value);
             }
         }
@@ -36,8 +36,8 @@ public class BuiltInPresetTests
     [Fact]
     public void Builder_is_easier_and_nightmare_harder_than_the_game_levels_they_sit_on()
     {
-        var builder = BuiltInPresets.All.Single(p => p.English == "Builder").Preset.Shown;
-        var nightmare = BuiltInPresets.All.Single(p => p.English == "Nightmare").Preset.Shown;
+        var builder = BuiltInPresets.All.Single(p => p.Name.En == "Builder").Preset.Shown;
+        var nightmare = BuiltInPresets.All.Single(p => p.Name.En == "Nightmare").Preset.Shown;
 
         // The game's level 1 and level 4 values, as the player sees them.
         Assert.True(builder["StartingMoney"] > 1.5 && builder["ZombieDamage"] < 0.5 && builder["ExplorationLoot"] > 1.3);
@@ -80,9 +80,15 @@ public class BuiltInPresetTests
     }
 
     [Fact]
-    public void Page_data_tells_the_panel_the_game_language()
+    public void Page_data_names_the_values_in_the_game_language_as_the_panel_shows_them()
     {
-        Assert.Equal("en", JsonNode.Parse(PageData.Build(Tables.Distinct(), Rules.None, new Preset[0], false, false))!["lang"]!.GetValue<string>());
-        Assert.Equal("zh", JsonNode.Parse(PageData.Build(Tables.Distinct(), Rules.None, new Preset[0], true, false))!["lang"]!.GetValue<string>());
+        var english = JsonNode.Parse(PageData.Build(Tables.Distinct(), Rules.None, new Preset[0], false, false))!["knobs"]!.AsArray();
+        var chinese = JsonNode.Parse(PageData.Build(Tables.Distinct(), Rules.None, new Preset[0], true, false))!["knobs"]!.AsArray();
+        var prep = Knobs.All.ToList().FindIndex(knob => knob.Key == "PrepHours");
+
+        Assert.Equal(KnobTexts.Names[Knobs.All[0].Key].En, english[0]!["name"]!.GetValue<string>());
+        Assert.Equal(KnobTexts.Names[Knobs.All[0].Key].Zh, chinese[0]!["name"]!.GetValue<string>());
+        Assert.Equal("Prep time", english[prep]!["name"]!.GetValue<string>());
+        Assert.Equal("准备时间", chinese[prep]!["name"]!.GetValue<string>());
     }
 }

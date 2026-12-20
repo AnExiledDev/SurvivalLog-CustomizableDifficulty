@@ -312,9 +312,9 @@ public class WorldTabTests
         var gameParams = new List<GameParam> { new(4, 3, "Zombies", "Hard", "More damage") };
         var gamePresets = new List<GamePreset> { new(3, "Hard", "Tough", new[] { 3, 3, 3, 3, 3, 3 }, false) };
 
-        var data = JsonNode.Parse(TabData.Build("{\"lang\":\"en\"}", world, others, gameParams, gamePresets, 9))!.AsObject();
+        var data = JsonNode.Parse(TabData.Build("{\"kept\":\"yes\"}", world, others, gameParams, gamePresets, 9))!.AsObject();
 
-        Assert.Equal("en", data["lang"]!.GetValue<string>());
+        Assert.Equal("yes", data["kept"]!.GetValue<string>());
         Assert.True(data["shown"]!.GetValue<bool>());
         Assert.Equal(9, data["seq"]!.GetValue<int>());
         Assert.Equal(2.5, data["world"]!["values"]!["ZombieDamage"]!.GetValue<double>(), 4);

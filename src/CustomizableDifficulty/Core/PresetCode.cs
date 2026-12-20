@@ -141,7 +141,7 @@ public static class PresetCode
         return Presets.Read(item) is { } preset ? (preset, null) : (null, CodeProblem.Broken);
     }
 
-    /// <summary>The key in <see cref="Words"/> for a problem.</summary>
+    /// <summary>The note in <see cref="PanelTexts.Notes"/> for a problem.</summary>
     public static string WordKey(CodeProblem problem) => problem switch
     {
         CodeProblem.Empty => "codeEmpty",

@@ -147,9 +147,17 @@ public class TextTests
     [Fact]
     public void The_panel_script_cannot_end_the_install_call_early()
     {
-        var install = PageCalls.Install("a\"b\\c\n</script>" + (char)0x2028, "{}");
+        var install = PageCalls.Install("a\"b\\c\n</script>" + (char)0x2028, "", "{}");
 
         Assert.Contains("w.eval(\"a\\\"b\\\\c\\u000a\\u003c/script>\\u2028\")", install);
+    }
+
+    [Fact]
+    public void The_words_go_in_ahead_of_the_data()
+    {
+        var install = PageCalls.Install("script", "w.__slcdWords={};", "{}");
+
+        Assert.Contains("w.__slcdWords={};w.__slcdiff.init({})", install);
     }
 
     [Fact]

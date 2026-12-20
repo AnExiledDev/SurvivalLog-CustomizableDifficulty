@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using CustomizableDifficulty.Core;
+using ExiledToolkit.Game;
 using ExiledToolkit.Kit;
 using ExiledToolkit.Web;
 
@@ -62,7 +63,8 @@ internal sealed class DifficultyPage
 
         if (send == PageSend.Nothing) return;
 
-        var javaScript = send == PageSend.Install ? PageCalls.Install(Script(), _data()) : PageCalls.Probe;
+        // The words go with every install, like the script: an install means the frame may be new, and a refresh is rare.
+        var javaScript = send == PageSend.Install ? PageCalls.Install(Script(), PanelTexts.ScreenWords.Script(GameLanguage.IsChinese()), _data()) : PageCalls.Probe;
 
         if (WebUi.TryRun(javaScript, _replies, out var failure)) return;
 

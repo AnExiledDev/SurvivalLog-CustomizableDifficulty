@@ -12,12 +12,12 @@ using HarmonyLib;
 namespace CustomizableDifficulty;
 
 [BepInPlugin(Guid, "Customizable Difficulty", Version)]
-[BepInDependency(ToolkitGuid, ">=0.25.0")]
+[BepInDependency(ToolkitGuid, ">=0.36.0")]
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = OwnRules.Guid;
     private const string ToolkitGuid = "com.dev.survivallog.exiledtoolkit";
-    private const string Version = "0.8.6";
+    private const string Version = "0.8.7";
     private const string GlobalSection = OwnRules.Section;
     private const string NewGameSection = "New game";
     private const string EndlessSection = "Endless";
@@ -159,8 +159,8 @@ public sealed class Plugin : BasePlugin
     {
         var range = $"{CfgText.Shown(knob.Min)} to {CfgText.Shown(knob.Max)}";
         var chineseRange = $"{CfgText.Shown(knob.Min)} 到 {CfgText.Shown(knob.Max)}";
-        var english = $"{knob.English} for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From {range}.";
-        var chinese = $"{knob.Chinese}，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 {chineseRange}。";
+        var english = $"{knob.Name.En} for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From {range}.";
+        var chinese = $"{knob.Name.Zh}，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 {chineseRange}。";
 
         if (knob.Type == Knobs.FundsType)
         {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.7
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.36.0 or newer.
+- Cleaned up how the mod keeps its text, so it can be translated.
+- The count of mod settings at the top of the panel is now bold, like the count of changed values.
+
 ## 0.8.6
 
 - Made for Survival Log 1.2.24510.

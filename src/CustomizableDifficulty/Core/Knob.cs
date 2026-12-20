@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ExiledToolkit.Kit;
 
 namespace CustomizableDifficulty.Core;
 
@@ -20,8 +21,11 @@ public enum KnobShape
 }
 
 /// <summary>One value of one difficulty setting: a slot (Value1 to Value6) of the game's row for a type.</summary>
-public sealed record Knob(string Key, int Type, int Slot, KnobShape Shape, double Min, double Max, double Step, string English, string Chinese, string Unit)
+public sealed record Knob(string Key, int Type, int Slot, KnobShape Shape, double Min, double Max, double Step, string Unit)
 {
+    /// <summary>The value's name, from <see cref="KnobTexts.Names"/>.</summary>
+    public Phrase Name => KnobTexts.Names[Key];
+
     /// <summary>One of Struggling Survivor's settings (Self-Production, Prices, Power Load), which the mod sets through <see cref="ExtraParams"/>, not the rows.</summary>
     public bool IsExtra => Type >= Knobs.FirstExtraType;
 
@@ -75,48 +79,34 @@ public static class Knobs
     public const int PrepType = 2;
     public const int HordeType = 4;
 
-    /// <summary>The game's names for its settings, by type. The mod has no values for Day Length (type 7).</summary>
-    public static readonly IReadOnlyList<(string English, string Chinese)> TypeNames = new[]
-    {
-        ("Starting Funds", "开局资本"),
-        ("Prep Time", "觉醒时间"),
-        ("Survival Consumption", "生存消耗"),
-        ("Zombie Horde Intensity", "尸潮强度"),
-        ("Extreme Weather", "极端天气"),
-        ("Exploration Resources", "探索物资"),
-        ("Day Length", "时间流速"),
-        ("Self-Production", "自给产出"),
-        ("Prices", "物价"),
-        ("Power Load", "电力负担")
-    };
 
     public static readonly IReadOnlyList<Knob> All = new[]
     {
-        new Knob("StartingMoney", 1, 1, KnobShape.Plain, 0, 10, 0.05, "Starting money", "初始资金", "x"),
-        new Knob("PrepHours", 2, 1, KnobShape.Hours, -9.5, 38, 0.5, "Hours added to prep time", "准备时间增减（小时）", "h"),
-        new Knob("HungerSpeed", 3, 1, KnobShape.OnePlus, 0, 5, 0.05, "Hunger speed", "饱腹消耗速度", "x"),
-        new Knob("Morale", 3, 2, KnobShape.Plain, -100, 100, 1, "Morale bonus", "心态加成", ""),
-        new Knob("HealthRegen", 3, 3, KnobShape.OnePlus, 0, 5, 0.05, "Health regen speed", "生命自愈速度", "x"),
-        new Knob("HealthFromItems", 3, 4, KnobShape.OnePlus, 0, 5, 0.05, "Health gained from items", "物品恢复生命", "x"),
-        new Knob("ZombieDamage", 4, 1, KnobShape.Plain, 0, 5, 0.05, "Zombie damage", "丧尸伤害", "x"),
-        new Knob("HordeSize", 4, 2, KnobShape.Plain, 0.05, 5, 0.05, "Horde size and zombie health", "尸潮数量与血量", "x"),
-        new Knob("Crawlers", 4, 3, KnobShape.Crawler, 0.05, 1, 0.05, "Crawler count", "爬行者数量", "x"),
-        new Knob("HarsherWeather", 5, 1, KnobShape.Plain, -1, 1, 0.05, "Daily chance of harsher weather (below 0: milder)", "每日天气变恶劣的几率（低于 0 为变温和）", ""),
-        new Knob("ClearWeather", 5, 2, KnobShape.Plain, 0, 1, 0.05, "Daily chance bad weather clears", "每日坏天气转晴的几率", ""),
-        new Knob("ExplorationLoot", 6, 1, KnobShape.Plain, 0, 5, 0.05, "Loot in exploration containers", "探索容器物资", "x"),
-        new Knob("GroundLoot", 6, 2, KnobShape.Plain, 0, 5, 0.05, "Loot on the ground", "地面物资", "x"),
-        new Knob("SeedChance", 8, 1, KnobShape.Plain, 0.05, 5, 0.05, "Seed chance from harvests", "收获时获得种子的几率", "x"),
-        new Knob("GrowthTime", 8, 2, KnobShape.Plain, 0.05, 5, 0.05, "Crop growth time", "作物生长时间", "x"),
-        new Knob("TrapCatch", 8, 3, KnobShape.Plain, 0.05, 5, 0.05, "Trap catch chance", "陷阱捕获概率", "x"),
-        new Knob("TrapInterval", 8, 4, KnobShape.Plain, 0.05, 5, 0.05, "Time between trap catches", "陷阱捕获间隔", "x"),
-        new Knob("CookTime", 8, 5, KnobShape.Plain, 0.05, 5, 0.05, "Cooking time", "烹饪时间", "x"),
-        new Knob("DishQuality", 8, 6, KnobShape.Plain, -100, 100, 1, "Dish quality bonus", "料理品质加成", ""),
-        new Knob("TradeValue", 9, 1, KnobShape.Plain, 0.05, 5, 0.05, "Price of goods at trading posts", "交易点商品价格", "x"),
-        new Knob("TradeDiscount", 9, 2, KnobShape.Plain, 0, 5, 0.05, "Discounts trading posts give", "交易点对方让利", "x"),
-        new Knob("Restock", 9, 3, KnobShape.Plain, 0, 5, 0.05, "Trading post shelf restock", "交易点货架补货", "x"),
-        new Knob("PlanCost", 9, 4, KnobShape.Plain, 0, 5, 0.05, "Planning prices", "规划价格", "x"),
-        new Knob("HomePower", 10, 1, KnobShape.Plain, 0.05, 5, 0.05, "Power use of furniture other than defenses", "防御设施以外的家具耗电", "x"),
-        new Knob("DefensePower", 10, 2, KnobShape.Plain, 0.05, 5, 0.05, "Power use of defenses", "防御设施耗电", "x")
+        new Knob("StartingMoney", 1, 1, KnobShape.Plain, 0, 10, 0.05, "x"),
+        new Knob("PrepHours", 2, 1, KnobShape.Hours, -9.5, 38, 0.5, "h"),
+        new Knob("HungerSpeed", 3, 1, KnobShape.OnePlus, 0, 5, 0.05, "x"),
+        new Knob("Morale", 3, 2, KnobShape.Plain, -100, 100, 1, ""),
+        new Knob("HealthRegen", 3, 3, KnobShape.OnePlus, 0, 5, 0.05, "x"),
+        new Knob("HealthFromItems", 3, 4, KnobShape.OnePlus, 0, 5, 0.05, "x"),
+        new Knob("ZombieDamage", 4, 1, KnobShape.Plain, 0, 5, 0.05, "x"),
+        new Knob("HordeSize", 4, 2, KnobShape.Plain, 0.05, 5, 0.05, "x"),
+        new Knob("Crawlers", 4, 3, KnobShape.Crawler, 0.05, 1, 0.05, "x"),
+        new Knob("HarsherWeather", 5, 1, KnobShape.Plain, -1, 1, 0.05, ""),
+        new Knob("ClearWeather", 5, 2, KnobShape.Plain, 0, 1, 0.05, ""),
+        new Knob("ExplorationLoot", 6, 1, KnobShape.Plain, 0, 5, 0.05, "x"),
+        new Knob("GroundLoot", 6, 2, KnobShape.Plain, 0, 5, 0.05, "x"),
+        new Knob("SeedChance", 8, 1, KnobShape.Plain, 0.05, 5, 0.05, "x"),
+        new Knob("GrowthTime", 8, 2, KnobShape.Plain, 0.05, 5, 0.05, "x"),
+        new Knob("TrapCatch", 8, 3, KnobShape.Plain, 0.05, 5, 0.05, "x"),
+        new Knob("TrapInterval", 8, 4, KnobShape.Plain, 0.05, 5, 0.05, "x"),
+        new Knob("CookTime", 8, 5, KnobShape.Plain, 0.05, 5, 0.05, "x"),
+        new Knob("DishQuality", 8, 6, KnobShape.Plain, -100, 100, 1, ""),
+        new Knob("TradeValue", 9, 1, KnobShape.Plain, 0.05, 5, 0.05, "x"),
+        new Knob("TradeDiscount", 9, 2, KnobShape.Plain, 0, 5, 0.05, "x"),
+        new Knob("Restock", 9, 3, KnobShape.Plain, 0, 5, 0.05, "x"),
+        new Knob("PlanCost", 9, 4, KnobShape.Plain, 0, 5, 0.05, "x"),
+        new Knob("HomePower", 10, 1, KnobShape.Plain, 0.05, 5, 0.05, "x"),
+        new Knob("DefensePower", 10, 2, KnobShape.Plain, 0.05, 5, 0.05, "x")
     };
 
     /// <summary>Prep Time: the game reads it once, as a countdown starts.</summary>

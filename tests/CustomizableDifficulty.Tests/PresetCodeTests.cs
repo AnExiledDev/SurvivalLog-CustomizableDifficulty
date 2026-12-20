@@ -122,11 +122,11 @@ public class PresetCodeTests
         {
             var key = PresetCode.WordKey(problem);
 
-            Assert.NotEqual(key, Words.Pick(key, false));
-            Assert.NotEqual(key, Words.Pick(key, true));
+            Assert.NotEqual(key, PanelTexts.Note(key, false));
+            Assert.NotEqual(key, PanelTexts.Note(key, true));
         }
 
-        Assert.Equal("That is a Mod Manager profile code. Paste it on the Mods screen.", Words.Pick("codeModManager", false));
+        Assert.Equal("That is a Mod Manager profile code. Paste it on the Mods screen.", PanelTexts.Note("codeModManager", false));
     }
 
     [Fact]
