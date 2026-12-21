@@ -89,13 +89,14 @@ internal sealed class DifficultyPage
         _log("the difficulty screen script failed: " + what);
     }
 
-    private string Script()
-    {
-        if (_script != null) return _script;
+    // The Toolkit's text.js goes first, so the panel's counts can pick their line (window.ExiledText).
+    private string Script() => _script ??= Resource(typeof(WebPage).Assembly, WebPage.Text) + "\n;" + Resource(typeof(DifficultyPage).Assembly, ScriptResource);
 
-        using var stream = typeof(DifficultyPage).Assembly.GetManifestResourceStream(ScriptResource) ?? throw new InvalidOperationException(ScriptResource + " is not embedded");
+    private static string Resource(System.Reflection.Assembly assembly, string name)
+    {
+        using var stream = assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException(name + " is not embedded");
         using var reader = new StreamReader(stream);
 
-        return _script = reader.ReadToEnd();
+        return reader.ReadToEnd();
     }
 }

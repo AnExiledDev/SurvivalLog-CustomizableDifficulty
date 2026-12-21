@@ -21,19 +21,22 @@ internal sealed class PageScript
         _engine.Execute("buildScreen(" + screenSpec + ");");
         // The install call names the screen's frame w and hands over the words ahead of the data.
         _engine.Execute("var w = window;" + PanelTexts.ScreenWords.Script(isChinese));
+        // The plugin sends the Toolkit's text.js in front of page.js.
+        _engine.Execute(Resource("ExiledToolkit.text.js"));
         _engine.Execute(Resource("CustomizableDifficulty.page.js"));
         _engine.Execute("window.__slcdiff.init(" + data + ");");
     }
 
     /// <summary>The panel on a screen drawn from a buildScreen spec, given the page data the plugin would send.</summary>
-    public static PageScript On(string screenSpec, bool isOpen = false, string? held = null, bool isChinese = false) =>
-        new(screenSpec, PageData.Build(Tables.Distinct(), Rules.None, Array.Empty<Preset>(), isChinese, isOpen, held: held), isChinese);
+    public static PageScript On(string screenSpec, bool isOpen = false, string? held = null, bool isChinese = false, IReadOnlyList<Preset>? presets = null) =>
+        new(screenSpec, PageData.Build(Tables.Distinct(), Rules.None, presets ?? Array.Empty<Preset>(), isChinese, isOpen, held: held), isChinese);
 
     private PageScript(string data)
     {
         _engine.Execute(Resource("CustomizableDifficulty.Tests.FakeScreen.js"));
         _engine.Execute("window.__slcdWorld = true;");
         _engine.Execute(PanelTexts.TabWords.Script(false));
+        _engine.Execute(Resource("ExiledToolkit.text.js"));
         _engine.Execute(Resource("CustomizableDifficulty.page.js"));
         _engine.Execute("window.__slcdtab.init(" + data + ");");
         _engine.Execute("var tabHost = new FakeElement('div'); window.__modmanagerTabs[0].show(tabHost, null);");

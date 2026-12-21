@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.8
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.39.0 or newer.
+- Morale and dish quality now say "1 point" where they said "1 points".
+
 ## 0.8.7
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.36.0 or newer.

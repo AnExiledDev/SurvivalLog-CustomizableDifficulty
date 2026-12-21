@@ -136,6 +136,8 @@
   // Every line the panel shows comes from the mod in the game's language (PanelTexts.cs), by name.
   const hasWord = name => !!window.__slcdWords && has(window.__slcdWords, name);
   const word = name => hasWord(name) ? window.__slcdWords[name] : name;
+  // A count's line for n (PanelTexts.Counts), with its slots still in it for fill.
+  const countWord = (name, n) => window.ExiledText && window.__slcdWords ? window.ExiledText.countNamedLine(window.__slcdWords, name, Number(n)) : name;
   const same = (a, b) => Math.abs(a - b) < 1e-6;
   const isExtraType = type => EXTRA_TYPES.indexOf(type) >= 0;
   const levelOf = type => isExtraType(type) ? lastExtra[type - EXTRA_TYPES[0]] : lastLevels[type - 1];
@@ -294,7 +296,7 @@
 
     if (cleared.length === 1) {
       const c = cleared[0];
-      toast(fill(c.n === 1 ? word('levelToast1') : word('levelToast'), { type: typeName(c.type), level: levelName(c.type, levelOf(c.type)), n: c.n }), () => restore(before));
+      toast(fill(countWord('levelToast', c.n), { type: typeName(c.type), level: levelName(c.type, levelOf(c.type)), n: c.n }), () => restore(before));
     }
 
     changed();
@@ -371,7 +373,9 @@
       const isChance = key === 'HarsherWeather' || key === 'ClearWeather';
       const p = isChance ? Math.round(Math.abs(v) * 100) : trim(Math.abs(v));
 
-      return { text: fill(word(key + (v > 0 ? '.more' : '.less')), { p }) };
+      const line = key + (v > 0 ? '.more' : '.less');
+
+      return { text: fill(isChance ? word(line) : countWord(line, p), { p }) };
     }
 
     const standard = knob.levels[STANDARD - 1];
@@ -444,7 +448,7 @@
       + '<div class="hd"><div class="hd-tabs">'
       + '<div class="hd-title' + (view.tab === 'diff' ? ' on' : '') + '" data-act="tab" data-tab="diff">' + word('tabDiff') + (nValues ? ' <i>' + nValues + '</i>' : '') + '</div>'
       + (rules.length ? '<div class="hd-title' + (view.tab === 'mods' ? ' on' : '') + '" data-act="tab" data-tab="mods">' + word('tabMods') + (nRules ? ' <i>' + nRules + '</i>' : '') + '</div>' : '')
-      + '</div><div class="hd-deco"><span>' + word('deco') + '</span><span>' + fill(word('changedN'), { n: nValues }) + '</span>' + (nRules ? '<span>' + fill(nRules === 1 ? word('rules1') : word('rules'), { n: nRules }) + '</span>' : '') + '</div><div class="hd-sp"></div>'
+      + '</div><div class="hd-deco"><span>' + word('deco') + '</span><span>' + fill(word('changedN'), { n: nValues }) + '</span>' + (nRules ? '<span>' + fill(countWord('rules', nRules), { n: nRules }) + '</span>' : '') + '</div><div class="hd-sp"></div>'
       + '<span class="chip' + (view.onlyChanged ? ' on' : '') + '" data-act="only">' + word('onlyChanged') + '</span>'
       + (isWorld ? '' : '<div class="hint-k"><span class="kbd">ESC</span> ' + word('close') + '</div><div class="close-btn" data-act="close">&#x2715;</div>') + '</div>'
       + '<div class="bd"><div class="rail"><div class="list">' + (view.tab === 'diff' ? presetRail() : modRail()) + '</div>' + (view.tab === 'diff' ? saveBox() + pasteBox() : '') + '</div>'
@@ -518,8 +522,7 @@
     yours.forEach(p => {
       const nr = p.rules ? Object.keys(p.rules).length : 0;
       const nv = changedIn(p);
-      const form = nv === 1 ? (nr === 1 ? word('pmeta11') : word('pmeta10')) : (nr === 1 ? word('pmeta01') : word('pmeta'));
-      const meta = nv || nr ? fill(form, { v: nv, r: nr }) : word('pmetaNone');
+      const meta = nv || nr ? fill(word('pmeta'), { v: fill(countWord('pmetaValues', nv), { v: nv }), r: fill(countWord('pmetaRules', nr), { r: nr }) }) : word('pmetaNone');
       out += '<div class="pc' + (matches(p) ? ' sel' : '') + '" data-act="load" data-id="' + esc(p.id) + '">' + bars(p.levels)
         + '<div><div class="pname">' + esc(p.name) + '</div><div class="pmeta">' + esc(meta) + '</div></div>'
         + '<span class="pacts">' + (sameAsNow(p) ? '' : '<span class="pcopy" data-act="update" data-id="' + esc(p.id) + '">' + esc(word('update')) + '</span>') + (data.shareCodes ? '<span class="pcopy" data-act="copy" data-id="' + esc(p.id) + '">' + esc(word('copyCode')) + '</span>' : '')
@@ -729,7 +732,7 @@
       const nSet = list.filter(r => has(others, r.id)).length;
       const look = MOD_LOOK[m] || [m.slice(0, 2).toUpperCase(), '#444'];
       out += '<div class="mod' + (m === view.mod ? ' sel' : '') + '" data-act="mod" data-mod="' + esc(m) + '"><div class="mono" style="background:' + look[1] + '">' + look[0] + '</div>'
-        + '<div><div class="mname">' + esc(m) + '</div><div class="msub">' + fill(list.length === 1 ? word('modsSub1') : word('modsSub'), { n: list.length, s: nSet }) + '</div></div>'
+        + '<div><div class="mname">' + esc(m) + '</div><div class="msub">' + fill(countWord('modsSub', list.length), { n: list.length, s: nSet }) + '</div></div>'
         + (nSet ? '<span class="pip chg">' + nSet + '</span>' : '') + '</div>';
     });
 
@@ -1401,7 +1404,7 @@
     set = {};
     waves = null;
     pending = null;
-    toast(fill(n === 1 ? word('presetToast1') : word('presetToast'), { name: screen.presets[index].name, n }), () => restore(before));
+    toast(fill(countWord('presetToast', n), { name: screen.presets[index].name, n }), () => restore(before));
     sendValues();
     refreshScreen();
   }

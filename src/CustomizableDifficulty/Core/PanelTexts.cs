@@ -61,10 +61,8 @@ public static class PanelTexts
         ("grpSave", new("Save these settings", "保存当前设置")),
         ("yoursEmpty", new("Presets you save show up here.", "保存的预设会显示在这里，下次开新档时直接选用。")),
         ("builtIn", new("BUILT IN", "内置")),
-        ("pmeta", new("{v} values \u00b7 {r} mod settings", "{v} 项数值 \u00b7 {r} 项模组设置")),
-        ("pmeta11", new("{v} value \u00b7 {r} mod setting", "{v} 项数值 \u00b7 {r} 项模组设置")),
-        ("pmeta10", new("{v} value \u00b7 {r} mod settings", "{v} 项数值 \u00b7 {r} 项模组设置")),
-        ("pmeta01", new("{v} values \u00b7 {r} mod setting", "{v} 项数值 \u00b7 {r} 项模组设置")),
+        // {v} and {r} are the pmetaValues and pmetaRules counts.
+        ("pmeta", new("{v} \u00b7 {r}", "{v} \u00b7 {r}")),
         ("pmetaNone", new("The levels only", "只有档位")),
         ("saveNote", new("Saves the six levels, every changed value and what you set for other mods.", "保存六个档位、所有改动的数值和你为其他模组设的值。")),
         ("replaceNote", new("You already have a preset with this name. Saving replaces it.", "已有同名的预设，保存会覆盖它。")),
@@ -73,10 +71,6 @@ public static class PanelTexts
         ("loaded", new("Loaded \"{name}\".", "已载入「{name}」。")),
         ("deleted", new("Deleted \"{name}\".", "已删除「{name}」。")),
         ("undo", new("Undo", "撤销")),
-        ("levelToast1", new("{type} is now {level}. Its fine-tuned value went back to {level}.", "{type}已改为「{level}」，微调的数值已回到该档位。")),
-        ("levelToast", new("{type} is now {level}. The {n} values you changed under it went back to {level}.", "{type}已改为「{level}」，你改过的 {n} 项数值已回到该档位。")),
-        ("presetToast1", new("Picked \"{name}\". The fine-tuned value was cleared.", "已选择「{name}」，微调的数值已清除。")),
-        ("presetToast", new("Picked \"{name}\". The {n} values you changed were reset.", "已选择「{name}」，你改过的 {n} 项数值已重置。")),
         ("resetToast", new("Every value is back to its level.", "所有数值已回到各自档位。")),
         ("sectionToast", new("{type}: every value is back to {level}.", "{type}：所有数值已回到「{level}」。")),
         ("intro", new("<b>Pick a level for each setting, then drag a slider to change just that value.</b> The notches on a slider are the four levels. Click one to jump to it. Everything here is saved with this world.", "<b>先为每项设置选一个档位，再拖动滑块单独调整某个数值。</b>滑块上的刻度是四个档位，点一下就能跳过去。这里的设置都随这个存档保存。")),
@@ -96,16 +90,12 @@ public static class PanelTexts
         ("wavesFollow", new("Follows the level: {v} at {level}.", "跟随档位：「{level}」为{v}。")),
         ("milder", new("MILDER", "更温和")),
         ("harsher", new("HARSHER", "更恶劣")),
-        ("modsSub", new("{n} settings \u00b7 {s} set for this world", "{n} 项设置 \u00b7 已设 {s} 项")),
-        ("modsSub1", new("{n} setting \u00b7 {s} set for this world", "{n} 项设置 \u00b7 已设 {s} 项")),
         ("worldOnly", new("This world only. Global is {g}.", "仅对这个存档生效。全局为 {g}。")),
         ("globalChip", new("Global \u00b7 {g}", "全局 \u00b7 {g}")),
         ("usesGlobal", new("Uses the global setting: {g}.", "使用全局设置：{g}。")),
         ("tagMark", new("\u25c6 {n} tuned", "\u25c6 已调 {n}")),
         ("resetAll", new("Reset all", "全部重置")),
         ("done", new("Done", "完成")),
-        ("rules", new("<b>{n}</b> MOD SETTINGS", "已设 <b>{n}</b> 项模组设置")),
-        ("rules1", new("<b>{n}</b> MOD SETTING", "已设 <b>{n}</b> 项模组设置")),
         ("tabIntro", new("<b>Changes here take effect right away</b> and are saved with this world. The notches on a slider are the four levels. Click one to jump to it.", "<b>这里的改动立刻生效</b>，并随这个存档保存。滑块上的刻度是四个档位，点一下就能跳过去。")),
         ("levelsNote", new("Changing a level changes your score. Extra major horde waves depend on the {siege} level, and adaptive waves only come at {standard}.", "改档位会改变评分。「大尸潮波次+1」取决于「{siege}」的档位，自适应尸潮只在「{standard}」档出现。")),
         ("noLevels", new("This world has no difficulty levels, so only the values can be changed here.", "这个存档没有难度档位，这里只能修改数值。")),
@@ -133,17 +123,14 @@ public static class PanelTexts
         ("badNumber", new("This setting does not take that value.", "这个设置不接受这个值。")),
 
         // What a value means, against Standard: <key>.more and .less with {p} for how far, .same, and .zero when the
-        // value turns the thing off. Morale, dish quality and the two weather chances read as the amount itself.
+        // value turns the thing off. Morale, dish quality and the two weather chances read as the amount itself. Morale
+        // and dish quality count points, so their .more and .less are in Counts.
         ("PrepHours.total", new("{t} h to get ready before the disaster (Standard: 10 h).", "灾难前有 {t} 小时准备（标准为 10 小时）。")),
         ("Morale.same", new("Morale settles where it does on Standard.", "心态与标准相同。")),
-        ("Morale.more", new("Morale settles {p} points higher than Standard.", "心态会稳定在比标准高 {p} 点的位置。")),
-        ("Morale.less", new("Morale settles {p} points lower than Standard.", "心态会稳定在比标准低 {p} 点的位置。")),
         ("HarsherWeather.same", new("No daily chance of the weather turning harsher or milder.", "天气不会每天额外变恶劣或变温和。")),
         ("HarsherWeather.more", new("Each day there is a {p}% chance the weather turns one step harsher.", "每天有 {p}% 的几率天气变得更恶劣一级。")),
         ("HarsherWeather.less", new("Each day there is a {p}% chance the weather turns one step milder.", "每天有 {p}% 的几率天气变得更温和一级。")),
         ("DishQuality.same", new("Dishes come out at the same quality as Standard.", "料理品质与标准相同。")),
-        ("DishQuality.more", new("Dishes come out {p} quality points higher than Standard.", "料理品质比标准高 {p} 点。")),
-        ("DishQuality.less", new("Dishes come out {p} quality points lower than Standard.", "料理品质比标准低 {p} 点。")),
         ("ClearWeather.same", new("Bad weather has no daily chance to clear up.", "坏天气没有每天转晴的几率。")),
         ("ClearWeather.more", new("Each day there is a {p}% chance bad weather clears up.", "每天有 {p}% 的几率坏天气转晴。")),
         ("StartingMoney.more", new("{p}% more starting money than Standard.", "初始资金比标准多 {p}%。")),
@@ -218,11 +205,33 @@ public static class PanelTexts
         ("DefensePower.same", new("Defenses use as much power as Standard.", "防御设施耗电与标准相同。"))
     };
 
+    /// <summary>
+    /// The lines page.js reads for a count, by name: "name.one" for one and "name" for any other number. The count is
+    /// {n}, {v}, {r} or {p}, filled in by the page.
+    /// </summary>
+    public static readonly (string Name, Counted Counted)[] Counts =
+    {
+        ("pmetaValues", new(new("{v} value", "{v} 项数值"), new("{v} values", "{v} 项数值"))),
+        ("pmetaRules", new(new("{r} mod setting", "{r} 项模组设置"), new("{r} mod settings", "{r} 项模组设置"))),
+        ("levelToast", new(
+            new("{type} is now {level}. Its fine-tuned value went back to {level}.", "{type}已改为「{level}」，微调的数值已回到该档位。"),
+            new("{type} is now {level}. The {n} values you changed under it went back to {level}.", "{type}已改为「{level}」，你改过的 {n} 项数值已回到该档位。"))),
+        ("presetToast", new(
+            new("Picked \"{name}\". The fine-tuned value was cleared.", "已选择「{name}」，微调的数值已清除。"),
+            new("Picked \"{name}\". The {n} values you changed were reset.", "已选择「{name}」，你改过的 {n} 项数值已重置。"))),
+        ("modsSub", new(new("{n} setting \u00b7 {s} set for this world", "{n} 项设置 \u00b7 已设 {s} 项"), new("{n} settings \u00b7 {s} set for this world", "{n} 项设置 \u00b7 已设 {s} 项"))),
+        ("rules", new(new("<b>{n}</b> MOD SETTING", "已设 <b>{n}</b> 项模组设置"), new("<b>{n}</b> MOD SETTINGS", "已设 <b>{n}</b> 项模组设置"))),
+        ("Morale.more", new(new("Morale settles {p} point higher than Standard.", "心态会稳定在比标准高 {p} 点的位置。"), new("Morale settles {p} points higher than Standard.", "心态会稳定在比标准高 {p} 点的位置。"))),
+        ("Morale.less", new(new("Morale settles {p} point lower than Standard.", "心态会稳定在比标准低 {p} 点的位置。"), new("Morale settles {p} points lower than Standard.", "心态会稳定在比标准低 {p} 点的位置。"))),
+        ("DishQuality.more", new(new("Dishes come out {p} quality point higher than Standard.", "料理品质比标准高 {p} 点。"), new("Dishes come out {p} quality points higher than Standard.", "料理品质比标准高 {p} 点。"))),
+        ("DishQuality.less", new(new("Dishes come out {p} quality point lower than Standard.", "料理品质比标准低 {p} 点。"), new("Dishes come out {p} quality points lower than Standard.", "料理品质比标准低 {p} 点。"))),
+    };
+
     /// <summary>The words for page.js in the difficulty screen. Its calls name the screen's frame w.</summary>
-    public static readonly PageWords ScreenWords = new("w.__slcdWords", Lines);
+    public static readonly PageWords ScreenWords = new("w.__slcdWords", Lines, Counts);
 
     /// <summary>The words for page.js as the Difficulty tab, which runs in the game's main page.</summary>
-    public static readonly PageWords TabWords = new("window.__slcdWords", Lines);
+    public static readonly PageWords TabWords = new("window.__slcdWords", Lines, Counts);
 
     /// <summary>A note's words in the game's language, or the name itself for a name that has none.</summary>
     public static string Note(string name, bool isChinese)

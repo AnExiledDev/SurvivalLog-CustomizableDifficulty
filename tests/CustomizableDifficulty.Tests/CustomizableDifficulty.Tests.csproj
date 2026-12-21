@@ -25,6 +25,7 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\src\CustomizableDifficulty\page.js" LogicalName="CustomizableDifficulty.page.js" Link="page.js" />
     <EmbeddedResource Include="FakeScreen.js" LogicalName="CustomizableDifficulty.Tests.FakeScreen.js" />
+    <EmbeddedResource Include="$(ToolkitSrc)\text.js" LogicalName="ExiledToolkit.text.js" Link="Toolkit\text.js" />
   </ItemGroup>
 
   <ItemGroup>
