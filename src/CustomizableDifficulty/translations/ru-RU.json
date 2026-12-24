@@ -1,0 +1,1359 @@
+{
+  "format": 1,
+  "language": "ru-RU",
+  "name": "Русский",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "CustomizableDifficulty.KnobTexts.Types.Starting Funds": {
+      "en": "Starting Funds",
+      "zh": "开局资本",
+      "text": "Стартовый капитал"
+    },
+    "CustomizableDifficulty.KnobTexts.Types.Prep Time": {
+      "en": "Prep Time",
+      "zh": "觉醒时间",
+      "text": "Время на подготовку"
+    },
+    "CustomizableDifficulty.KnobTexts.Types.Survival Consumption": {
+      "en": "Survival Consumption",
+      "zh": "生存消耗",
+      "text": "Расход на выживание"
+    },
+    "CustomizableDifficulty.KnobTexts.Types.Zombie Horde Intensity": {
+      "en": "Zombie Horde Intensity",
+      "zh": "尸潮强度",
+      "text": "Сила орды зомби"
+    },
+    "CustomizableDifficulty.KnobTexts.Types.Extreme Weather": {
+      "en": "Extreme Weather",
+      "zh": "极端天气",
+      "text": "Экстремальная погода"
+    },
+    "CustomizableDifficulty.KnobTexts.Types.Exploration Resources": {
+      "en": "Exploration Resources",
+      "zh": "探索物资",
+      "text": "Ресурсы вылазок"
+    },
+    "CustomizableDifficulty.KnobTexts.Types.Day Length": {
+      "en": "Day Length",
+      "zh": "时间流速",
+      "text": "Длина дня"
+    },
+    "CustomizableDifficulty.KnobTexts.Types.Self-Production": {
+      "en": "Self-Production",
+      "zh": "自给产出",
+      "text": "Своё производство"
+    },
+    "CustomizableDifficulty.KnobTexts.Types.Prices": {
+      "en": "Prices",
+      "zh": "物价",
+      "text": "Цены"
+    },
+    "CustomizableDifficulty.KnobTexts.Types.Power Load": {
+      "en": "Power Load",
+      "zh": "电力负担",
+      "text": "Нагрузка на энергию"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.StartingMoney": {
+      "en": "Starting money",
+      "zh": "初始资金",
+      "text": "Стартовые деньги"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.PrepHours": {
+      "en": "Hours added to prep time",
+      "zh": "准备时间增减（小时）",
+      "text": "Добавка ко времени на подготовку (ч)"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.HungerSpeed": {
+      "en": "Hunger speed",
+      "zh": "饱腹消耗速度",
+      "text": "Скорость голода"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.Morale": {
+      "en": "Morale bonus",
+      "zh": "心态加成",
+      "text": "Бонус к морали"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.HealthRegen": {
+      "en": "Health regen speed",
+      "zh": "生命自愈速度",
+      "text": "Скорость восстановления жизни"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.HealthFromItems": {
+      "en": "Health gained from items",
+      "zh": "物品恢复生命",
+      "text": "Жизнь от предметов"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.ZombieDamage": {
+      "en": "Zombie damage",
+      "zh": "丧尸伤害",
+      "text": "Урон зомби"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.HordeSize": {
+      "en": "Horde size and zombie health",
+      "zh": "尸潮数量与血量",
+      "text": "Размер орды и здоровье зомби"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.Crawlers": {
+      "en": "Crawler count",
+      "zh": "爬行者数量",
+      "text": "Количество ползунов"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.HarsherWeather": {
+      "en": "Daily chance of harsher weather (below 0: milder)",
+      "zh": "每日天气变恶劣的几率（低于 0 为变温和）",
+      "text": "Ежедневный шанс, что погода станет суровее (ниже 0: мягче)"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.ClearWeather": {
+      "en": "Daily chance bad weather clears",
+      "zh": "每日坏天气转晴的几率",
+      "text": "Ежедневный шанс, что непогода пройдёт"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.ExplorationLoot": {
+      "en": "Loot in exploration containers",
+      "zh": "探索容器物资",
+      "text": "Добыча в контейнерах на вылазках"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.GroundLoot": {
+      "en": "Loot on the ground",
+      "zh": "地面物资",
+      "text": "Добыча на земле"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.SeedChance": {
+      "en": "Seed chance from harvests",
+      "zh": "收获时获得种子的几率",
+      "text": "Шанс семян при сборе урожая"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.GrowthTime": {
+      "en": "Crop growth time",
+      "zh": "作物生长时间",
+      "text": "Время роста растений"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.TrapCatch": {
+      "en": "Trap catch chance",
+      "zh": "陷阱捕获概率",
+      "text": "Шанс поимки в ловушку"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.TrapInterval": {
+      "en": "Time between trap catches",
+      "zh": "陷阱捕获间隔",
+      "text": "Время между поимками в ловушку"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.CookTime": {
+      "en": "Cooking time",
+      "zh": "烹饪时间",
+      "text": "Время готовки"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.DishQuality": {
+      "en": "Dish quality bonus",
+      "zh": "料理品质加成",
+      "text": "Бонус к качеству блюд"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.TradeValue": {
+      "en": "Price of goods at trading posts",
+      "zh": "交易点商品价格",
+      "text": "Цена товаров на торговых постах"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.TradeDiscount": {
+      "en": "Discounts trading posts give",
+      "zh": "交易点对方让利",
+      "text": "Скидки на торговых постах"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.Restock": {
+      "en": "Trading post shelf restock",
+      "zh": "交易点货架补货",
+      "text": "Пополнение полок торговых постов"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.PlanCost": {
+      "en": "Planning prices",
+      "zh": "规划价格",
+      "text": "Цена планов"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.HomePower": {
+      "en": "Power use of furniture other than defenses",
+      "zh": "防御设施以外的家具耗电",
+      "text": "Расход энергии мебелью, кроме оборонительных сооружений"
+    },
+    "CustomizableDifficulty.KnobTexts.Names.DefensePower": {
+      "en": "Power use of defenses",
+      "zh": "防御设施耗电",
+      "text": "Расход энергии оборонительными сооружениями"
+    },
+    "CustomizableDifficulty.KnobTexts.PanelNames.PrepHours": {
+      "en": "Prep time",
+      "zh": "准备时间",
+      "text": "Время на подготовку"
+    },
+    "CustomizableDifficulty.KnobTexts.PanelNames.HarsherWeather": {
+      "en": "Weather turning harsher or milder",
+      "zh": "天气变恶劣或变温和",
+      "text": "Погода становится суровее или мягче"
+    },
+    "CustomizableDifficulty.KnobTexts.PanelNames.ClearWeather": {
+      "en": "Bad weather clearing up",
+      "zh": "坏天气转晴",
+      "text": "Непогода проходит"
+    },
+    "CustomizableDifficulty.PanelTexts.TabTitle": {
+      "en": "Difficulty",
+      "zh": "难度",
+      "text": "Сложность"
+    },
+    "CustomizableDifficulty.PanelTexts.Builder": {
+      "en": "Builder",
+      "zh": "安心建造",
+      "text": "Строитель"
+    },
+    "CustomizableDifficulty.PanelTexts.BuilderDesc": {
+      "en": "For building and playing the story: lots of money and prep time, weak zombies, calm weather and double loot.",
+      "zh": "适合安心建造和玩剧情：资金和准备时间充足，丧尸很弱，天气平稳，物资翻倍。",
+      "text": "Чтобы строить и проходить сюжет: много денег и времени на подготовку, слабые зомби, спокойная погода и вдвое больше добычи."
+    },
+    "CustomizableDifficulty.PanelTexts.Scavenger": {
+      "en": "Scavenger",
+      "zh": "拾荒求生",
+      "text": "Собиратель"
+    },
+    "CustomizableDifficulty.PanelTexts.ScavengerDesc": {
+      "en": "Weak zombies, but half the money, fast hunger and little loot. You'll have to plan every trip out.",
+      "zh": "丧尸较弱，但资金减半、饿得快、物资稀少。每次出门都要算好。",
+      "text": "Зомби слабые, но денег вдвое меньше, голод наступает быстро, а добычи мало. Каждый выход придётся продумывать."
+    },
+    "CustomizableDifficulty.PanelTexts.Nightmare": {
+      "en": "Nightmare",
+      "zh": "噩梦",
+      "text": "Кошмар"
+    },
+    "CustomizableDifficulty.PanelTexts.NightmareDesc": {
+      "en": "Harder than every level at its hardest: 5.5 hours to prepare, hordes twice as strong, and health never comes back on its own.",
+      "zh": "比所有档位都调到最难还难：只有 5.5 小时准备，尸潮强度翻倍，生命不会自己恢复。",
+      "text": "Труднее, чем все настройки на самом сложном уровне: 5.5 часа на подготовку, орды вдвое сильнее, а жизнь сама не восстанавливается."
+    },
+    "CustomizableDifficulty.PanelTexts.Notes.copied": {
+      "en": "Code copied. Paste it anywhere to share this preset.",
+      "zh": "代码已复制。粘贴到任何地方即可分享这个预设。",
+      "text": "Код скопирован. Вставьте его куда угодно, чтобы поделиться пресетом."
+    },
+    "CustomizableDifficulty.PanelTexts.Notes.copyFailed": {
+      "en": "Could not copy the code.",
+      "zh": "无法复制代码。",
+      "text": "Не удалось скопировать код."
+    },
+    "CustomizableDifficulty.PanelTexts.Notes.added": {
+      "en": "Added \"{name}\" to Yours.",
+      "zh": "已将「{name}」添加到「我的预设」。",
+      "text": "Пресет «{name}» добавлен к вашим."
+    },
+    "CustomizableDifficulty.PanelTexts.Notes.full": {
+      "en": "Too many presets. Delete one first.",
+      "zh": "预设太多了，请先删除一个。",
+      "text": "Слишком много пресетов. Сначала удалите один."
+    },
+    "CustomizableDifficulty.PanelTexts.Notes.codeEmpty": {
+      "en": "Paste a code first.",
+      "zh": "请先粘贴代码。",
+      "text": "Сначала вставьте код."
+    },
+    "CustomizableDifficulty.PanelTexts.Notes.codeNotACode": {
+      "en": "That isn't a preset code. Use Copy code on a preset to make one.",
+      "zh": "这不是预设代码。在预设上点「复制代码」即可生成。",
+      "text": "Это не код пресета. Чтобы получить код, нажмите «Копировать код» у пресета."
+    },
+    "CustomizableDifficulty.PanelTexts.Notes.codeModManager": {
+      "en": "That is a Mod Manager profile code. Paste it on the Mods screen.",
+      "zh": "这是 Mod Manager 的配置方案代码，请粘贴到「模组」界面。",
+      "text": "Это код профиля Менеджера модов. Вставьте его на экране модов."
+    },
+    "CustomizableDifficulty.PanelTexts.Notes.codeBroken": {
+      "en": "This code is broken or cut short. Copy it again.",
+      "zh": "这个代码已损坏或不完整，请重新复制。",
+      "text": "Код повреждён или обрезан. Скопируйте его ещё раз."
+    },
+    "CustomizableDifficulty.PanelTexts.Notes.codeTooBig": {
+      "en": "This code is too long to be a preset code.",
+      "zh": "这个代码太长，不是预设代码。",
+      "text": "Этот код слишком длинный для кода пресета."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.tabDiff": {
+      "en": "DIFFICULTY",
+      "zh": "难度",
+      "text": "СЛОЖНОСТЬ"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.tabMods": {
+      "en": "OTHER MODS",
+      "zh": "其他模组",
+      "text": "ДРУГИЕ МОДЫ"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.deco": {
+      "en": "// FINE-TUNE",
+      "zh": "// 微调",
+      "text": "// ТОЧНАЯ НАСТРОЙКА"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.changedN": {
+      "en": "<b>{n}</b> CHANGED",
+      "zh": "已改 <b>{n}</b> 项",
+      "text": "ИЗМЕНЕНО: <b>{n}</b>"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.onlyChanged": {
+      "en": "Changed only",
+      "zh": "只看已改",
+      "text": "Только изменённые"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.close": {
+      "en": "CLOSE",
+      "zh": "关闭",
+      "text": "ЗАКРЫТЬ"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.grpGame": {
+      "en": "The game's presets",
+      "zh": "游戏预设",
+      "text": "Пресеты игры"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.grpMod": {
+      "en": "More presets",
+      "zh": "更多预设",
+      "text": "Ещё пресеты"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.grpYours": {
+      "en": "Yours",
+      "zh": "我的预设",
+      "text": "Свои"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.grpSave": {
+      "en": "Save these settings",
+      "zh": "保存当前设置",
+      "text": "Сохранить эти настройки"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.yoursEmpty": {
+      "en": "Presets you save show up here.",
+      "zh": "保存的预设会显示在这里，下次开新档时直接选用。",
+      "text": "Здесь появятся сохранённые вами пресеты."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.builtIn": {
+      "en": "BUILT IN",
+      "zh": "内置",
+      "text": "ВСТРОЕННЫЙ"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.pmeta": {
+      "en": "{v} · {r}",
+      "zh": "{v} · {r}",
+      "text": "{v} · {r}"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.pmetaNone": {
+      "en": "The levels only",
+      "zh": "只有档位",
+      "text": "Только уровни"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.saveNote": {
+      "en": "Saves the six levels, every changed value and what you set for other mods.",
+      "zh": "保存六个档位、所有改动的数值和你为其他模组设的值。",
+      "text": "Сохраняются шесть уровней, все изменённые значения и то, что вы задали для других модов."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.replaceNote": {
+      "en": "You already have a preset with this name. Saving replaces it.",
+      "zh": "已有同名的预设，保存会覆盖它。",
+      "text": "У вас уже есть пресет с таким названием. Сохранение заменит его."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.saved": {
+      "en": "Saved \"{name}\".",
+      "zh": "已保存「{name}」。",
+      "text": "Пресет «{name}» сохранён."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.updated": {
+      "en": "Updated \"{name}\" to these settings.",
+      "zh": "已把「{name}」更新为当前设置。",
+      "text": "Пресет «{name}» обновлён до этих настроек."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.loaded": {
+      "en": "Loaded \"{name}\".",
+      "zh": "已载入「{name}」。",
+      "text": "Пресет «{name}» загружен."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.deleted": {
+      "en": "Deleted \"{name}\".",
+      "zh": "已删除「{name}」。",
+      "text": "Пресет «{name}» удалён."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.undo": {
+      "en": "Undo",
+      "zh": "撤销",
+      "text": "Шаг назад"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.resetToast": {
+      "en": "Every value is back to its level.",
+      "zh": "所有数值已回到各自档位。",
+      "text": "Все значения снова соответствуют своим уровням."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.sectionToast": {
+      "en": "{type}: every value is back to {level}.",
+      "zh": "{type}：所有数值已回到「{level}」。",
+      "text": "{type}: все значения снова как на уровне «{level}»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.intro": {
+      "en": "<b>Pick a level for each setting, then drag a slider to change just that value.</b> The notches on a slider are the four levels. Click one to jump to it. Everything here is saved with this world.",
+      "zh": "<b>先为每项设置选一个档位，再拖动滑块单独调整某个数值。</b>滑块上的刻度是四个档位，点一下就能跳过去。这里的设置都随这个存档保存。",
+      "text": "<b>Выберите уровень для каждой настройки, а затем двигайте ползунок, чтобы изменить только одно значение.</b> Деления на ползунке - это четыре уровня. Нажмите на деление, чтобы перейти к нему. Всё это сохраняется вместе с миром."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.score": {
+      "en": "<b>Your score</b> only comes from the six levels. Changing values doesn't change it.",
+      "zh": "<b>评分</b>只看六个档位，改数值不影响评分。",
+      "text": "<b>Ваш счёт</b> зависит только от шести уровней. Изменение значений на него не влияет."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.emptyBig": {
+      "en": "NOTHING CHANGED",
+      "zh": "没有改动",
+      "text": "НИЧЕГО НЕ ИЗМЕНЕНО"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.emptyText": {
+      "en": "Every value matches its level.",
+      "zh": "所有数值都与档位一致。",
+      "text": "Все значения соответствуют своим уровням."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.emptyMods": {
+      "en": "Nothing from other mods is set for this world. Every mod uses its global setting.",
+      "zh": "这个存档没有单独设置其他模组的选项，各模组都使用全局设置。",
+      "text": "Для этого мира ничего не задано из других модов. Все моды берут общую настройку."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.tuned": {
+      "en": "{n} changed",
+      "zh": "已改 {n} 项",
+      "text": "Изменено: {n}"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.resetSection": {
+      "en": "Reset section ↺",
+      "zh": "重置本节 ↺",
+      "text": "Сбросить раздел ↺"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.fineNote": {
+      "en": "Changed. {level} is {v}.",
+      "zh": "已改。「{level}」档为 {v}。",
+      "text": "Изменено. Значение уровня: {v} («{level}»)."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.globalNote": {
+      "en": "Changed. Your global setting is {v}.",
+      "zh": "已改。全局设置为 {v}。",
+      "text": "Изменено. Общая настройка: {v}."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.fromGlobal": {
+      "en": "From your global setting instead of {level}.",
+      "zh": "使用全局设置，而不是「{level}」档的数值。",
+      "text": "Из общей настройки, а не с уровня «{level}»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.past": {
+      "en": "Past the four levels.",
+      "zh": "超出了四个档位。",
+      "text": "За пределами четырёх уровней."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.hordeWarn": {
+      "en": "Hordes above x2 can lower the frame rate.",
+      "zh": "尸潮超过 x2 可能会降低帧率。",
+      "text": "Орды больше x2 могут снизить частоту кадров."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.prepRestart": {
+      "en": "After a game over, the next run starts from 12 h instead of 10, so you get {t} h.",
+      "zh": "游戏结束后，下一轮从 12 小时算起，而不是 10 小时，所以你会有 {t} 小时。",
+      "text": "После поражения следующая игра начинается с 12 ч вместо 10, поэтому у вас будет {t} ч."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.follow": {
+      "en": "Follow level ({v})",
+      "zh": "跟随档位（{v}）",
+      "text": "По уровню ({v})"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.wavesFollow": {
+      "en": "Follows the level: {v} at {level}.",
+      "zh": "跟随档位：「{level}」为{v}。",
+      "text": "Зависит от уровня: {v} («{level}»)."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.milder": {
+      "en": "MILDER",
+      "zh": "更温和",
+      "text": "МЯГЧЕ"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.harsher": {
+      "en": "HARSHER",
+      "zh": "更恶劣",
+      "text": "СУРОВЕЕ"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.worldOnly": {
+      "en": "This world only. Global is {g}.",
+      "zh": "仅对这个存档生效。全局为 {g}。",
+      "text": "Только для этого мира (общая настройка: {g})."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.globalChip": {
+      "en": "Global · {g}",
+      "zh": "全局 · {g}",
+      "text": "Общая · {g}"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.usesGlobal": {
+      "en": "Uses the global setting: {g}.",
+      "zh": "使用全局设置：{g}。",
+      "text": "Берётся общая настройка ({g})."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.tagMark": {
+      "en": "◆ {n} tuned",
+      "zh": "◆ 已调 {n}",
+      "text": "◆ Настроено: {n}"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.resetAll": {
+      "en": "Reset all",
+      "zh": "全部重置",
+      "text": "Сбросить всё"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.done": {
+      "en": "Done",
+      "zh": "完成",
+      "text": "Готово"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.tabIntro": {
+      "en": "<b>Changes here take effect right away</b> and are saved with this world. The notches on a slider are the four levels. Click one to jump to it.",
+      "zh": "<b>这里的改动立刻生效</b>，并随这个存档保存。滑块上的刻度是四个档位，点一下就能跳过去。",
+      "text": "<b>Изменения здесь действуют сразу</b> и сохраняются вместе с миром. Деления на ползунке - это четыре уровня. Нажмите на деление, чтобы перейти к нему."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.levelsNote": {
+      "en": "Changing a level changes your score. Extra major horde waves depend on the {siege} level, and adaptive waves only come at {standard}.",
+      "zh": "改档位会改变评分。「大尸潮波次+1」取决于「{siege}」的档位，自适应尸潮只在「{standard}」档出现。",
+      "text": "Смена уровня меняет счёт. Дополнительные большие волны орды зависят от уровня «{siege}», а адаптивные волны бывают только на уровне «{standard}»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.noLevels": {
+      "en": "This world has no difficulty levels, so only the values can be changed here.",
+      "zh": "这个存档没有难度档位，这里只能修改数值。",
+      "text": "В этом мире нет уровней сложности, поэтому здесь можно менять только значения."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.restartFunds": {
+      "en": "You get starting money when a run starts, so a change here takes effect after your next restart.",
+      "zh": "初始资金在每轮开始时发放，所以这里的改动要下次重开才生效。",
+      "text": "Стартовые деньги выдаются в начале игры, поэтому изменение подействует, когда вы в следующий раз начнёте заново."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.restartPrep": {
+      "en": "The countdown that is running keeps its time. A change here takes effect after your next restart.",
+      "zh": "正在进行的倒计时不变，这里的改动要下次重开才生效。",
+      "text": "Текущий обратный отсчёт не изменится. Изменение подействует, когда вы в следующий раз начнёте заново."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.extraTab": {
+      "en": "This world's level for it was set when the world started and can't be changed here. The sliders here still work.",
+      "zh": "这个存档这一项的档位在开局时就定了，这里不能改。这里的滑块照样生效。",
+      "text": "Уровень этой настройки задан при создании мира, и здесь его не изменить. Ползунки здесь работают."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.open": {
+      "en": "Fine-tune",
+      "zh": "微调",
+      "text": "Точная настройка"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.extraWaves": {
+      "en": "Extra major horde waves",
+      "zh": "大尸潮波次+1",
+      "text": "Дополнительные большие волны орды"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.on": {
+      "en": "On",
+      "zh": "开",
+      "text": "Вкл."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.off": {
+      "en": "Off",
+      "zh": "关",
+      "text": "Выкл."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.save": {
+      "en": "Save",
+      "zh": "保存",
+      "text": "Сохранить"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.delete": {
+      "en": "Delete",
+      "zh": "删除",
+      "text": "Удалить"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.namePlaceholder": {
+      "en": "Preset name",
+      "zh": "预设名称",
+      "text": "Название"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.nameTaken": {
+      "en": "A built-in preset already has that name.",
+      "zh": "已有内置预设使用这个名称。",
+      "text": "Встроенный пресет с таким названием уже есть."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.copyCode": {
+      "en": "Copy code",
+      "zh": "复制代码",
+      "text": "Копировать код"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.update": {
+      "en": "Update",
+      "zh": "更新",
+      "text": "Обновить"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.pasteCode": {
+      "en": "Paste code",
+      "zh": "粘贴代码",
+      "text": "Вставить код"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.pastePlaceholder": {
+      "en": "Paste a preset code here",
+      "zh": "在这里粘贴预设代码",
+      "text": "Вставьте сюда код пресета"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.add": {
+      "en": "Add",
+      "zh": "添加",
+      "text": "Добавить"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.otherHint": {
+      "en": "Settings from other mods that this world can have its own value for. Changes here only apply to this world. Leave one on Global to use that mod's normal setting.",
+      "zh": "其他模组里可以按存档单独设置的选项。在这里的改动只对这个存档生效。选「全局」则使用该模组平时的设置。",
+      "text": "Настройки других модов, для которых у этого мира может быть своё значение. Изменения здесь действуют только в этом мире. Оставьте «Общая», чтобы мод брал свою обычную настройку."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.global": {
+      "en": "Global",
+      "zh": "全局",
+      "text": "Общая"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.badNumber": {
+      "en": "This setting does not take that value.",
+      "zh": "这个设置不接受这个值。",
+      "text": "Эта настройка не принимает такое значение."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.PrepHours.total": {
+      "en": "{t} h to get ready before the disaster (Standard: 10 h).",
+      "zh": "灾难前有 {t} 小时准备（标准为 10 小时）。",
+      "text": "{t} ч на подготовку до катастрофы («Стандарт»: 10 ч)."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.Morale.same": {
+      "en": "Morale settles where it does on Standard.",
+      "zh": "心态与标准相同。",
+      "text": "Мораль держится на том же уровне, что и на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HarsherWeather.same": {
+      "en": "No daily chance of the weather turning harsher or milder.",
+      "zh": "天气不会每天额外变恶劣或变温和。",
+      "text": "Ежедневного шанса, что погода станет суровее или мягче, нет."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HarsherWeather.more": {
+      "en": "Each day there is a {p}% chance the weather turns one step harsher.",
+      "zh": "每天有 {p}% 的几率天气变得更恶劣一级。",
+      "text": "Каждый день есть шанс {p}%, что погода станет на ступень суровее."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HarsherWeather.less": {
+      "en": "Each day there is a {p}% chance the weather turns one step milder.",
+      "zh": "每天有 {p}% 的几率天气变得更温和一级。",
+      "text": "Каждый день есть шанс {p}%, что погода станет на ступень мягче."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.DishQuality.same": {
+      "en": "Dishes come out at the same quality as Standard.",
+      "zh": "料理品质与标准相同。",
+      "text": "Качество блюд такое же, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ClearWeather.same": {
+      "en": "Bad weather has no daily chance to clear up.",
+      "zh": "坏天气没有每天转晴的几率。",
+      "text": "Ежедневного шанса, что непогода пройдёт, нет."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ClearWeather.more": {
+      "en": "Each day there is a {p}% chance bad weather clears up.",
+      "zh": "每天有 {p}% 的几率坏天气转晴。",
+      "text": "Каждый день есть шанс {p}%, что непогода пройдёт."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.StartingMoney.more": {
+      "en": "{p}% more starting money than Standard.",
+      "zh": "初始资金比标准多 {p}%。",
+      "text": "Стартовых денег на {p}% больше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.StartingMoney.less": {
+      "en": "{p}% less starting money than Standard.",
+      "zh": "初始资金比标准少 {p}%。",
+      "text": "Стартовых денег на {p}% меньше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.StartingMoney.same": {
+      "en": "The same starting money as Standard.",
+      "zh": "初始资金与标准相同。",
+      "text": "Стартовых денег столько же, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.StartingMoney.zero": {
+      "en": "No starting money at all.",
+      "zh": "开局没有任何资金。",
+      "text": "Стартовых денег нет совсем."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HungerSpeed.more": {
+      "en": "You get hungry {p}% faster than Standard.",
+      "zh": "饱腹下降比标准快 {p}%。",
+      "text": "Голод наступает на {p}% быстрее, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HungerSpeed.less": {
+      "en": "You get hungry {p}% slower than Standard.",
+      "zh": "饱腹下降比标准慢 {p}%。",
+      "text": "Голод наступает на {p}% медленнее, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HungerSpeed.same": {
+      "en": "You get hungry as fast as Standard.",
+      "zh": "饱腹下降速度与标准相同。",
+      "text": "Голод наступает так же быстро, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HungerSpeed.zero": {
+      "en": "You never get hungry.",
+      "zh": "永远不会饿。",
+      "text": "Голод не наступает никогда."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HealthRegen.more": {
+      "en": "Health comes back {p}% faster than Standard.",
+      "zh": "生命自愈比标准快 {p}%。",
+      "text": "Жизнь восстанавливается на {p}% быстрее, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HealthRegen.less": {
+      "en": "Health comes back {p}% slower than Standard.",
+      "zh": "生命自愈比标准慢 {p}%。",
+      "text": "Жизнь восстанавливается на {p}% медленнее, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HealthRegen.same": {
+      "en": "Health comes back as fast as Standard.",
+      "zh": "生命自愈速度与标准相同。",
+      "text": "Жизнь восстанавливается так же быстро, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HealthRegen.zero": {
+      "en": "Health never comes back on its own.",
+      "zh": "生命不会自己恢复。",
+      "text": "Жизнь сама не восстанавливается."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HealthFromItems.more": {
+      "en": "Items heal {p}% more than Standard.",
+      "zh": "物品恢复的生命比标准多 {p}%。",
+      "text": "Предметы дают на {p}% больше жизни, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HealthFromItems.less": {
+      "en": "Items heal {p}% less than Standard.",
+      "zh": "物品恢复的生命比标准少 {p}%。",
+      "text": "Предметы дают на {p}% меньше жизни, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HealthFromItems.same": {
+      "en": "Items heal as much as Standard.",
+      "zh": "物品恢复的生命与标准相同。",
+      "text": "Предметы дают столько же жизни, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HealthFromItems.zero": {
+      "en": "Items heal nothing.",
+      "zh": "物品不再恢复生命。",
+      "text": "Предметы не восстанавливают жизнь."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ZombieDamage.more": {
+      "en": "Zombies hit {p}% harder than Standard.",
+      "zh": "丧尸伤害比标准高 {p}%。",
+      "text": "Урон зомби на {p}% больше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ZombieDamage.less": {
+      "en": "Zombies do {p}% less damage than Standard.",
+      "zh": "丧尸伤害比标准低 {p}%。",
+      "text": "Урон зомби на {p}% меньше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ZombieDamage.same": {
+      "en": "Zombies hit as hard as Standard.",
+      "zh": "丧尸伤害与标准相同。",
+      "text": "Урон зомби такой же, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ZombieDamage.zero": {
+      "en": "Zombies do no damage at all.",
+      "zh": "丧尸完全不造成伤害。",
+      "text": "Зомби совсем не наносят урона."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HordeSize.more": {
+      "en": "Hordes are {p}% bigger and tougher than Standard.",
+      "zh": "尸潮数量与血量比标准多 {p}%。",
+      "text": "Орды на {p}% больше и крепче, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HordeSize.less": {
+      "en": "Hordes are {p}% smaller and weaker than Standard.",
+      "zh": "尸潮数量与血量比标准少 {p}%。",
+      "text": "Орды на {p}% меньше и слабее, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HordeSize.same": {
+      "en": "Hordes are the same as Standard.",
+      "zh": "尸潮与标准相同。",
+      "text": "Орды такие же, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.Crawlers.more": {
+      "en": "{p}% more crawlers than Standard.",
+      "zh": "爬行者比标准多 {p}%。",
+      "text": "Ползунов на {p}% больше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.Crawlers.less": {
+      "en": "{p}% fewer crawlers than Standard.",
+      "zh": "爬行者比标准少 {p}%。",
+      "text": "Ползунов на {p}% меньше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.Crawlers.same": {
+      "en": "As many crawlers as Standard.",
+      "zh": "爬行者数量与标准相同。",
+      "text": "Ползунов столько же, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ExplorationLoot.more": {
+      "en": "{p}% more loot in exploration containers than Standard.",
+      "zh": "探索容器物资比标准多 {p}%。",
+      "text": "Добычи в контейнерах на вылазках на {p}% больше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ExplorationLoot.less": {
+      "en": "{p}% less loot in exploration containers than Standard.",
+      "zh": "探索容器物资比标准少 {p}%。",
+      "text": "Добычи в контейнерах на вылазках на {p}% меньше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ExplorationLoot.same": {
+      "en": "The same loot in containers as Standard.",
+      "zh": "探索容器物资与标准相同。",
+      "text": "Добычи в контейнерах на вылазках столько же, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.ExplorationLoot.zero": {
+      "en": "Exploration containers are always empty.",
+      "zh": "探索容器永远是空的。",
+      "text": "Контейнеры на вылазках всегда пустые."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.GroundLoot.more": {
+      "en": "{p}% more loot on the ground than Standard.",
+      "zh": "地面物资比标准多 {p}%。",
+      "text": "Добычи на земле на {p}% больше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.GroundLoot.less": {
+      "en": "{p}% less loot on the ground than Standard.",
+      "zh": "地面物资比标准少 {p}%。",
+      "text": "Добычи на земле на {p}% меньше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.GroundLoot.same": {
+      "en": "The same loot on the ground as Standard.",
+      "zh": "地面物资与标准相同。",
+      "text": "Добычи на земле столько же, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.GroundLoot.zero": {
+      "en": "There is never any loot on the ground.",
+      "zh": "地上永远不会有物资。",
+      "text": "Добычи на земле не бывает."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.SeedChance.more": {
+      "en": "Harvests give seeds {p}% more often than Standard.",
+      "zh": "收获时获得种子的几率比标准高 {p}%。",
+      "text": "Урожай даёт семена на {p}% чаще, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.SeedChance.less": {
+      "en": "Harvests give seeds {p}% less often than Standard.",
+      "zh": "收获时获得种子的几率比标准低 {p}%。",
+      "text": "Урожай даёт семена на {p}% реже, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.SeedChance.same": {
+      "en": "Harvests give seeds as often as Standard.",
+      "zh": "收获时获得种子的几率与标准相同。",
+      "text": "Урожай даёт семена так же часто, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.GrowthTime.more": {
+      "en": "Crops take {p}% longer to grow than Standard.",
+      "zh": "作物生长时间比标准长 {p}%。",
+      "text": "Растения растут на {p}% дольше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.GrowthTime.less": {
+      "en": "Crops take {p}% less time to grow than Standard.",
+      "zh": "作物生长时间比标准短 {p}%。",
+      "text": "Время роста растений на {p}% меньше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.GrowthTime.same": {
+      "en": "Crops take as long to grow as Standard.",
+      "zh": "作物生长时间与标准相同。",
+      "text": "Растения растут столько же, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TrapCatch.more": {
+      "en": "Traps catch prey more often than Standard.",
+      "zh": "陷阱捕到猎物比标准更频繁。",
+      "text": "Ловушки ловят добычу чаще, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TrapCatch.less": {
+      "en": "Traps catch prey less often than Standard.",
+      "zh": "陷阱捕到猎物比标准更少。",
+      "text": "Ловушки ловят добычу реже, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TrapCatch.same": {
+      "en": "Traps catch prey as often as Standard.",
+      "zh": "陷阱捕到猎物的频率与标准相同。",
+      "text": "Ловушки ловят добычу так же часто, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TrapInterval.more": {
+      "en": "Traps take {p}% longer between catches than Standard.",
+      "zh": "陷阱两次捕获的间隔比标准长 {p}%。",
+      "text": "Время между поимками в ловушку на {p}% больше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TrapInterval.less": {
+      "en": "Traps take {p}% less time between catches than Standard.",
+      "zh": "陷阱两次捕获的间隔比标准短 {p}%。",
+      "text": "Время между поимками в ловушку на {p}% меньше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TrapInterval.same": {
+      "en": "Traps take as long between catches as Standard.",
+      "zh": "陷阱两次捕获的间隔与标准相同。",
+      "text": "Время между поимками в ловушку такое же, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.CookTime.more": {
+      "en": "Cooking takes {p}% longer than Standard.",
+      "zh": "烹饪时间比标准长 {p}%。",
+      "text": "Время готовки на {p}% больше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.CookTime.less": {
+      "en": "Cooking takes {p}% less time than Standard.",
+      "zh": "烹饪时间比标准短 {p}%。",
+      "text": "Время готовки на {p}% меньше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.CookTime.same": {
+      "en": "Cooking takes as long as Standard.",
+      "zh": "烹饪时间与标准相同。",
+      "text": "Время готовки такое же, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TradeValue.more": {
+      "en": "Goods on trading post shelves cost {p}% more than Standard.",
+      "zh": "交易点货架上的货物比标准贵 {p}%。",
+      "text": "Товары на полках торговых постов на {p}% дороже, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TradeValue.less": {
+      "en": "Goods on trading post shelves cost {p}% less than Standard.",
+      "zh": "交易点货架上的货物比标准便宜 {p}%。",
+      "text": "Товары на полках торговых постов на {p}% дешевле, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TradeValue.same": {
+      "en": "Goods on trading post shelves cost the same as Standard.",
+      "zh": "交易点货架上的货物价格与标准相同。",
+      "text": "Товары на полках торговых постов стоят столько же, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TradeDiscount.more": {
+      "en": "Trading posts give {p}% bigger discounts than Standard.",
+      "zh": "交易点的让利比标准多 {p}%。",
+      "text": "Скидки на торговых постах на {p}% больше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TradeDiscount.less": {
+      "en": "Trading posts give {p}% smaller discounts than Standard.",
+      "zh": "交易点的让利比标准少 {p}%。",
+      "text": "Скидки на торговых постах на {p}% меньше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TradeDiscount.same": {
+      "en": "Trading posts give the same discounts as Standard.",
+      "zh": "交易点的让利与标准相同。",
+      "text": "Скидки на торговых постах такие же, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.TradeDiscount.zero": {
+      "en": "Trading posts give no discounts.",
+      "zh": "交易点不再让利。",
+      "text": "Скидок на торговых постах нет."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.Restock.more": {
+      "en": "Trading post shelves restock {p}% more goods than Standard.",
+      "zh": "交易点货架补货比标准多 {p}%。",
+      "text": "Полки торговых постов получают на {p}% больше товаров, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.Restock.less": {
+      "en": "Trading post shelves restock {p}% fewer goods than Standard.",
+      "zh": "交易点货架补货比标准少 {p}%。",
+      "text": "Полки торговых постов получают на {p}% меньше товаров, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.Restock.same": {
+      "en": "Trading post shelves restock as much as Standard.",
+      "zh": "交易点货架补货与标准相同。",
+      "text": "Полки торговых постов пополняются так же, как на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.Restock.zero": {
+      "en": "Trading post shelves never restock.",
+      "zh": "交易点货架不再补货。",
+      "text": "Полки торговых постов не пополняются."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.PlanCost.more": {
+      "en": "Plans cost {p}% more Planning Points than Standard.",
+      "zh": "规划花费的信念点比标准多 {p}%。",
+      "text": "Планы стоят на {p}% больше очков планирования, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.PlanCost.less": {
+      "en": "Plans cost {p}% fewer Planning Points than Standard.",
+      "zh": "规划花费的信念点比标准少 {p}%。",
+      "text": "Планы стоят на {p}% меньше очков планирования, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.PlanCost.same": {
+      "en": "Plans cost as many Planning Points as Standard.",
+      "zh": "规划花费的信念点与标准相同。",
+      "text": "Планы стоят столько же очков планирования, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.PlanCost.zero": {
+      "en": "Plans cost no Planning Points.",
+      "zh": "规划不花信念点。",
+      "text": "Планы не требуют очков планирования."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HomePower.more": {
+      "en": "Furniture other than defenses uses {p}% more power than Standard.",
+      "zh": "防御设施以外的家具耗电比标准多 {p}%。",
+      "text": "Мебель, кроме оборонительных сооружений, расходует на {p}% больше энергии, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HomePower.less": {
+      "en": "Furniture other than defenses uses {p}% less power than Standard.",
+      "zh": "防御设施以外的家具耗电比标准少 {p}%。",
+      "text": "Мебель, кроме оборонительных сооружений, расходует на {p}% меньше энергии, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.HomePower.same": {
+      "en": "Furniture other than defenses uses as much power as Standard.",
+      "zh": "防御设施以外的家具耗电与标准相同。",
+      "text": "Мебель, кроме оборонительных сооружений, расходует столько же энергии, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.DefensePower.more": {
+      "en": "Defenses use {p}% more power than Standard.",
+      "zh": "防御设施耗电比标准多 {p}%。",
+      "text": "Оборонительные сооружения расходуют на {p}% больше энергии, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.DefensePower.less": {
+      "en": "Defenses use {p}% less power than Standard.",
+      "zh": "防御设施耗电比标准少 {p}%。",
+      "text": "Оборонительные сооружения расходуют на {p}% меньше энергии, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.DefensePower.same": {
+      "en": "Defenses use as much power as Standard.",
+      "zh": "防御设施耗电与标准相同。",
+      "text": "Оборонительные сооружения расходуют столько же энергии, сколько на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.pmetaValues.One": {
+      "en": "{v} value",
+      "zh": "{v} 项数值",
+      "text": "{v} значение"
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.pmetaValues.Many": {
+      "en": "{v} values",
+      "zh": "{v} 项数值",
+      "text": "{v} значений",
+      "counts": {
+        "one": "{v} значение",
+        "few": "{v} значения",
+        "many": "{v} значений",
+        "other": "{v} значения"
+      }
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.pmetaRules.One": {
+      "en": "{r} mod setting",
+      "zh": "{r} 项模组设置",
+      "text": "{r} настройка модов"
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.pmetaRules.Many": {
+      "en": "{r} mod settings",
+      "zh": "{r} 项模组设置",
+      "text": "{r} настроек модов",
+      "counts": {
+        "one": "{r} настройка модов",
+        "few": "{r} настройки модов",
+        "many": "{r} настроек модов",
+        "other": "{r} настройки модов"
+      }
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.levelToast.One": {
+      "en": "{type} is now {level}. Its fine-tuned value went back to {level}.",
+      "zh": "{type}已改为「{level}」，微调的数值已回到该档位。",
+      "text": "{type}: теперь «{level}». Изменённое значение вернулось к уровню «{level}»."
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.levelToast.Many": {
+      "en": "{type} is now {level}. The {n} values you changed under it went back to {level}.",
+      "zh": "{type}已改为「{level}」，你改过的 {n} 项数值已回到该档位。",
+      "text": "{type}: теперь «{level}». {n} изменённых значений вернулись к уровню «{level}».",
+      "counts": {
+        "one": "{type}: теперь «{level}». {n} изменённое значение вернулось к уровню «{level}».",
+        "few": "{type}: теперь «{level}». {n} изменённых значения вернулись к уровню «{level}».",
+        "many": "{type}: теперь «{level}». {n} изменённых значений вернулись к уровню «{level}».",
+        "other": "{type}: теперь «{level}». {n} изменённого значения вернулись к уровню «{level}»."
+      }
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.presetToast.One": {
+      "en": "Picked \"{name}\". The fine-tuned value was cleared.",
+      "zh": "已选择「{name}」，微调的数值已清除。",
+      "text": "Выбран пресет «{name}». Изменённое значение сброшено."
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.presetToast.Many": {
+      "en": "Picked \"{name}\". The {n} values you changed were reset.",
+      "zh": "已选择「{name}」，你改过的 {n} 项数值已重置。",
+      "text": "Выбран пресет «{name}». Сброшено {n} изменённых значений.",
+      "counts": {
+        "one": "Выбран пресет «{name}». Сброшено {n} изменённое значение.",
+        "few": "Выбран пресет «{name}». Сброшено {n} изменённых значения.",
+        "many": "Выбран пресет «{name}». Сброшено {n} изменённых значений.",
+        "other": "Выбран пресет «{name}». Сброшено {n} изменённого значения."
+      }
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.modsSub.One": {
+      "en": "{n} setting · {s} set for this world",
+      "zh": "{n} 项设置 · 已设 {s} 项",
+      "text": "{n} настройка · для этого мира: {s}"
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.modsSub.Many": {
+      "en": "{n} settings · {s} set for this world",
+      "zh": "{n} 项设置 · 已设 {s} 项",
+      "text": "{n} настроек · для этого мира: {s}",
+      "counts": {
+        "one": "{n} настройка · для этого мира: {s}",
+        "few": "{n} настройки · для этого мира: {s}",
+        "many": "{n} настроек · для этого мира: {s}",
+        "other": "{n} настройки · для этого мира: {s}"
+      }
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.rules.One": {
+      "en": "<b>{n}</b> MOD SETTING",
+      "zh": "已设 <b>{n}</b> 项模组设置",
+      "text": "<b>{n}</b> НАСТРОЙКА МОДОВ"
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.rules.Many": {
+      "en": "<b>{n}</b> MOD SETTINGS",
+      "zh": "已设 <b>{n}</b> 项模组设置",
+      "text": "<b>{n}</b> НАСТРОЕК МОДОВ",
+      "counts": {
+        "one": "<b>{n}</b> НАСТРОЙКА МОДОВ",
+        "few": "<b>{n}</b> НАСТРОЙКИ МОДОВ",
+        "many": "<b>{n}</b> НАСТРОЕК МОДОВ",
+        "other": "<b>{n}</b> НАСТРОЙКИ МОДОВ"
+      }
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.Morale.more.One": {
+      "en": "Morale settles {p} point higher than Standard.",
+      "zh": "心态会稳定在比标准高 {p} 点的位置。",
+      "text": "Мораль держится на {p} пункт выше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.Morale.more.Many": {
+      "en": "Morale settles {p} points higher than Standard.",
+      "zh": "心态会稳定在比标准高 {p} 点的位置。",
+      "text": "Мораль держится на {p} пунктов выше, чем на «Стандарте».",
+      "counts": {
+        "one": "Мораль держится на {p} пункт выше, чем на «Стандарте».",
+        "few": "Мораль держится на {p} пункта выше, чем на «Стандарте».",
+        "many": "Мораль держится на {p} пунктов выше, чем на «Стандарте».",
+        "other": "Мораль держится на {p} пункта выше, чем на «Стандарте»."
+      }
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.Morale.less.One": {
+      "en": "Morale settles {p} point lower than Standard.",
+      "zh": "心态会稳定在比标准低 {p} 点的位置。",
+      "text": "Мораль держится на {p} пункт ниже, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.Morale.less.Many": {
+      "en": "Morale settles {p} points lower than Standard.",
+      "zh": "心态会稳定在比标准低 {p} 点的位置。",
+      "text": "Мораль держится на {p} пунктов ниже, чем на «Стандарте».",
+      "counts": {
+        "one": "Мораль держится на {p} пункт ниже, чем на «Стандарте».",
+        "few": "Мораль держится на {p} пункта ниже, чем на «Стандарте».",
+        "many": "Мораль держится на {p} пунктов ниже, чем на «Стандарте».",
+        "other": "Мораль держится на {p} пункта ниже, чем на «Стандарте»."
+      }
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.DishQuality.more.One": {
+      "en": "Dishes come out {p} quality point higher than Standard.",
+      "zh": "料理品质比标准高 {p} 点。",
+      "text": "Качество блюд на {p} пункт выше, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.DishQuality.more.Many": {
+      "en": "Dishes come out {p} quality points higher than Standard.",
+      "zh": "料理品质比标准高 {p} 点。",
+      "text": "Качество блюд на {p} пунктов выше, чем на «Стандарте».",
+      "counts": {
+        "one": "Качество блюд на {p} пункт выше, чем на «Стандарте».",
+        "few": "Качество блюд на {p} пункта выше, чем на «Стандарте».",
+        "many": "Качество блюд на {p} пунктов выше, чем на «Стандарте».",
+        "other": "Качество блюд на {p} пункта выше, чем на «Стандарте»."
+      }
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.DishQuality.less.One": {
+      "en": "Dishes come out {p} quality point lower than Standard.",
+      "zh": "料理品质比标准低 {p} 点。",
+      "text": "Качество блюд на {p} пункт ниже, чем на «Стандарте»."
+    },
+    "CustomizableDifficulty.PanelTexts.Counts.DishQuality.less.Many": {
+      "en": "Dishes come out {p} quality points lower than Standard.",
+      "zh": "料理品质比标准低 {p} 点。",
+      "text": "Качество блюд на {p} пунктов ниже, чем на «Стандарте».",
+      "counts": {
+        "one": "Качество блюд на {p} пункт ниже, чем на «Стандарте».",
+        "few": "Качество блюд на {p} пункта ниже, чем на «Стандарте».",
+        "many": "Качество блюд на {p} пунктов ниже, чем на «Стандарте».",
+        "other": "Качество блюд на {p} пункта ниже, чем на «Стандарте»."
+      }
+    },
+    "CustomizableDifficulty.about.Name": {
+      "en": "Customizable Difficulty",
+      "zh": "自定义难度",
+      "text": "Customizable Difficulty"
+    },
+    "CustomizableDifficulty.about.Description": {
+      "en": "Set every number behind the six difficulty settings yourself, far past the four levels. Each world keeps its own values through restarts, you can change them while you play, and you can save presets and share them as codes.",
+      "zh": "六项难度设置背后的每个数值都可以自己来定，远超四个档位。每个存档各有一套数值，重开也会保留，游戏中也能修改，还可以保存预设并用代码分享。",
+      "text": "Задайте сами каждое число, которое стоит за шестью настройками сложности, далеко за пределами четырёх уровней. У каждого мира свои значения, и они остаются, даже если начать заново. Их можно менять во время игры, а пресеты можно сохранять и делиться ими в виде кодов."
+    },
+    "CustomizableDifficulty.config.Endless.MapPointsFall": {
+      "en": "In endless mode, map areas fall as the threat level goes up. Turn it off and no more areas fall. Areas that already fell stay fallen. If you turn it back on, the areas for every threat level you've reached fall the next time the save loads.",
+      "zh": "无尽模式中，威胁等级上升时地图区域会沦陷。关闭后不再有区域沦陷，已沦陷的区域不会恢复。重新开启后，下次读档时，已达到的各威胁等级的区域都会沦陷。",
+      "text": "В бесконечном режиме с ростом уровня угрозы районы карты падают под натиском зомби. Выключите, и новые районы падать не будут. Уже павшие районы так и останутся павшими. Если включить снова, при следующей загрузке сохранения падут районы за все достигнутые уровни угрозы."
+    },
+    "CustomizableDifficulty.config.Endless.WaveCountGrowth": {
+      "en": "How fast endless waves get bigger as the threat level goes up. 1 is normal, 0 keeps waves about the size they are at threat level 1, 2 is twice as fast. Takes effect from the next wave.",
+      "zh": "无尽模式中，尸潮人数随威胁等级增长的速度。1 为正常，0 让每波大约保持威胁等级 1 的人数，2 则增长快一倍。从下一波起生效。",
+      "text": "Как быстро волны бесконечного режима растут с уровнем угрозы. 1 - обычная скорость, 0 оставляет волны примерно такими, как на уровне угрозы 1, 2 - вдвое быстрее. Действует со следующей волны."
+    },
+    "CustomizableDifficulty.config.Endless.WaveHpGrowth": {
+      "en": "How fast endless zombies get tougher as the threat level goes up. 1 is normal, 0 keeps zombie health as it is at threat level 1, 2 is twice as fast. Takes effect from the next wave.",
+      "zh": "无尽模式中，丧尸生命值随威胁等级增长的速度。1 为正常，0 让丧尸保持威胁等级 1 的生命值，2 则增长快一倍。从下一波起生效。",
+      "text": "Как быстро зомби бесконечного режима становятся крепче с ростом уровня угрозы. 1 - обычная скорость, 0 оставляет здоровье зомби как на уровне угрозы 1, 2 - вдвое быстрее. Действует со следующей волны."
+    },
+    "CustomizableDifficulty.config.Endless.Crises": {
+      "en": "In endless mode, crises start at threat level 4. Turn it off and no new crises start. A crisis that already started still runs to the end.",
+      "zh": "无尽模式中，从威胁等级 4 起会出现危机。关闭后不再出现新的危机，正在进行的危机会照常结束。",
+      "text": "В бесконечном режиме кризисы начинаются с уровня угрозы 4. Выключите, и новых кризисов не будет. Уже начавшийся кризис дойдёт до конца."
+    },
+    "CustomizableDifficulty.config.Endless.CrisesAtOnce": {
+      "en": "How many crises can happen at once in endless mode. 0 is normal: none before threat level 4, then 1, then 2 from level 8 and 3 from level 12. 1 to 4 sets the number from threat level 4.",
+      "zh": "无尽模式中同时进行的危机数量上限。0 为正常：威胁等级 4 之前没有，之后为 1，8 级起为 2，12 级起为 3。1 到 4 则从威胁等级 4 起固定为该数量。",
+      "text": "Сколько кризисов может идти одновременно в бесконечном режиме. 0 - как обычно: до уровня угрозы 4 ни одного, затем 1, с уровня 8 - 2, с уровня 12 - 3. Значение от 1 до 4 задаёт их число начиная с уровня угрозы 4."
+    },
+    "CustomizableDifficulty.config.Endless.DronePowerGrowth": {
+      "en": "How fast drone trade trips cost more power as the threat level goes up, in pure endless only. 1 is normal (up to 1.8 times the power, then back to normal from threat level 21). 0 keeps the normal cost. Takes effect from the next trip.",
+      "zh": "纯净无尽中，无人机交易出行的耗电随威胁等级增长的速度。1 为正常（最多 1.8 倍，威胁等级 21 起恢复正常），0 保持正常耗电。从下一次出行起生效。",
+      "text": "Как быстро торговые рейсы дрона требуют больше энергии с ростом уровня угрозы, только в чистом бесконечном режиме. 1 - как обычно (до 1.8 раза больше энергии, а с уровня угрозы 21 снова обычный расход). 0 оставляет обычный расход. Действует со следующего рейса."
+    },
+    "CustomizableDifficulty.config.Global.StartingMoney": {
+      "en": "Starting money for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 10. You get it when a run starts, so a change during a run takes effect after your next restart.",
+      "zh": "初始资金，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 10。开局时发放，所以游戏中修改要下次重开才生效。",
+      "text": "Стартовые деньги. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 10. Деньги выдаются в начале игры, поэтому изменение по ходу игры подействует, когда вы в следующий раз начнёте заново."
+    },
+    "CustomizableDifficulty.config.Global.PrepHours": {
+      "en": "Hours added to prep time for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From -9.5 to 38. Prep time never goes below 30 minutes. A change during a run takes effect after your next restart.",
+      "zh": "准备时间增减（小时），用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 -9.5 到 38。准备时间最少 30 分钟。游戏中修改要下次重开才生效。",
+      "text": "Добавка ко времени на подготовку (ч). Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От -9.5 до 38. Время на подготовку не бывает меньше 30 минут. Изменение по ходу игры подействует, когда вы в следующий раз начнёте заново."
+    },
+    "CustomizableDifficulty.config.Global.HungerSpeed": {
+      "en": "Hunger speed for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 5.",
+      "zh": "饱腹消耗速度，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 5。",
+      "text": "Скорость голода. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 5."
+    },
+    "CustomizableDifficulty.config.Global.Morale": {
+      "en": "Morale bonus for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From -100 to 100.",
+      "zh": "心态加成，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 -100 到 100。",
+      "text": "Бонус к морали. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От -100 до 100."
+    },
+    "CustomizableDifficulty.config.Global.HealthRegen": {
+      "en": "Health regen speed for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 5.",
+      "zh": "生命自愈速度，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 5。",
+      "text": "Скорость восстановления жизни. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 5."
+    },
+    "CustomizableDifficulty.config.Global.HealthFromItems": {
+      "en": "Health gained from items for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 5.",
+      "zh": "物品恢复生命，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 5。",
+      "text": "Жизнь от предметов. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 5."
+    },
+    "CustomizableDifficulty.config.Global.ZombieDamage": {
+      "en": "Zombie damage for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 5.",
+      "zh": "丧尸伤害，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 5。",
+      "text": "Урон зомби. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 5."
+    },
+    "CustomizableDifficulty.config.Global.HordeSize": {
+      "en": "Horde size and zombie health for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 5.",
+      "zh": "尸潮数量与血量，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 5。",
+      "text": "Размер орды и здоровье зомби. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 5."
+    },
+    "CustomizableDifficulty.config.Global.Crawlers": {
+      "en": "Crawler count for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 1.",
+      "zh": "爬行者数量，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 1。",
+      "text": "Количество ползунов. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 1."
+    },
+    "CustomizableDifficulty.config.Global.HarsherWeather": {
+      "en": "Daily chance of harsher weather (below 0: milder) for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From -1 to 1.",
+      "zh": "每日天气变恶劣的几率（低于 0 为变温和），用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 -1 到 1。",
+      "text": "Ежедневный шанс, что погода станет суровее (ниже 0: мягче). Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От -1 до 1."
+    },
+    "CustomizableDifficulty.config.Global.ClearWeather": {
+      "en": "Daily chance bad weather clears for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 1.",
+      "zh": "每日坏天气转晴的几率，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 1。",
+      "text": "Ежедневный шанс, что непогода пройдёт. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 1."
+    },
+    "CustomizableDifficulty.config.Global.ExplorationLoot": {
+      "en": "Loot in exploration containers for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 5.",
+      "zh": "探索容器物资，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 5。",
+      "text": "Добыча в контейнерах на вылазках. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 5."
+    },
+    "CustomizableDifficulty.config.Global.GroundLoot": {
+      "en": "Loot on the ground for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 5.",
+      "zh": "地面物资，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 5。",
+      "text": "Добыча на земле. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 5."
+    },
+    "CustomizableDifficulty.config.Global.SeedChance": {
+      "en": "Seed chance from harvests for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "收获时获得种子的几率，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Шанс семян при сборе урожая. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.GrowthTime": {
+      "en": "Crop growth time for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "作物生长时间，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Время роста растений. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.TrapCatch": {
+      "en": "Trap catch chance for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "陷阱捕获概率，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Шанс поимки в ловушку. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.TrapInterval": {
+      "en": "Time between trap catches for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "陷阱捕获间隔，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Время между поимками в ловушку. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.CookTime": {
+      "en": "Cooking time for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "烹饪时间，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Время готовки. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.DishQuality": {
+      "en": "Dish quality bonus for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From -100 to 100. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "料理品质加成，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 -100 到 100。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Бонус к качеству блюд. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От -100 до 100. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.TradeValue": {
+      "en": "Price of goods at trading posts for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "交易点商品价格，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Цена товаров на торговых постах. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.TradeDiscount": {
+      "en": "Discounts trading posts give for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "交易点对方让利，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Скидки на торговых постах. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.Restock": {
+      "en": "Trading post shelf restock for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "交易点货架补货，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Пополнение полок торговых постов. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.PlanCost": {
+      "en": "Planning prices for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "规划价格，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Цена планов. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.HomePower": {
+      "en": "Power use of furniture other than defenses for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "防御设施以外的家具耗电，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Расход энергии мебелью, кроме оборонительных сооружений. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.DefensePower": {
+      "en": "Power use of defenses for every world that doesn't have its own value from the new-game screen. Leave it blank to use the difficulty level you picked for that world. From 0.05 to 5. At Standard it's x1 (0 for dish quality) unless you set it here.",
+      "zh": "防御设施耗电，用于没有在新游戏界面单独设置的存档。留空则使用这个存档所选的难度档位。范围 0.05 到 5。「标准」档为 x1（料理品质为 0），除非在这里设置。",
+      "text": "Расход энергии оборонительными сооружениями. Для всех миров, у которых нет своего значения с экрана новой игры. Оставьте пустым, чтобы брать уровень сложности, выбранный для этого мира. От 0.05 до 5. На «Стандарте» это x1 (0 для качества блюд), если не задать здесь другое."
+    },
+    "CustomizableDifficulty.config.Global.ExtraMajorHordeWaves": {
+      "en": "Turns the extra major horde waves on or off for every world that doesn't have its own value from the new-game screen. With Default you get them at Zombie Horde Intensity's third and fourth levels.",
+      "zh": "为没有在新游戏界面单独设置的存档开关「大尸潮波次+1」。选 Default 时，「尸潮强度」第三、四档会开启。",
+      "text": "Включает или выключает дополнительные большие волны орды для всех миров, у которых нет своего значения с экрана новой игры. При Default они бывают на третьем и четвёртом уровнях настройки «Сила орды зомби»."
+    },
+    "CustomizableDifficulty.config.In game.DifficultyTab": {
+      "en": "Adds a Difficulty tab to this mod's page on Mod Manager's Mods screen while you play, so you can change the world's levels and values without leaving the game. Turn it off to hide the tab.",
+      "zh": "游戏中在 Mod Manager 的「模组」界面本模组的页面上添加「难度」标签页，不用退出就能修改当前存档的难度档位和数值。关闭后不显示该标签页。",
+      "text": "Во время игры добавляет вкладку «Сложность» на страницу этого мода на экране модов в Менеджере модов, чтобы менять уровни и значения мира, не выходя из игры. Выключите, чтобы скрыть вкладку."
+    },
+    "CustomizableDifficulty.config.New game.OpenFineTune": {
+      "en": "Opens the Fine-tune panel as soon as the difficulty screen opens. When it's off, press Fine-tune to open it.",
+      "zh": "打开难度界面时直接打开「微调」面板。关闭时点「微调」按钮打开。",
+      "text": "Открывает панель «Точная настройка» сразу вместе с экраном сложности. Если выключено, нажмите «Точная настройка», чтобы её открыть."
+    },
+    "CustomizableDifficulty.config.New game.EndlessScreen": {
+      "en": "Shows the difficulty screen when you start a new pure endless world, like a new story game. Turn it off to start pure endless the way the game does, with no difficulty levels picked.",
+      "zh": "开始新的纯净无尽存档时显示难度界面，和开始「新生存」时一样。关闭后按游戏原来的方式开始纯净无尽，不选难度档位。",
+      "text": "Показывает экран сложности при создании нового мира в чистом бесконечном режиме, как в новой сюжетной игре. Выключите, чтобы начинать чистый бесконечный режим как в игре без мода, без выбора уровней сложности."
+    },
+    "CustomizableDifficulty.config.Presets.ShareCodes": {
+      "en": "Shows a Copy code button on each of your presets and a Paste code box under Yours, so you can share presets as text. Turn it off to hide both.",
+      "zh": "在你的每个预设上显示「复制代码」按钮，并在「我的预设」下方显示粘贴代码的输入框，用文字分享预设。关闭后两者都不显示。",
+      "text": "Показывает кнопку «Копировать код» у каждого вашего пресета и поле «Вставить код» под ними, чтобы делиться пресетами в виде текста. Выключите, чтобы скрыть и то, и другое."
+    }
+  }
+}
