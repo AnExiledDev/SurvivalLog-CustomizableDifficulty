@@ -102,7 +102,7 @@ Delete `CustomizableDifficulty.dll` from `BepInEx\plugins`. Every save still loa
 
 ## Requirements
 
-- Survival Log 1.2.25264.
+- Survival Log 1.3.25706.
 - BepInEx for Survival Log.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.51.0 or newer. The mod won't load without it.
 - Optional: Mod Manager, for the Difficulty tab and for changing settings in game. Everything else works without it.

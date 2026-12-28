@@ -7,7 +7,7 @@
 - New search box. It finds a value or another mod's setting by name.
 - Each preset shows its levels as small bars.
 - The panel only redraws what changed when you change a level or a value.
-- Made for Survival Log 1.2.25264. Needs Exiled's Toolkit 0.51.0 or newer.
+- Made for Survival Log 1.3.25706. Needs Exiled's Toolkit 0.51.0 or newer.
 
 ## 0.8.9
 
