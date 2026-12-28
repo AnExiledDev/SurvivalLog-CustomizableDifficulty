@@ -12,10 +12,10 @@ Description (Steam BBCode):
 [h2]Before you subscribe[/h2]
 [list]
 [*]This is a BepInEx mod. Install BepInEx 6 first with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857711972]this guide[/url]. The game's mod menu can't load it.[/*]
-[*]It also needs [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.39.0 or later and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 or later. Mod Manager also adds a Difficulty tab for changing difficulty while you play.[/*]
+[*]It also needs [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.51.0 or later and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 or later. Mod Manager also adds a Difficulty tab for changing difficulty while you play.[/*]
 [*]BepInEx mods can do anything on your PC, and nobody checks them. Only install mods from authors you trust.[/*]
 [*]Subscribing doesn't put it in the game, and unsubscribing doesn't take it out. The guide shows how.[/*]
-[*]Made for Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
+[*]Made for Survival Log 1.2.25264. A game update can break it until the mod is updated.[/*]
 [/list]
 
 Set every number behind Survival Log's six difficulty settings yourself, in story games and in endless mode. It changes the game's rules: zombie damage, hunger, loot, prices and more, as far as you set them.
@@ -28,7 +28,7 @@ Set every number behind Survival Log's six difficulty settings yourself, in stor
 [*][b]Each world keeps its own values,[/b] saved with the world.[/*]
 [*][b]Your own presets,[/b] shared as one line of text. Three come with the mod: Builder, Scavenger and Nightmare.[/*]
 [*][b]Score:[/b] your score still comes from the six levels. The tutorial and challenges always use normal difficulty.[/*]
-[*][b]Six languages:[/b] English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in Exiled's Toolkit's Language setting.[/*]
+[*][b]Six languages:[/b] English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in Exiled's Toolkit's Language setting.[/*]
 [/list]
 
 [h2]What it touches[/h2]
@@ -45,10 +45,10 @@ For bugs, send BepInEx\LogOutput.log.
 [h2]简体中文[/h2]
 [list]
 [*]这是一个 BepInEx 模组。请先按[url=https://sldb.core-directive.com/zh/mods/install/]这篇教程[/url]安装 BepInEx 6。游戏的模组菜单无法加载它。[/*]
-[*]还需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.39.0 或更高版本和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 或更高版本。Mod Manager 还会多一个「难度」标签页，可以边玩边改难度。[/*]
+[*]还需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.51.0 或更高版本和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 或更高版本。Mod Manager 还会多一个「难度」标签页，可以边玩边改难度。[/*]
 [*]BepInEx 模组能在你的电脑上做任何事，且无人审核。只安装你信任的作者的模组。[/*]
 [*]订阅不会把它装进游戏，取消订阅也不会移除它。教程里有做法。[/*]
-[*]适用于 Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]适用于 Survival Log 1.2.25264。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [/list]
 
 在剧情模式和无尽模式中，自己设定 Survival Log 六项难度设置背后的每个数值。它会改变游戏规则：丧尸伤害、饥饿、物资、价格等，改多少由你决定。
@@ -61,7 +61,7 @@ For bugs, send BepInEx\LogOutput.log.
 [*][b]每个存档各有一套数值，[/b]随存档保存。[/*]
 [*][b]自己的预设，[/b]可以用一行文字分享。模组带有三个：「安心建造」「拾荒求生」和「噩梦」。[/*]
 [*][b]分数：[/b]分数仍按六项档位计算。教程和挑战始终是普通难度。[/*]
-[*][b]六种语言：[/b]英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Exiled's Toolkit 的「Language」设置中选择。[/*]
+[*][b]六种语言：[/b]英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Exiled's Toolkit 的「Language」设置中选择。[/*]
 [/list]
 
 [h2]会用到什么[/h2]

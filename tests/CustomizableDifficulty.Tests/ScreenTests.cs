@@ -235,4 +235,70 @@ public class ScreenTests
 
         Assert.Equal(6.0, page.Number("state.focusIdx"));
     }
+
+    [Fact]
+    public void The_search_box_shows_only_the_values_it_finds()
+    {
+        var page = PageScript.On(Standard, isOpen: true);
+        var all = page.Text("rowsShown()");
+
+        page.Run("typePanel({ act: 'find' }, 'dish quality')");
+        Assert.Equal("DishQuality", page.Text("rowsShown()"));
+
+        page.Run("typePanel({ act: 'find' }, 'zzzz')");
+        Assert.Equal("", page.Text("rowsShown()"));
+        Assert.Contains("Nothing matches.", page.Text("panelHtml()"));
+
+        page.Run("typePanel({ act: 'find' }, '')");
+        Assert.Equal(all, page.Text("rowsShown()"));
+    }
+
+    [Fact]
+    public void Changed_only_shows_just_the_changed_values()
+    {
+        var page = PageScript.On(Standard, isOpen: true, held: Tuned("ZombieDamage"));
+
+        page.Run("clickPanel({ act: 'only' })");
+
+        Assert.Equal("ZombieDamage", page.Text("rowsShown()"));
+    }
+
+    // The section picked in the strip could be hidden by a search, so the search goes.
+    [Fact]
+    public void Picking_a_setting_in_the_strip_clears_the_search()
+    {
+        var page = PageScript.On(Standard, isOpen: true);
+        var all = page.Text("rowsShown()");
+
+        page.Run("typePanel({ act: 'find' }, 'dish quality'); clickPanel({ act: 'jump', type: 4 })");
+
+        Assert.Equal(all, page.Text("rowsShown()"));
+    }
+
+    [Fact]
+    public void Text_that_is_no_number_is_refused_and_a_number_after_it_is_taken()
+    {
+        var page = PageScript.On(Standard, isOpen: true);
+
+        page.Run("typePanel({ act: 'num', key: 'DishQuality' }, 'abc', true)");
+        Assert.Contains("This setting does not take that value.", page.Text("panelHtml()"));
+        Assert.Equal("", page.Text("markOn('Self-Production')"));
+
+        page.Run("typePanel({ act: 'num', key: 'DishQuality' }, '20', true)");
+        Assert.DoesNotContain("This setting does not take that value.", page.Text("panelHtml()"));
+        Assert.Contains("data-key=\"DishQuality\" value=\"+20\"", page.Text("panelHtml()"));
+        Assert.Equal("8", page.Text("markOn('Self-Production')"));
+    }
+
+    [Fact]
+    public void Undo_brings_back_what_Reset_all_cleared()
+    {
+        var page = PageScript.On(Standard, isOpen: true, held: Tuned("ZombieDamage"));
+
+        page.Run("clickPanel({ act: 'reset-all' })");
+        Assert.Equal("", page.Text("markOn('Zombie Horde Intensity')"));
+
+        page.Run("clickPanel({ act: 'undo' })");
+        Assert.Equal("4", page.Text("markOn('Zombie Horde Intensity')"));
+    }
 }

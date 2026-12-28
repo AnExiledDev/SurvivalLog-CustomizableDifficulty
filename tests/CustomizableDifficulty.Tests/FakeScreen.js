@@ -45,8 +45,8 @@ var FakeElement = class {
 
     set className(value) { this.classes = String(value).split(' ').filter(function (c) { return c; }); }
 
-    // The panel draws itself as one HTML string. The fake keeps the string and hands out a stand-in for each class
-    // in it that the script looks up, such as the pane it scrolls.
+    // A few small pieces are drawn as an HTML string. The fake keeps the string and hands out a stand-in for each class
+    // in it that the script looks up.
     get innerHTML() { return this.html; }
 
     set innerHTML(value) {
@@ -71,6 +71,50 @@ var FakeElement = class {
     }
 
     get firstElementChild() { return this.children[0] || null; }
+
+    get firstChild() { return this.children[0] || null; }
+
+    get childNodes() { return this.children; }
+
+    get nextSibling() {
+        if (!this.parentNode) return null;
+
+        return this.parentNode.children[this.parentNode.children.indexOf(this) + 1] || null;
+    }
+
+    get ownerDocument() { return document; }
+
+    get isConnected() { return documentElement.contains(this); }
+
+    setAttribute(name, value) { this[name] = String(value); }
+
+    removeAttribute(name) { delete this[name]; }
+
+    focus() { document.activeElement = this; }
+
+    blur() { if (document.activeElement === this) document.activeElement = null; }
+
+    select() {}
+
+    scrollIntoView() {}
+
+    getClientRects() { return []; }
+
+    insertBefore(child, next) {
+        child.remove();
+        child.parentNode = this;
+
+        if (next) this.children.splice(this.children.indexOf(next), 0, child);
+        else this.children.push(child);
+
+        return child;
+    }
+
+    removeChild(child) {
+        child.remove();
+
+        return child;
+    }
 
     appendChild(child) {
         child.remove();
@@ -109,6 +153,13 @@ var FakeElement = class {
 
     dispatch(type, event) {
         this.listeners.filter(function (l) { return l.type === type; }).forEach(function (l) { l.listener(event); });
+    }
+
+    // An event as the browser hands it to the listeners of the element and of everything around it.
+    dispatchUp(type) {
+        var event = { type: type, target: this, stopPropagation: function () {}, preventDefault: function () {} };
+
+        for (var n = this; n; n = n.parentNode) n.dispatch(type, event);
     }
 
     matches(selector) {
@@ -294,6 +345,52 @@ function clickPanel(data) {
     root.dispatch('click', { target: target, stopPropagation: function () {}, preventDefault: function () {} });
 }
 
+// Types into one of the panel's boxes, found by its data- values, and leaves it when the box only counts then.
+function typePanel(data, value, isLeft) {
+    var box = shownIn(document.getElementById('cdx')).filter(function (node) {
+        return node.tagName === 'INPUT' && Object.keys(data).every(function (key) { return node.dataset[key] === String(data[key]); });
+    })[0];
+
+    if (!box) throw new Error('no box for ' + JSON.stringify(data));
+
+    box.value = value;
+    box.dispatchUp(isLeft ? 'change' : 'input');
+}
+
+// The panel's elements the player can see.
+function shownIn(root) {
+    var found = [];
+
+    (function walk(node) {
+        if (node.style.display === 'none') return;
+
+        found.push(node);
+        node.children.forEach(walk);
+    })(root);
+
+    return found;
+}
+
+// What an element shows, written out as HTML: classes, ids, data- values, what a box holds, and the text.
+function htmlOf(node) {
+    if (node.style.display === 'none') return '';
+
+    var tag = node.tagName.toLowerCase();
+    var out = '<' + tag + (node.id ? ' id="' + node.id + '"' : '') + (node.className ? ' class="' + node.className + '"' : '');
+
+    Object.keys(node.dataset).forEach(function (key) { out += ' data-' + key + '="' + node.dataset[key] + '"'; });
+
+    if (node.value !== undefined) out += ' value="' + node.value + '"';
+
+    return out + '>' + (node.html || node.textContent) + node.children.map(htmlOf).join('') + '</' + tag + '>';
+}
+
+// The rows of values the panel shows now, by key.
+function rowsShown() {
+    return shownIn(document.getElementById('cdx')).filter(function (node) { return node.classList.contains('cdx-row') && node.dataset.key; })
+        .map(function (node) { return node.dataset.key; }).join(',');
+}
+
 function panelHtml() {
-    return document.getElementById('cdx').innerHTML;
+    return htmlOf(document.getElementById('cdx'));
 }

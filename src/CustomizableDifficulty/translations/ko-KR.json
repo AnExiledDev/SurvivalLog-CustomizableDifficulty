@@ -275,45 +275,15 @@
       "zh": "这个代码太长，不是预设代码。",
       "text": "프리셋 코드라고 하기에는 너무 깁니다."
     },
-    "CustomizableDifficulty.PanelTexts.Lines.tabDiff": {
-      "en": "DIFFICULTY",
-      "zh": "难度",
-      "text": "난이도"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.tabMods": {
-      "en": "OTHER MODS",
-      "zh": "其他模组",
-      "text": "다른 모드"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.deco": {
-      "en": "// FINE-TUNE",
-      "zh": "// 微调",
-      "text": "// 세부 조정"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.changedN": {
-      "en": "<b>{n}</b> CHANGED",
-      "zh": "已改 <b>{n}</b> 项",
-      "text": "<b>{n}</b>개 변경됨"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.onlyChanged": {
       "en": "Changed only",
       "zh": "只看已改",
       "text": "변경된 것만"
     },
-    "CustomizableDifficulty.PanelTexts.Lines.close": {
-      "en": "CLOSE",
-      "zh": "关闭",
-      "text": "닫기"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.grpGame": {
       "en": "The game's presets",
       "zh": "游戏预设",
       "text": "게임 프리셋"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.grpMod": {
-      "en": "More presets",
-      "zh": "更多预设",
-      "text": "추가 프리셋"
     },
     "CustomizableDifficulty.PanelTexts.Lines.grpYours": {
       "en": "Yours",
@@ -329,11 +299,6 @@
       "en": "Presets you save show up here.",
       "zh": "保存的预设会显示在这里，下次开新档时直接选用。",
       "text": "저장한 프리셋이 여기에 표시됩니다."
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.builtIn": {
-      "en": "BUILT IN",
-      "zh": "内置",
-      "text": "내장"
     },
     "CustomizableDifficulty.PanelTexts.Lines.pmeta": {
       "en": "{v} · {r}",
@@ -390,21 +355,6 @@
       "zh": "{type}：所有数值已回到「{level}」。",
       "text": "{type}: 모든 값이 '{level}' 단계로 돌아갔습니다."
     },
-    "CustomizableDifficulty.PanelTexts.Lines.intro": {
-      "en": "<b>Pick a level for each setting, then drag a slider to change just that value.</b> The notches on a slider are the four levels. Click one to jump to it. Everything here is saved with this world.",
-      "zh": "<b>先为每项设置选一个档位，再拖动滑块单独调整某个数值。</b>滑块上的刻度是四个档位，点一下就能跳过去。这里的设置都随这个存档保存。",
-      "text": "<b>각 설정의 단계를 고른 다음, 슬라이더를 움직여 원하는 값만 바꾸세요.</b> 슬라이더의 눈금은 네 가지 단계입니다. 눈금을 클릭하면 바로 이동합니다. 여기의 모든 내용은 이 월드와 함께 저장됩니다."
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.score": {
-      "en": "<b>Your score</b> only comes from the six levels. Changing values doesn't change it.",
-      "zh": "<b>评分</b>只看六个档位，改数值不影响评分。",
-      "text": "<b>점수</b>는 여섯 가지 단계로만 정해집니다. 값을 바꿔도 점수는 변하지 않습니다."
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.emptyBig": {
-      "en": "NOTHING CHANGED",
-      "zh": "没有改动",
-      "text": "변경 없음"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.emptyText": {
       "en": "Every value matches its level.",
       "zh": "所有数值都与档位一致。",
@@ -419,11 +369,6 @@
       "en": "{n} changed",
       "zh": "已改 {n} 项",
       "text": "{n}개 변경됨"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.resetSection": {
-      "en": "Reset section ↺",
-      "zh": "重置本节 ↺",
-      "text": "이 항목 초기화 ↺"
     },
     "CustomizableDifficulty.PanelTexts.Lines.fineNote": {
       "en": "Changed. {level} is {v}.",
@@ -465,35 +410,15 @@
       "zh": "跟随档位：「{level}」为{v}。",
       "text": "단계를 따릅니다: '{level}'에서 {v}."
     },
-    "CustomizableDifficulty.PanelTexts.Lines.milder": {
-      "en": "MILDER",
-      "zh": "更温和",
-      "text": "온화하게"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.harsher": {
-      "en": "HARSHER",
-      "zh": "更恶劣",
-      "text": "혹독하게"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.worldOnly": {
       "en": "This world only. Global is {g}.",
       "zh": "仅对这个存档生效。全局为 {g}。",
       "text": "이 월드에만 적용됩니다. 전체 설정: {g}."
     },
-    "CustomizableDifficulty.PanelTexts.Lines.globalChip": {
-      "en": "Global · {g}",
-      "zh": "全局 · {g}",
-      "text": "전체 · {g}"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.usesGlobal": {
       "en": "Uses the global setting: {g}.",
       "zh": "使用全局设置：{g}。",
       "text": "전체 설정을 사용합니다: {g}."
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.tagMark": {
-      "en": "◆ {n} tuned",
-      "zh": "◆ 已调 {n}",
-      "text": "◆ {n}개 조정"
     },
     "CustomizableDifficulty.PanelTexts.Lines.resetAll": {
       "en": "Reset all",
@@ -504,11 +429,6 @@
       "en": "Done",
       "zh": "完成",
       "text": "완료"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.tabIntro": {
-      "en": "<b>Changes here take effect right away</b> and are saved with this world. The notches on a slider are the four levels. Click one to jump to it.",
-      "zh": "<b>这里的改动立刻生效</b>，并随这个存档保存。滑块上的刻度是四个档位，点一下就能跳过去。",
-      "text": "<b>여기서 바꾼 내용은 바로 적용되며</b> 이 월드와 함께 저장됩니다. 슬라이더의 눈금은 네 가지 단계입니다. 눈금을 클릭하면 바로 이동합니다."
     },
     "CustomizableDifficulty.PanelTexts.Lines.levelsNote": {
       "en": "Changing a level changes your score. Extra major horde waves depend on the {siege} level, and adaptive waves only come at {standard}.",
@@ -614,6 +534,61 @@
       "en": "This setting does not take that value.",
       "zh": "这个设置不接受这个值。",
       "text": "이 설정에 쓸 수 없는 값입니다."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.tabMods": {
+      "en": "Other mods",
+      "zh": "其他模组",
+      "text": "다른 모드"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.emptyBig": {
+      "en": "Nothing changed",
+      "zh": "没有改动",
+      "text": "변경 없음"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.grpMod": {
+      "en": "Built-in presets",
+      "zh": "内置预设",
+      "text": "기본 제공 프리셋"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.resetSection": {
+      "en": "Reset section",
+      "zh": "重置本节",
+      "text": "이 항목 초기화"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.milder": {
+      "en": "Milder",
+      "zh": "更温和",
+      "text": "온화하게"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.harsher": {
+      "en": "Harsher",
+      "zh": "更恶劣",
+      "text": "혹독하게"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.search": {
+      "en": "Search",
+      "zh": "搜索",
+      "text": "검색"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.noMatch": {
+      "en": "Nothing matches.",
+      "zh": "没有匹配项。",
+      "text": "일치하는 항목이 없습니다."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.intro": {
+      "en": "Pick a level for each setting, then drag a slider to change just that value. The notches on a slider are the four levels. Click one to jump to it. Everything here is saved with this world.",
+      "zh": "先为每项设置选一个档位，再拖动滑块单独调整某个数值。滑块上的刻度是四个档位，点一下就能跳过去。这里的设置都随这个存档保存。",
+      "text": "각 설정의 단계를 고른 다음, 슬라이더를 움직여 원하는 값만 바꾸세요. 슬라이더의 눈금은 네 가지 단계입니다. 눈금을 클릭하면 바로 이동합니다. 여기의 모든 내용은 이 월드와 함께 저장됩니다."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.score": {
+      "en": "Your score only comes from the six levels. Changing values doesn't change it.",
+      "zh": "评分只看六个档位，改数值不影响评分。",
+      "text": "점수는 여섯 가지 단계로만 정해집니다. 값을 바꿔도 점수는 변하지 않습니다."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.tabIntro": {
+      "en": "Changes here take effect right away and are saved with this world. The notches on a slider are the four levels. Click one to jump to it.",
+      "zh": "这里的改动立刻生效，并随这个存档保存。滑块上的刻度是四个档位，点一下就能跳过去。",
+      "text": "여기서 바꾼 내용은 바로 적용되며 이 월드와 함께 저장됩니다. 슬라이더의 눈금은 네 가지 단계입니다. 눈금을 클릭하면 바로 이동합니다."
     },
     "CustomizableDifficulty.PanelTexts.Lines.PrepHours.total": {
       "en": "{t} h to get ready before the disaster (Standard: 10 h).",
@@ -1068,19 +1043,6 @@
       "text": "설정 {n}개 · 이 월드에 {s}개 지정",
       "counts": {
         "other": "설정 {n}개 · 이 월드에 {s}개 지정"
-      }
-    },
-    "CustomizableDifficulty.PanelTexts.Counts.rules.One": {
-      "en": "<b>{n}</b> MOD SETTING",
-      "zh": "已设 <b>{n}</b> 项模组设置",
-      "text": "모드 설정 <b>{n}</b>개"
-    },
-    "CustomizableDifficulty.PanelTexts.Counts.rules.Many": {
-      "en": "<b>{n}</b> MOD SETTINGS",
-      "zh": "已设 <b>{n}</b> 项模组设置",
-      "text": "모드 설정 <b>{n}</b>개",
-      "counts": {
-        "other": "모드 설정 <b>{n}</b>개"
       }
     },
     "CustomizableDifficulty.PanelTexts.Counts.Morale.more.One": {

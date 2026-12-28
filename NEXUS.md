@@ -14,6 +14,7 @@ Set every number behind Survival Log's six difficulty settings yourself, in stor
 [*][b]Pure endless gets the difficulty screen too[/b]: the game starts a new pure endless world without one. With the mod you get the same screen as a new story game, Fine-tune included.[/*]
 [*][b]Endless mode settings[/b]: stop map areas from falling, change how fast waves grow and zombies get tougher, turn crises off or set how many happen at once, and change how fast drone trade trips cost more power. They all start at the normal game values.[/*]
 [*][b]25 values[/b]: starting money, prep time, hunger speed, morale, health regen, health from items, zombie damage, horde size and zombie health, crawlers, the daily chance of harsher weather, the daily chance bad weather clears, and loot in containers and on the ground. Plus Struggling Survivor's Self-Production, Prices and Power Load: seed chance, crop growth time, trap catches, cooking time, dish quality, trading post prices, discounts and restock, planning prices, and power use.[/*]
+[*][b]Find a value fast[/b]: type in the panel's search box, or click a setting in the row at the top to go to it. That row also shows each setting's level and how many of its values you changed.[/*]
 [*][b]Far past the normal levels[/b]: up to 10 times the starting money or none at all, prep time as short as 30 minutes or up to 38 hours longer, zombies that hit 5 times as hard or not at all, 5 times the loot or none, and no hunger at all.[/*]
 [*][b]Start from a game preset[/b]: the panel lists the game's presets too. Pick one, then change what you like.[/*]
 [*][b]Each world keeps its own values[/b]: they're saved with the world and stay through every restart.[/*]
@@ -27,7 +28,7 @@ Set every number behind Survival Log's six difficulty settings yourself, in stor
 [*][b]Time Flow[/b]: it has nothing to fine-tune. Pick it on the difficulty screen as usual. Loading one of your presets doesn't change it.[/*]
 [*][b]Struggling Survivor[/b]: its three extra settings, Self-Production, Prices and Power Load, get levels and sliders on every page.[/*]
 [*][b]Safe to remove[/b]: every save still loads after you delete the mod. Levels you changed in the Difficulty tab stay changed.[/*]
-[*][b]Six languages[/b]: English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.[/*]
+[*][b]Six languages[/b]: English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.[/*]
 [/list]
 
 [size=5]Known issues[/size]
@@ -38,9 +39,9 @@ This is an early test build.
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.25264. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.39.0 or newer. The mod won't load without it.[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.51.0 or newer. The mod won't load without it.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it you can change every setting in game and read what each one does. It also has the Difficulty tab for changing difficulty while you play. Everything else works without it.[/*]
 [/list]
 
@@ -78,6 +79,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 [*][b]纯净无尽也有难度界面[/b]：游戏开始新的纯净无尽存档时没有难度界面。装了模组后，会出现和开始「新生存」时一样的难度界面，也能用「微调」。[/*]
 [*][b]无尽模式设置[/b]：可以让地图区域不再沦陷，调整尸潮变大和丧尸变强的速度，关闭危机或设定同时发生几个危机，以及调整无人机交易出行耗电增加的速度。默认都和普通游戏一样。[/*]
 [*][b]25 个数值[/b]：初始资金、准备时间、饱腹消耗速度、心态、生命自愈速度、物品恢复生命、丧尸伤害、尸潮数量与血量、爬行者数量、每日天气变恶劣的几率、每日坏天气转晴的几率，以及探索容器物资和地面物资。还有「艰难求生」的「自给产出」「物价」「电力负担」：种子几率、作物生长时间、陷阱捕获、烹饪时间、料理品质、交易点价格、让利和补货、规划价格，以及耗电。[/*]
+[*][b]快速找到数值[/b]：在面板的搜索框里输入，或点顶部那一行里的设置直接跳过去。那一行还会显示每项设置的档位，以及改了几个数值。[/*]
 [*][b]远超普通档位[/b]：初始资金最多 10 倍，也可以一分没有。准备时间最短 30 分钟，最多延长 38 小时。丧尸伤害最多 5 倍，也可以完全没有伤害。物资最多 5 倍，也可以一点没有。还可以完全不会饿。[/*]
 [*][b]从游戏预设开始[/b]：面板里也有游戏的预设。选一个，再改你想改的。[/*]
 [*][b]每个存档各有一套数值[/b]：随存档保存，每次重开都在。[/*]
@@ -91,7 +93,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 [*][b]时间流速[/b]：没有可微调的数值，照常在难度界面里选。加载你的预设不会改变它。[/*]
 [*][b]艰难求生[/b]：它多出的「自给产出」「物价」「电力负担」三项设置，在所有页面都能选档位、调滑块。[/*]
 [*][b]可以放心移除[/b]：删掉模组后所有存档都能正常读取。在「难度」标签页改过的档位会保留。[/*]
-[*][b]六种语言[/b]：英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。[/*]
+[*][b]六种语言[/b]：英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。[/*]
 [/list]
 
 [size=5]已知问题[/size]
@@ -101,9 +103,9 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 
 [size=5]前置需求[/size]
 [list]
-[*]Survival Log 1.2.24806。游戏更新后，在模组更新前可能无法使用。[/*]
+[*]Survival Log 1.2.25264。游戏更新后，在模组更新前可能无法使用。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.39.0 或更新版本。没有它本模组不会加载。[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.51.0 或更新版本。没有它本模组不会加载。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里修改每项设置，并看到每项的说明。边玩边改难度用的「难度」标签页也在那里。其他功能不需要它。[/*]
 [/list]
 

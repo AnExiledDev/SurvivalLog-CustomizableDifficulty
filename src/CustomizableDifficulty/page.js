@@ -16,6 +16,8 @@
   const screen = isWorld ? null : state;
   const gameCore = isWorld ? null : core;
   const doc = document;
+  // The look every one of our windows shares (look.js in Exiled's Toolkit).
+  const L = window.ExiledLook;
   const GUID = 'com.dev.survivallog.customizabledifficulty';
   const TAB_ID = 'difficulty';
   const TYPES = [1, 2, 3, 4, 5, 6];
@@ -32,6 +34,18 @@
   const PREP_RESTART_BASE = 12;
   const MAX_PRESETS = 50;
   const PREFIX = 'slmod|cdiff|';
+
+  // The picture of each setting, out of the game's files.
+  const TYPE_ICONS = {
+    1: 'Consumable/UI_Item_Icon_Cons_jintiao.png', 2: 'Consumable/UI_Item_Icon_Cons_shalou.png', 3: 'Food/UI_Item_Icon_Food_M_wucanrouguantou2.png',
+    4: 'Achievement/UI_Achievement_2211.png', 5: 'Achievement/UI_Achievement_2621.png', 6: 'Achievement/UI_Achievement_9007.png',
+    8: 'Achievement/UI_Achievement_2409.png', 9: 'Consumable/UI_Item_Icon_Cons_yinbi.png', 10: 'Furniture/UI_Item_Icon_Elect_M_930100101.png'
+  };
+  // Which settings are in the left column and which in the right. One under the other they keep the order of the list.
+  const COLUMNS = [[1, 2, 3, 4, 5], [6, 8, 9, 10]];
+  // Stands for the extra waves choice among the values of its setting.
+  const WAVES = { key: 'waves' };
+  const RULE_ROWS = window.IntersectionObserver ? 40 : Infinity;
 
   const MOD_LOOK = { 'Game Rules': ['GR', '#3c5a2a'], 'Loot Restock': ['LR', '#5a3a1a'], 'Day Length': ['DL', '#30305a'] };
 
@@ -54,11 +68,9 @@
   let ui = null;
   let isTyping = false;
   let lastNoteId = 0;
-  // What the panel showed last time it was drawn: the entry animations play only when that changes, not on every redraw.
-  const drawn = { open: false, rail: null, pane: null, toast: null };
   // A press on a slider, so a click near a notch can snap to it while a drag never does.
   let press = null;
-  const view = { open: false, tab: 'diff', onlyChanged: false, mod: null, saveName: '', railToTop: false, pasteText: '', pasteNote: null, bad: {}, toast: null, toastTimer: 0 };
+  const view = { open: false, tab: 'diff', onlyChanged: false, mod: null, find: '', at: 0, ruleRows: RULE_ROWS, saveName: '', railToTop: false, pasteText: '', pasteNote: null, bad: {}, toast: null, toastTimer: 0 };
 
   // ---- the plugin's side ----
 
@@ -330,7 +342,6 @@
 
   const trim = v => String(Math.round(v * 100) / 100);
   const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => has(o, k) ? o[k] : m);
-  const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const prepTotal = v => Math.max(0.5, PREP_BASE + v);
 
   function fmt(knob, v) {
@@ -409,72 +420,137 @@
     return notes;
   }
 
+  // ---- drawing: small pieces ----
+
+  // Each of these writes only what is different from what the page already shows, so a redraw costs next to nothing.
+  const el = (tag, cls, text) => L.el(doc, tag, cls, text);
+
+  function add(parent, ...nodes) {
+    nodes.forEach(n => parent.appendChild(n));
+
+    return parent;
+  }
+
+  function button(cls, act, text) {
+    const node = el('button', cls, text);
+    node.type = 'button';
+    node.dataset.act = act;
+
+    return node;
+  }
+
+  function setStyle(node, name, value) {
+    const kept = node.__cdxStyle || (node.__cdxStyle = {});
+
+    if (kept[name] === value) return;
+
+    kept[name] = value;
+    node.style[name] = value;
+  }
+
+  // A box the player is typing in, or a slider being dragged, is left alone.
+  function setBox(box, value) {
+    if (box.__cdxBusy || box.__cdxValue === value) return;
+
+    box.__cdxValue = value;
+    box.value = value;
+  }
+
+  function touched(box) {
+    box.__cdxBusy = true;
+    box.__cdxValue = null;
+  }
+
+  // The tab is in the game's main page, the panel in the difficulty screen's own page, two folders further down.
+  const picture = path => (isWorld ? 'Res/' : '../../Res/') + path;
+
+  function seg(cls) {
+    return el('div', 'cdx-seg' + (cls ? ' ' + cls : ''));
+  }
+
+  // The buttons of one choice: [value, words] each, the one in use lit.
+  function fillSeg(box, options, now, make) {
+    L.list(box, options, o => o[0], o => make(o), (node, o) => {
+      L.text(node, o[1]);
+      L.cls(node, 'ex-btn' + (o[0] === now ? ' on' : ''));
+    });
+  }
+
+  function heading(text) {
+    return el('div', 'ex-h cdx-h', text);
+  }
+
+  function notesInto(box, notes) {
+    L.list(box, notes, (n, i) => i, () => el('div'), (node, n) => {
+      L.text(node, n.text);
+      L.cls(node, 'cdx-note ' + n.cls);
+    });
+  }
+
   // ---- drawing: the panel ----
 
   function render() {
     if (!ui) return;
 
-    ui.root.classList.toggle('on', view.open);
+    L.show(ui.root, view.open);
 
     if (!view.open) {
-      drawn.open = false;
+      const field = doc.activeElement;
+
+      if (field && ui.root.contains(field) && field.blur) field.blur();
+
       syncTyping();
       return;
     }
 
-    const rail = view.tab;
-    const paneShown = view.tab + '|' + (view.tab === 'mods' ? view.mod : '');
-
-    ui.root.classList.toggle('enter', !drawn.open);
-    ui.root.classList.toggle('rail-in', !drawn.open || drawn.rail !== rail);
-    ui.root.classList.toggle('pane-in', !drawn.open || drawn.pane !== paneShown);
-    const newToast = !!view.toast && view.toast !== drawn.toast;
-    drawn.open = true;
-    drawn.rail = rail;
-    drawn.pane = paneShown;
-    drawn.toast = view.toast;
-
-    const pane = ui.root.querySelector('.pane');
-    const keep = pane && pane.dataset.tab === view.tab ? pane.scrollTop : 0;
-    const keepRail = ui.root.querySelector('.list') && !view.railToTop ? ui.root.querySelector('.list').scrollTop : 0;
-    view.railToTop = false;
+    const isDiff = view.tab === 'diff';
     const nValues = countValues();
     const nRules = countRules();
-    const focused = doc.activeElement && ui.root.contains(doc.activeElement) && doc.activeElement.dataset.act ? doc.activeElement : null;
-    const refocus = focused ? '[data-act="' + focused.dataset.act + '"]' + (focused.dataset.key ? '[data-key="' + focused.dataset.key + '"]' : '') + (focused.dataset.id ? '[data-id="' + focused.dataset.id + '"]' : '') : null;
 
-    ui.root.innerHTML = '<div class="win">'
-      + '<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>'
-      + '<div class="hd"><div class="hd-tabs">'
-      + '<div class="hd-title' + (view.tab === 'diff' ? ' on' : '') + '" data-act="tab" data-tab="diff">' + word('tabDiff') + (nValues ? ' <i>' + nValues + '</i>' : '') + '</div>'
-      + (rules.length ? '<div class="hd-title' + (view.tab === 'mods' ? ' on' : '') + '" data-act="tab" data-tab="mods">' + word('tabMods') + (nRules ? ' <i>' + nRules + '</i>' : '') + '</div>' : '')
-      + '</div><div class="hd-deco"><span>' + word('deco') + '</span><span>' + fill(word('changedN'), { n: nValues }) + '</span>' + (nRules ? '<span>' + fill(countWord('rules', nRules), { n: nRules }) + '</span>' : '') + '</div><div class="hd-sp"></div>'
-      + '<span class="chip' + (view.onlyChanged ? ' on' : '') + '" data-act="only">' + word('onlyChanged') + '</span>'
-      + (isWorld ? '' : '<div class="hint-k"><span class="kbd">ESC</span> ' + word('close') + '</div><div class="close-btn" data-act="close">&#x2715;</div>') + '</div>'
-      + '<div class="bd"><div class="rail"><div class="list">' + (view.tab === 'diff' ? presetRail() : modRail()) + '</div>' + (view.tab === 'diff' ? saveBox() + pasteBox() : '') + '</div>'
-      + '<div class="pane" data-tab="' + view.tab + '">' + (view.tab === 'diff' ? diffPane() : modsPane()) + '</div></div>'
-      + '<div class="ft"><div class="status-dot' + (nValues ? ' warn' : '') + '"></div><div class="ft-t"><span>' + word('score') + '</span></div>'
-      + '<div class="ft-acts"><span class="key-btn' + (nValues || nRules ? '' : ' dim') + '" data-act="reset-all">' + word('resetAll') + '</span>' + (isWorld ? '' : '<span class="key-btn primary" data-act="close">' + word('done') + '</span>') + '</div></div>'
-      + (view.toast ? toastHtml(newToast ? 'toast new' : 'toast') : '')
-      + '</div>';
+    L.text(ui.sub, nValues + nRules ? fill(word('tuned'), { n: nValues + nRules }) : word('emptyBig'));
+    L.cls(ui.tabDiff, 'ex-tab' + (isDiff ? ' on' : ''));
+    L.cls(ui.tabMods, 'ex-tab' + (isDiff ? '' : ' on'));
+    L.show(ui.tabs, rules.length > 0);
+    L.text(ui.nDiff, nValues || '');
+    L.text(ui.nMods, nRules || '');
+    L.cls(ui.only, 'ex-chip' + (view.onlyChanged ? ' on' : ''));
 
-    ui.root.querySelector('.pane').scrollTop = keep;
-    ui.root.querySelector('.list').scrollTop = keepRail;
+    L.show(ui.sideDiff, isDiff);
+    L.show(ui.sideMods, !isDiff);
+    L.show(ui.diff, isDiff);
+    L.show(ui.mods, !isDiff);
 
-    // Arrow keys on a slider commit each step; keep the slider focused through the redraw.
-    const again = refocus && focused.tagName === 'INPUT' && focused.type === 'range' ? ui.root.querySelector(refocus) : null;
+    if (isDiff) {
+      drawPresets();
+      drawSaveBox();
+      drawStrip();
+      drawValues();
+    } else {
+      drawModList();
+      drawRules();
+    }
 
-    if (again) again.focus();
+    L.text(ui.say, view.toast ? view.toast.text : word('score'));
+    L.cls(ui.say, view.toast ? 'ex-say' : 'ex-say cdx-quiet');
+    L.show(ui.undo, !!view.toast && !!view.toast.undo);
+    L.off(ui.resetAll, !nValues && !nRules);
 
     syncTyping();
   }
 
-  function toastHtml(cls) {
-    return '<div class="' + cls + '"><span>' + esc(view.toast.text) + '</span>' + (view.toast.undo ? '<span class="' + (cls.indexOf('toast ') === 0 || cls === 'toast' ? 'key-btn' : 'undo') + '" data-act="undo">' + word('undo') + '</span>' : '') + '</div>';
+  // ---- drawing: presets ----
+
+  // Six small bars, one for each of the levels, taller and redder as the level gets harder.
+  function bars() {
+    const box = el('div', 'cdx-bars');
+
+    TYPES.forEach(() => box.appendChild(el('i')));
+
+    return box;
   }
 
-  function bars(levels) {
-    return '<div class="bars">' + levels.map(l => '<span class="l' + l + '"></span>').join('') + '</div>';
+  function drawBars(box, levels) {
+    levels.forEach((l, i) => L.cls(box.children[i], 'cdx-l' + l));
   }
 
   // A preset keeps the six levels only, so Self-Production, Prices and Power Load are at the level they have now.
@@ -512,40 +588,67 @@
     return all.filter(p => p && Array.isArray(p.levels) && p.levels.length === TYPES.length);
   }
 
+  function makePreset(act) {
+    const card = el('div', 'ex-card act cdx-preset');
+    const p = { bars: bars(), name: el('div', 'cdx-pname'), sub: el('div', 'cdx-psub'), acts: el('div', 'cdx-pacts') };
+
+    card.dataset.act = act;
+    card.__cdx = p;
+
+    return add(card, p.bars, add(el('div', 'cdx-ptext'), p.name, p.sub, p.acts));
+  }
+
+  function drawPreset(card, id, preset, isOn, sub) {
+    const p = card.__cdx;
+
+    card.dataset.id = id;
+    L.cls(card, 'ex-card act cdx-preset' + (isOn ? ' on' : ''));
+    drawBars(p.bars, preset.levels);
+    L.text(p.name, preset.name);
+    L.text(p.sub, sub);
+  }
+
+  function savedLine(p) {
+    const nr = p.rules ? Object.keys(p.rules).length : 0;
+    const nv = changedIn(p);
+
+    if (!nv && !nr) return word('pmetaNone');
+
+    return fill(word('pmeta'), { v: fill(countWord('pmetaValues', nv), { v: nv }), r: fill(countWord('pmetaRules', nr), { r: nr }) });
+  }
+
   // The player's own presets come first: the list scrolls, and the one just saved should be in sight.
-  function presetRail() {
+  function drawPresets() {
     const games = gamePresets();
-    let out = '<div class="grp">' + word('grpYours') + '</div>';
 
-    if (!yours.length) out += '<div class="rail-empty">' + word('yoursEmpty') + '</div>';
+    L.show(ui.yoursEmpty, !yours.length);
+    L.list(ui.yours, yours, p => p.id, () => {
+      const card = makePreset('load');
+      const p = card.__cdx;
+      p.update = button('ex-btn', 'update', word('update'));
+      p.copy = button('ex-btn', 'copy', word('copyCode'));
+      p.gone = button('ex-btn danger', 'delete', word('delete'));
+      add(p.acts, p.update, p.copy, p.gone);
 
-    yours.forEach(p => {
-      const nr = p.rules ? Object.keys(p.rules).length : 0;
-      const nv = changedIn(p);
-      const meta = nv || nr ? fill(word('pmeta'), { v: fill(countWord('pmetaValues', nv), { v: nv }), r: fill(countWord('pmetaRules', nr), { r: nr }) }) : word('pmetaNone');
-      out += '<div class="pc' + (matches(p) ? ' sel' : '') + '" data-act="load" data-id="' + esc(p.id) + '">' + bars(p.levels)
-        + '<div><div class="pname">' + esc(p.name) + '</div><div class="pmeta">' + esc(meta) + '</div></div>'
-        + '<span class="pacts">' + (sameAsNow(p) ? '' : '<span class="pcopy" data-act="update" data-id="' + esc(p.id) + '">' + esc(word('update')) + '</span>') + (data.shareCodes ? '<span class="pcopy" data-act="copy" data-id="' + esc(p.id) + '">' + esc(word('copyCode')) + '</span>' : '')
-        + '<span class="pdel" data-act="delete" data-id="' + esc(p.id) + '" title="' + esc(word('delete')) + '">&#x2715;</span></span></div>';
+      return card;
+    }, (card, preset) => {
+      const p = card.__cdx;
+      drawPreset(card, preset.id, preset, matches(preset), savedLine(preset));
+      p.update.dataset.id = p.copy.dataset.id = p.gone.dataset.id = preset.id;
+      L.show(p.update, !sameAsNow(preset));
+      L.show(p.copy, !!data.shareCodes);
     });
 
-    if (games.length) out += '<div class="grp">' + word('grpGame') + '</div>';
-
-    games.forEach(g => {
-      const on = g.levels.every((l, i) => l === lastLevels[i]) && countValues() === 0;
-      out += '<div class="pc' + (on ? ' sel' : '') + '" data-act="game" data-id="' + esc(g.presetId) + '">' + bars(g.levels)
-        + '<div><div class="pname">' + esc(g.name) + '</div><div class="psub clip">' + esc(g.desc) + '</div></div><span></span></div>';
+    L.show(ui.gameHead, games.length > 0);
+    L.list(ui.games, games, g => g.presetId, () => makePreset('game'), (card, g) => {
+      drawPreset(card, g.presetId, g, g.levels.every((l, i) => l === lastLevels[i]) && countValues() === 0, g.desc);
     });
+    L.list(ui.builtIn, builtIn, b => b.id, () => makePreset('load'), (card, b) => drawPreset(card, b.id, b, matches(b), b.desc));
 
-    out += '<div class="grp">' + word('grpMod') + '</div>';
+    if (!view.railToTop) return;
 
-    builtIn.forEach(b => {
-      out += '<div class="pc' + (matches(b) ? ' sel' : '') + '" data-act="load" data-id="' + b.id + '">' + bars(b.levels)
-        + '<div><div class="pname">' + esc(b.name) + '</div><div class="psub">' + esc(b.desc) + '</div></div>'
-        + '<span class="pip bi">' + word('builtIn') + '</span></div>';
-    });
-
-    return out;
+    view.railToTop = false;
+    ui.presets.scrollTop = 0;
   }
 
   function saveState() {
@@ -562,125 +665,186 @@
     return { ok: true, cls: '', text: word('saveNote') };
   }
 
-  function saveBox() {
-    const s = saveState();
-
-    return '<div class="save"><div class="grp" style="padding-left:0;padding-right:0">' + word('grpSave') + '</div>'
-      + '<div class="save-row"><input class="txt" data-act="save-name" maxlength="40" placeholder="' + esc(word('namePlaceholder')) + '" value="' + esc(view.saveName) + '">'
-      + '<span class="key-btn primary' + (s.ok ? '' : ' dim') + '" data-act="save">' + esc(word('save')) + '</span></div>'
-      + '<div class="save-note ' + s.cls + '">' + esc(s.text) + '</div></div>';
-  }
-
   // A pasted code only goes to Yours; loading it is the player's next click, like any other preset.
-  function pasteBox() {
-    if (!data.shareCodes) return '';
-
+  function drawSaveBox() {
+    const s = saveState();
     const note = view.pasteNote;
 
-    return '<div class="save paste"><div class="grp" style="padding-left:0;padding-right:0">' + esc(word('pasteCode')) + '</div>'
-      + '<div class="save-row"><textarea class="txt code" data-act="paste-text" rows="3" spellcheck="false" placeholder="' + esc(word('pastePlaceholder')) + '">' + esc(view.pasteText) + '</textarea>'
-      + '<span class="key-btn primary" data-act="paste-add">' + esc(word('add')) + '</span></div>'
-      + (note ? '<div class="save-note paste-note ' + note.cls + '">' + esc(note.text) + '</div>' : '') + '</div>';
+    setBox(ui.saveName, view.saveName);
+    L.off(ui.save, !s.ok);
+    L.text(ui.saveNote, s.text);
+    L.cls(ui.saveNote, 'cdx-note cdx-save-note ' + s.cls);
+
+    L.show(ui.paste, !!data.shareCodes);
+    setBox(ui.pasteText, view.pasteText);
+    L.show(ui.pasteNote, !!note);
+    L.text(ui.pasteNote, note ? note.text : '');
+    L.cls(ui.pasteNote, 'cdx-note cdx-paste-note ' + (note ? note.cls : ''));
   }
 
-  function diffPane() {
-    let out = '';
-    let shown = 0;
+  // ---- drawing: the values ----
 
-    if (!view.onlyChanged) out += '<div class="notice"><span class="ico">i</span><div>' + (isWorld ? worldIntro() : word('intro')) + '</div></div>';
+  // In the tab a world can be without levels, and Self-Production, Prices and Power Load keep the level it started with.
+  const hasLevels = type => isExtraType(type) || !isWorld || !!worldLevels;
+  const canPick = type => isExtraType(type) ? canPickExtra(STANDARD) : hasLevels(type);
+  const isFound = text => !view.find || String(text).toLowerCase().indexOf(view.find) >= 0;
 
-    out += '<div class="sets">';
+  // The values of one setting that are on show, the extra waves choice among them.
+  function rowsOf(type) {
+    const isNamed = isFound(typeName(type));
+    const list = knobs.filter(k => k.type === type && (!view.onlyChanged || has(set, k.key)) && (isNamed || isFound(k.name)));
 
-    ALL_TYPES.forEach(type => {
-      const list = knobs.filter(k => k.type === type && (!view.onlyChanged || has(set, k.key)));
-      const showWaves = type === 4 && (!view.onlyChanged || waves !== null);
+    if (type === SIEGE_TYPE && (!view.onlyChanged || waves !== null) && (isNamed || isFound(word('extraWaves')))) list.push(WAVES);
 
-      if (!list.length && !showWaves) return;
+    return list;
+  }
 
-      shown++;
-      out += section(type, list, showWaves);
+  // One button for each setting with its level, which brings its values into sight.
+  function drawStrip() {
+    L.list(ui.strip, ALL_TYPES, t => t, type => {
+      const chip = button('cdx-type', 'jump');
+      const p = chip.__cdx = { name: el('span', 'cdx-tname'), level: el('span'), n: el('b') };
+      const icon = el('img');
+      chip.dataset.type = type;
+      icon.src = picture(TYPE_ICONS[type]);
+
+      return add(chip, add(el('span', 'cdx-ttop'), icon, p.level, p.n), p.name);
+    }, (chip, type) => {
+      const p = chip.__cdx;
+      const level = levelOf(type);
+      const n = tunedIn(type);
+      L.cls(chip, 'cdx-type' + (view.at === type ? ' on' : ''));
+      L.text(p.name, typeName(type));
+      L.text(p.level, hasLevels(type) ? levelName(type, level) : '');
+      L.cls(p.level, 'cdx-tlevel cdx-c' + level);
+      L.text(p.n, n || '');
     });
-
-    out += '</div>';
-
-    if (!shown) return '<div class="empty"><div class="big">' + word('emptyBig') + '</div>' + word('emptyText') + '</div>';
-
-    return out;
   }
 
-  function section(type, list, showWaves) {
-    const level = levelOf(type);
-    const n = tunedIn(type);
-    const isExtra = isExtraType(type);
-    // Self-Production, Prices and Power Load have no level 1, and only the screen picks a level for them.
-    const hasLevels = isExtra || !isWorld || !!worldLevels;
-    const canPick = isExtra ? canPickExtra(STANDARD) : hasLevels;
-    const seg = (isExtra ? [2, 3, 4] : [1, 2, 3, 4]).map(l => '<span class="' + (l === level ? 'on' : '') + '" data-act="level" data-type="' + type + '" data-level="' + l + '">' + esc(levelName(type, l)) + '</span>').join('');
-    const desc = String(param(type, level).effectDesc || '').replace(/\n/g, ' ');
+  function drawValues() {
+    const shown = COLUMNS.map(types => types.map(type => ({ type, rows: rowsOf(type) })).filter(c => c.rows.length));
+    const isEmpty = !shown[0].length && !shown[1].length;
 
-    return '<div class="sec" id="cdx-sec-' + type + '"><div class="sec-hd"><div class="sec-t">' + esc(typeName(type)) + '</div>' + (canPick ? '<div class="seg lv">' + seg + '</div>' : '') + '</div>'
-      + '<div class="sec-sub">' + (hasLevels ? '<span>' + esc(levelName(type, level)) + ': ' + esc(desc) + '</span>' : '')
-      + (n ? '<span class="tuned">' + fill(word('tuned'), { n }) + '</span><span class="link" data-act="reset-type" data-type="' + type + '">' + word('resetSection') + '</span>' : '') + '</div>'
-      + restartNote(type) + (isExtra && !canPick ? extraNote() : '') + list.map(knobRow).join('') + (showWaves ? wavesRow() : '') + '</div>';
-  }
+    L.show(ui.intro, !view.onlyChanged && !view.find);
+    L.text(ui.intro, isWorld ? word('tabIntro') : word('intro'));
 
-  // Why Self-Production, Prices and Power Load have no level to pick in the tab.
-  function extraNote() {
-    return '<div class="sec-sub"><span class="restart">' + esc(word('extraTab')) + '</span></div>';
-  }
-
-  // In the tab: what the world being played takes now, and what waits for the next restart.
-  function worldIntro() {
-    const levels = worldLevels ? fill(word('levelsNote'), { siege: esc(typeName(SIEGE_TYPE)), standard: esc(levelName(SIEGE_TYPE, STANDARD)) }) : word('noLevels');
-
-    return word('tabIntro') + '<br>' + levels;
-  }
-
-  function restartNote(type) {
-    const text = !isWorld ? '' : type === FUNDS_TYPE ? word('restartFunds') : type === PREP_TYPE ? word('restartPrep') : '';
-
-    return text ? '<div class="sec-sub"><span class="restart">' + esc(text) + '</span></div>' : '';
-  }
-
-  function knobRow(knob) {
-    const v = valueOf(knob);
-    const chg = has(set, knob.key);
-    const said = sayValue(knob, v);
-    const notes = notesFor(knob, v);
-
-    return '<div class="row' + (chg ? ' chg' : '') + '" data-key="' + knob.key + '">'
-      + '<div><div class="lab">' + esc(knob.name) + '</div>'
-      + '<div class="hint say' + (said.warn ? ' warn' : '') + '">' + esc(said.text) + '</div>'
-      + notes.map(x => '<div class="hint ' + x.cls + '">' + esc(x.text) + '</div>').join('') + '</div>'
-      + '<div class="ctl">' + slider(knob, v) + '<input class="num' + (view.bad[knob.key] ? ' bad' : '') + '" data-act="num" data-key="' + knob.key + '" value="' + esc(view.bad[knob.key] || fmt(knob, v)) + '"></div>'
-      + '<div class="reset" data-act="reset-key" data-key="' + knob.key + '" title="' + esc(fineNote(knob)) + '">&#x21BA;</div></div>';
-  }
-
-  const pct = (knob, shown) => (shown - shownMin(knob)) / (shownMax(knob) - shownMin(knob));
-  const at = p => 'calc(10px + (100% - 20px) * ' + p.toFixed(4) + ')';
-
-  // The fill runs from the middle on a value that goes both ways, from the left on any other.
-  function fillStyle(knob, v) {
-    const p = pct(knob, toShown(knob, v));
-
-    if (knob.key === 'HarsherWeather') {
-      const mid = pct(knob, 0);
-
-      return 'left:' + at(Math.min(p, mid)) + ';width:calc((100% - 20px) * ' + Math.abs(p - mid).toFixed(4) + ')';
+    if (isWorld) {
+      L.show(ui.levelsNote, !view.onlyChanged && !view.find);
+      L.text(ui.levelsNote, worldLevels ? fill(word('levelsNote'), { siege: typeName(SIEGE_TYPE), standard: levelName(SIEGE_TYPE, STANDARD) }) : word('noLevels'));
     }
 
-    return 'left:0;width:' + at(p);
+    ui.diffCols.forEach((col, i) => {
+      L.show(col, shown[i].length > 0);
+      L.list(col, shown[i], c => c.type, makeCard, drawCard);
+    });
+
+    L.show(ui.diffEmpty, isEmpty);
+    L.text(ui.diffEmpty, view.find ? word('noMatch') : word('emptyText'));
   }
 
-  function hotZone(knob) {
-    if (knob.key === 'HordeSize') return '<span class="hot" style="left:' + at(pct(knob, 2)) + ';right:0"></span>';
-    if (knob.key === 'ExplorationLoot' || knob.key === 'GroundLoot') return '<span class="hot" style="left:0;width:' + at(pct(knob, 0.02)) + '"></span>';
+  function makeCard(item) {
+    const card = el('div', 'ex-card cdx-card');
+    const p = card.__cdx = { icon: el('img'), name: el('b', 'cdx-cname'), fixed: el('span', 'cdx-fixed'), seg: seg('cdx-levels'), n: el('span', 'ex-pill warn'),
+      reset: button('ex-btn', 'reset-type', word('resetSection')), desc: el('div', 'ex-soft'), restart: el('div', 'cdx-note dim'), rows: el('div', 'cdx-rows') };
 
-    return '';
+    card.id = 'cdx-sec-' + item.type;
+    p.icon.src = picture(TYPE_ICONS[item.type]);
+    p.reset.dataset.type = item.type;
+
+    return add(card, add(el('div', 'cdx-chead'), p.icon, p.name, p.fixed, p.n, p.reset), p.seg, p.desc, p.restart, p.rows);
   }
 
-  function slider(knob, v) {
-    const level = levelOf(knob.type);
+  function drawCard(card, item) {
+    const p = card.__cdx;
+    const type = item.type;
+    const level = levelOf(type);
+    const n = tunedIn(type);
+    const isPicked = canPick(type);
+    const restart = !isWorld ? '' : type === FUNDS_TYPE ? word('restartFunds') : type === PREP_TYPE ? word('restartPrep') : isExtraType(type) ? word('extraTab') : '';
+
+    L.cls(card, 'ex-card cdx-card' + (view.at === type ? ' on' : ''));
+    L.text(p.name, typeName(type));
+    L.show(p.fixed, !isPicked && hasLevels(type));
+    L.text(p.fixed, levelName(type, level));
+    L.show(p.seg, isPicked);
+
+    if (isPicked) {
+      fillSeg(p.seg, (isExtraType(type) ? [2, 3, 4] : [1, 2, 3, 4]).map(l => [l, levelName(type, l)]), level, o => {
+        const b = button('', 'level');
+        b.dataset.type = type;
+        b.dataset.level = o[0];
+
+        return b;
+      });
+    }
+
+    L.show(p.n, n > 0);
+    L.text(p.n, fill(word('tuned'), { n }));
+    L.show(p.reset, n > 0);
+    L.show(p.desc, hasLevels(type));
+    L.text(p.desc, String(param(type, level).effectDesc || '').replace(/\n/g, ' '));
+    L.show(p.restart, !!restart);
+    L.text(p.restart, restart);
+    L.list(p.rows, item.rows, k => k.key, k => k === WAVES ? makeWaves() : makeKnob(k), (row, k) => k === WAVES ? drawWaves(row) : drawKnob(row, k));
+  }
+
+  // ---- drawing: one value ----
+
+  const pct = (knob, shown) => (shown - shownMin(knob)) / (shownMax(knob) - shownMin(knob));
+  // Where a part of the slider's length is: the handle is 20px wide, so its middle never reaches the ends.
+  const at = p => 'calc(10px + (100% - 20px) * ' + p.toFixed(4) + ')';
+
+  function makeSlider(act, name, id, min, max, step) {
+    const box = el('div', 'cdx-slider');
+    const p = box.__cdx = { fill: el('span', 'cdx-fill'), hot: el('span', 'cdx-hot'), input: el('input', 'cdx-range'), marks: el('div', 'cdx-marks') };
+
+    p.input.type = 'range';
+    p.input.min = min;
+    p.input.max = max;
+    p.input.step = step;
+    p.input.dataset.act = act;
+    p.input.dataset[name] = id;
+
+    return add(box, add(el('div', 'cdx-track'), p.fill, p.hot), p.marks, p.input);
+  }
+
+  // A mark on a slider: the name of the one in use always shows, every name and value when the pointer is near.
+  function makeNotch() {
+    const n = el('span', 'cdx-notch');
+    n.__cdx = { name: el('i'), all: el('b') };
+
+    return add(n, n.__cdx.name, n.__cdx.all);
+  }
+
+  function drawNotch(n, p, isNow, name, all) {
+    n.__cdxClass = 'cdx-notch' + (isNow ? ' cur' : '') + (p < 0.12 ? ' lo' : p > 0.88 ? ' hi' : '');
+    L.cls(n, n.__cdxClass + (n === ui.near ? ' near' : ''));
+    setStyle(n, 'left', at(p));
+    L.text(n.__cdx.name, isNow ? name : '');
+    L.text(n.__cdx.all, all);
+  }
+
+  // The fill runs from the middle on a value that goes both ways, from the left on any other.
+  function drawFill(node, knob, v) {
+    const p = pct(knob, toShown(knob, v));
+    const from = knob.key === 'HarsherWeather' ? pct(knob, 0) : null;
+
+    setStyle(node, 'left', from === null ? '0' : at(Math.min(p, from)));
+    setStyle(node, 'width', from === null ? at(p) : 'calc((100% - 20px) * ' + Math.abs(p - from).toFixed(4) + ')');
+  }
+
+  // The part of a slider that comes with a warning.
+  function drawHot(node, knob) {
+    const isHorde = knob.key === 'HordeSize';
+    const isLoot = knob.key === 'ExplorationLoot' || knob.key === 'GroundLoot';
+
+    L.show(node, isHorde || isLoot);
+
+    if (isHorde) setStyle(node, 'left', at(pct(knob, 2)));
+    if (isLoot) setStyle(node, 'right', 'calc(100% - ' + at(pct(knob, 0.02)) + ')');
+  }
+
+  function notchesOf(knob) {
     const groups = [];
 
     knob.levels.forEach((lv, i) => {
@@ -693,29 +857,86 @@
       else groups.push({ v: lv, levels: [i + 1] });
     });
 
-    const notches = groups.map(g => {
-      const p = pct(knob, toShown(knob, g.v));
-      const edge = p < 0.1 ? ' lo' : p > 0.9 ? ' hi' : '';
-      const names = g.levels.map(l => levelName(knob.type, l)).join(' \u00b7 ');
-
-      return '<span class="notch' + (g.levels.indexOf(level) >= 0 ? ' cur' : '') + edge + '" data-v="' + g.v + '"'
-        + ' data-cur="' + esc(levelName(knob.type, level)) + '" data-l="' + esc(names + ': ' + fmt(knob, g.v)) + '" style="left:' + at(p) + '"></span>';
-    }).join('');
-    const ends = knob.key === 'HarsherWeather' ? '<div class="ends"><span>' + word('milder') + '</span><span>' + word('harsher') + '</span></div>' : '';
-
-    return '<div class="slider">' + ends + '<div class="track"><span class="fill" style="' + fillStyle(knob, v) + '"></span>' + hotZone(knob) + '</div>'
-      + '<input type="range" data-act="slide" data-key="' + knob.key + '" min="' + shownMin(knob) + '" max="' + shownMax(knob) + '" step="' + knob.step + '" value="' + toShown(knob, v) + '">' + notches + '</div>';
+    return groups;
   }
 
-  function wavesRow() {
-        const level = levelOf(4);
-    const follow = wavesAt(level) ? word('on') : word('off');
-    const opts = [[null, fill(word('follow'), { v: follow })], [true, word('on')], [false, word('off')]];
-    const seg = opts.map(o => '<span class="' + (o[0] === waves ? 'on' : '') + '" data-act="waves" data-v="' + o[0] + '">' + esc(o[1]) + '</span>').join('');
-    const hint = waves === null ? fill(word('wavesFollow'), { v: follow, level: levelName(4, level) }) : fill(word('fineNote'), { level: levelName(4, level), v: follow });
+  function makeKnob(knob) {
+    const row = el('div', 'cdx-row');
+    const p = row.__cdx = { name: el('b', 'cdx-label'), num: el('input', 'ex-in cdx-num'), reset: button('ex-btn cdx-reset', 'reset-key', '\u21ba'),
+      slider: makeSlider('slide', 'key', knob.key, shownMin(knob), shownMax(knob), knob.step), said: el('div', 'cdx-said'), notes: el('div') };
+    const line = el('div', 'cdx-line');
 
-    return '<div class="row' + (waves !== null ? ' chg' : '') + '"><div><div class="lab">' + esc(word('extraWaves')) + '</div><div class="hint ' + (waves !== null ? 'note' : 'say') + '">' + esc(hint) + '</div></div>'
-      + '<div class="ctl"><div class="seg">' + seg + '</div></div><div class="reset" data-act="waves" data-v="null">&#x21BA;</div></div>';
+    row.dataset.key = knob.key;
+    p.num.dataset.act = 'num';
+    p.num.dataset.key = p.reset.dataset.key = knob.key;
+    drawHot(p.slider.__cdx.hot, knob);
+
+    if (knob.key === 'HarsherWeather') add(line, el('span', 'ex-soft', word('milder')), p.slider, el('span', 'ex-soft', word('harsher')));
+    else add(line, p.slider);
+
+    return add(row, add(el('div', 'cdx-top'), p.name, p.reset, p.num), line, p.said, p.notes);
+  }
+
+  function drawKnob(row, knob) {
+    const p = row.__cdx;
+    const s = p.slider.__cdx;
+    const v = valueOf(knob);
+    const bad = view.bad[knob.key];
+    const level = levelOf(knob.type);
+    const notes = notesFor(knob, v);
+
+    if (bad) notes.unshift({ cls: 'warn', text: word('badNumber') });
+
+    L.text(p.name, knob.name);
+    drawValue(row, knob, v);
+    setBox(p.num, bad || fmt(knob, v));
+    L.cls(p.num, 'ex-in cdx-num' + (bad ? ' bad' : ''));
+    setBox(s.input, String(toShown(knob, v)));
+    L.list(s.marks, notchesOf(knob), g => g.v, g => {
+      const n = makeNotch();
+      n.dataset.v = g.v;
+
+      return n;
+    }, (n, g) => drawNotch(n, pct(knob, toShown(knob, g.v)), hasLevels(knob.type) && g.levels.indexOf(level) >= 0, levelName(knob.type, level), g.levels.map(l => levelName(knob.type, l)).join(' \u00b7 ') + ': ' + fmt(knob, g.v)));
+    notesInto(p.notes, notes);
+  }
+
+  // What changes while a slider moves.
+  function drawValue(row, knob, v) {
+    const p = row.__cdx;
+    const said = sayValue(knob, v);
+    const isChanged = has(set, knob.key) || !same(v, base(knob));
+
+    L.cls(row, 'cdx-row' + (isChanged ? ' chg' : ''));
+    L.text(p.said, said.text);
+    L.cls(p.said, 'cdx-said' + (said.warn ? ' warn' : ''));
+    drawFill(p.slider.__cdx.fill, knob, v);
+  }
+
+  function makeWaves() {
+    const row = el('div', 'cdx-row');
+    const p = row.__cdx = { seg: seg(), reset: button('ex-btn cdx-reset', 'waves', '\u21ba'), said: el('div') };
+
+    p.reset.dataset.v = 'null';
+
+    return add(row, add(el('div', 'cdx-top'), el('b', 'cdx-label', word('extraWaves')), p.reset), p.seg, p.said);
+  }
+
+  function drawWaves(row) {
+    const p = row.__cdx;
+    const level = levelOf(SIEGE_TYPE);
+    const follow = wavesAt(level) ? word('on') : word('off');
+    const isSet = waves !== null;
+
+    L.cls(row, 'cdx-row' + (isSet ? ' chg' : ''));
+    fillSeg(p.seg, [['null', fill(word('follow'), { v: follow })], ['true', word('on')], ['false', word('off')]], String(waves), o => {
+      const b = button('', 'waves');
+      b.dataset.v = o[0];
+
+      return b;
+    });
+    L.text(p.said, isSet ? fill(word('fineNote'), { level: levelName(SIEGE_TYPE, level), v: follow }) : fill(word('wavesFollow'), { v: follow, level: levelName(SIEGE_TYPE, level) }));
+    L.cls(p.said, isSet ? 'cdx-note note' : 'cdx-said');
   }
 
   // ---- drawing: other mods ----
@@ -724,19 +945,26 @@
     return rules.map(r => r.mod).filter((m, i, a) => a.indexOf(m) === i);
   }
 
-  function modRail() {
-    let out = '<div class="grp">' + word('tabMods') + '</div>';
+  function drawModList() {
+    L.list(ui.modList, modNames(), m => m, m => {
+      const row = el('div', 'ex-card act cdx-mod');
+      const look = MOD_LOOK[m] || [m.slice(0, 2).toUpperCase(), '#40372d'];
+      const p = row.__cdx = { sub: el('small', 'ex-soft'), n: el('span', 'ex-pill warn') };
+      const badge = el('span', 'cdx-badge', look[0]);
+      badge.style.background = look[1];
+      row.dataset.act = 'mod';
+      row.dataset.mod = m;
 
-    modNames().forEach(m => {
+      return add(row, badge, add(el('div', 'cdx-ptext'), el('div', 'cdx-pname', m), p.sub), p.n);
+    }, (row, m) => {
+      const p = row.__cdx;
       const list = rules.filter(r => r.mod === m);
       const nSet = list.filter(r => has(others, r.id)).length;
-      const look = MOD_LOOK[m] || [m.slice(0, 2).toUpperCase(), '#444'];
-      out += '<div class="mod' + (m === view.mod ? ' sel' : '') + '" data-act="mod" data-mod="' + esc(m) + '"><div class="mono" style="background:' + look[1] + '">' + look[0] + '</div>'
-        + '<div><div class="mname">' + esc(m) + '</div><div class="msub">' + fill(countWord('modsSub', list.length), { n: list.length, s: nSet }) + '</div></div>'
-        + (nSet ? '<span class="pip chg">' + nSet + '</span>' : '') + '</div>';
+      L.cls(row, 'ex-card act cdx-mod' + (m === view.mod && !view.find ? ' on' : ''));
+      L.text(p.sub, fill(countWord('modsSub', list.length), { n: list.length, s: nSet }));
+      L.text(p.n, nSet);
+      L.show(p.n, nSet > 0);
     });
-
-    return out;
   }
 
   const labelOf = key => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ ([A-Z])(?=[a-z])/g, (m, c) => ' ' + c.toLowerCase());
@@ -750,48 +978,138 @@
   // The cfg section the rule's setting is in; the mod keeps its sections together in the list.
   const sectionOf = rule => rule.section || rule.mod;
 
-  function modsPane() {
-    const list = rules.filter(r => r.mod === view.mod && (!view.onlyChanged || has(others, r.id)));
+  // The settings on show in their sections. A search looks through every mod, not only the one picked.
+  function ruleSections() {
+    const sections = [];
 
-    if (!list.length) return '<div class="empty"><div class="big">' + word('emptyBig') + '</div>' + word('emptyMods') + '</div>';
+    rules.forEach(r => {
+      if (view.find ? !isFound(labelOf(r.key)) && !isFound(r.text || '') && !isFound(sectionOf(r)) && !isFound(r.mod) : r.mod !== view.mod) return;
+      if (view.onlyChanged && !has(others, r.id)) return;
 
-    let out = view.onlyChanged ? '' : '<div class="notice"><span class="ico">i</span><div>' + esc(word('otherHint')) + '</div></div>';
-    let sectionName = '';
+      const name = sectionOf(r);
+      const last = sections[sections.length - 1];
 
-    out += '<div class="sets">';
-    list.forEach(r => {
-      const section = sectionOf(r);
-
-      if (section !== sectionName) out += (sectionName ? '</div>' : '') + '<div class="sec"><div class="sec-hd"><div class="sec-t">' + esc(section) + '</div></div>';
-
-      sectionName = section;
-      out += ruleRow(r);
+      if (last && last.name === name && last.mod === r.mod) last.rows.push(r);
+      else sections.push({ name, mod: r.mod, rows: [r] });
     });
 
-    return out + '</div></div>';
+    return sections;
   }
 
-  function ruleRow(rule) {
+  // The first half of the settings go left and the rest right, whole sections at a time.
+  function inColumns(sections) {
+    const total = sections.reduce((n, s) => n + s.rows.length, 0);
+    const cols = [[], []];
+    let before = 0;
+
+    sections.forEach(s => {
+      cols[sections.length > 1 && before + s.rows.length / 2 > total / 2 && cols[0].length ? 1 : 0].push(s);
+      before += s.rows.length;
+    });
+
+    return cols;
+  }
+
+  // Only the first rows of each column until the player scrolls on: a search can find every setting of every mod.
+  function firstRows(sections) {
+    const out = [];
+    let left = view.ruleRows;
+
+    sections.forEach(s => {
+      if (left <= 0) return;
+
+      out.push(s.rows.length > left ? { name: s.name, mod: s.mod, rows: s.rows.slice(0, left) } : s);
+      left -= s.rows.length;
+    });
+
+    return out;
+  }
+
+  function drawRules() {
+    const cols = inColumns(ruleSections());
+    const isEmpty = !cols[0].length;
+
+    ui.moreRules = cols.some(c => c.reduce((n, s) => n + s.rows.length, 0) > view.ruleRows);
+    L.show(ui.otherHint, !view.onlyChanged && !view.find);
+    ui.modCols.forEach((col, i) => {
+      L.show(col, cols[i].length > 0);
+      L.list(col, firstRows(cols[i]), s => s.mod + '|' + s.name, () => {
+        const card = el('div', 'ex-card cdx-card');
+        const p = card.__cdx = { name: el('span'), mod: el('em'), rows: el('div', 'cdx-rows') };
+
+        return add(card, add(heading(), p.name, p.mod), p.rows);
+      }, (card, s) => {
+        const p = card.__cdx;
+        L.text(p.name, s.name);
+        L.text(p.mod, view.find && s.mod !== s.name ? s.mod : '');
+        L.list(p.rows, s.rows, r => r.id + '|' + r.kind, makeRule, drawRule);
+      });
+    });
+    L.show(ui.modsEmpty, isEmpty);
+    L.text(ui.modsEmpty, view.find ? word('noMatch') : word('emptyMods'));
+  }
+
+  const isChoice = rule => rule.kind === 'bool' || rule.kind === 'choice';
+  const isRanged = rule => rule.min !== null && rule.min !== undefined && rule.max !== null && rule.max !== undefined;
+
+  function makeRule(rule) {
+    const row = el('div', 'cdx-row');
+    const p = row.__cdx = { name: el('b', 'cdx-label', labelOf(rule.key)), reset: button('ex-btn cdx-reset', 'rule', '\u21ba'), text: el('div', 'cdx-said'), note: el('div') };
+    const top = add(el('div', 'cdx-top'), p.name);
+
+    p.reset.dataset.id = rule.id;
+    p.reset.dataset.v = '';
+
+    if (isChoice(rule)) {
+      p.seg = seg();
+
+      return add(row, add(top, p.reset), p.text, p.seg, p.note);
+    }
+
+    p.num = el('input', 'ex-in cdx-num');
+    p.num.dataset.act = 'rule-num';
+    p.num.dataset.id = rule.id;
+    add(row, add(top, p.reset, p.num), p.text);
+
+    if (isRanged(rule)) {
+      p.slider = makeSlider('rule-slide', 'id', rule.id, 0, SLIDE, 1);
+      L.show(p.slider.__cdx.hot, false);
+      add(row, add(el('div', 'cdx-line'), p.slider));
+    }
+
+    return add(row, p.note);
+  }
+
+  function drawRule(row, rule) {
+    const p = row.__cdx;
     const isSet = has(others, rule.id);
     const g = globalText(rule);
     const bad = view.bad[rule.id];
-    const note = bad ? '<div class="hint warn">' + esc(word('badNumber')) + '</div>' : '<div class="hint ' + (isSet ? 'note' : 'dim') + '">' + esc(isSet ? fill(word('worldOnly'), { g }) : fill(word('usesGlobal'), { g })) + '</div>';
-    let ctl;
-    let chip = '';
 
-    if (rule.kind === 'bool' || rule.kind === 'choice') {
-      const opts = [['', word('global') + ' (' + g + ')']].concat(rule.kind === 'bool' ? [['true', word('on')], ['false', word('off')]] : (rule.choices || []).map(c => [c, c]));
-      ctl = '<div class="seg">' + opts.map(o => '<span class="' + ((isSet ? others[rule.id] : '') === o[0] ? 'on' : '') + '" data-act="rule" data-id="' + esc(rule.id) + '" data-v="' + o[0] + '">' + esc(o[1]) + '</span>').join('') + '</div>';
-    } else {
-      const value = isSet ? Number(others[rule.id]) : Number(rule.global);
-      const ranged = rule.min !== null && rule.max !== null;
-      chip = '<span class="chip' + (isSet ? '' : ' on') + '" data-act="rule" data-id="' + esc(rule.id) + '" data-v="">' + esc(fill(word('globalChip'), { g })) + '</span>';
-      ctl = (ranged ? ruleSlider(rule, value) : '')
-        + '<input class="num' + (bad ? ' bad' : '') + '" data-act="rule-num" data-id="' + esc(rule.id) + '" placeholder="' + esc(rule.global) + '" value="' + esc(bad || (isSet ? others[rule.id] : '')) + '">';
+    L.cls(row, 'cdx-row' + (isSet ? ' chg' : ''));
+    L.show(p.text, !!rule.text);
+    L.text(p.text, rule.text || '');
+    L.text(p.note, bad ? word('badNumber') : fill(isSet ? word('worldOnly') : word('usesGlobal'), { g }));
+    L.cls(p.note, 'cdx-note ' + (bad ? 'warn' : isSet ? 'note' : 'dim'));
+
+    if (p.seg) {
+      const picks = rule.kind === 'bool' ? [['true', word('on')], ['false', word('off')]] : (rule.choices || []).map(c => [c, c]);
+
+      fillSeg(p.seg, [['', word('global') + ' (' + g + ')']].concat(picks), isSet ? String(others[rule.id]) : '', o => {
+        const b = button('', 'rule');
+        b.dataset.id = rule.id;
+        b.dataset.v = o[0];
+
+        return b;
+      });
+      return;
     }
 
-    return '<div class="row' + (isSet ? ' chg' : '') + '"><div><div class="lab">' + esc(labelOf(rule.key)) + chip + '</div>' + (rule.text ? '<div class="hint">' + esc(rule.text) + '</div>' : '') + note + '</div>'
-      + '<div class="ctl">' + ctl + '</div><div class="reset" data-act="rule" data-id="' + esc(rule.id) + '" data-v="">&#x21BA;</div></div>';
+    L.attr(p.num, 'placeholder', rule.global);
+    L.cls(p.num, 'ex-in cdx-num' + (bad ? ' bad' : ''));
+    setBox(p.num, bad || (isSet ? String(others[rule.id]) : ''));
+
+    if (p.slider) drawRuleSlider(p.slider.__cdx, rule, isSet ? Number(others[rule.id]) : Number(rule.global));
   }
 
   const SLIDE = 1000;
@@ -817,14 +1135,13 @@
   }
 
   // Laid out like a difficulty slider, with a mark where the mod's own setting sits.
-  function ruleSlider(rule, value) {
+  function drawRuleSlider(s, rule, value) {
     const global = Number(rule.global);
-    const inRange = isFinite(global) && global >= rule.min && global <= rule.max;
-    const g = ruleAt(rule, global);
-    const mark = inRange ? '<span class="notch cur' + (g < 0.1 ? ' lo' : g > 0.9 ? ' hi' : '') + '" style="left:' + at(g) + '" data-cur="' + esc(word('global')) + '"></span>' : '';
+    const marks = isFinite(global) && global >= rule.min && global <= rule.max ? [ruleAt(rule, global)] : [];
 
-    return '<div class="slider"><div class="track"><span class="fill" style="left:0;width:' + at(ruleAt(rule, value)) + '"></span></div>' + mark
-      + '<input type="range" data-act="rule-slide" data-id="' + esc(rule.id) + '" min="0" max="' + SLIDE + '" step="1" value="' + Math.round(ruleAt(rule, value) * SLIDE) + '"></div>';
+    setStyle(s.fill, 'width', at(ruleAt(rule, value)));
+    setBox(s.input, String(Math.round(ruleAt(rule, value) * SLIDE)));
+    L.list(s.marks, marks, () => 'global', makeNotch, (n, p) => drawNotch(n, p, true, word('global'), word('global') + ': ' + rule.global));
   }
 
   // ---- drawing: the game's screen ----
@@ -865,22 +1182,25 @@
       }
 
       mark.dataset.type = t;
-      mark.textContent = fill(word('tagMark'), { n });
+      mark.textContent = fill(word('tuned'), { n });
     });
 
-    let screenToast = doc.querySelector('.cdx-screen-toast');
+    drawScreenToast();
+  }
 
-    if (view.toast && !view.open) {
-      if (!screenToast) {
-        screenToast = doc.createElement('div');
-        doc.body.appendChild(screenToast);
-      }
+  // With the panel closed, its note and the Undo button show at the bottom of the screen instead.
+  function drawScreenToast() {
+    const old = doc.querySelector('.cdx-screen-toast');
 
-      screenToast.outerHTML = toastHtml('cdx-screen-toast');
-      doc.querySelector('.cdx-screen-toast').addEventListener('click', onClick);
-    } else if (screenToast) {
-      screenToast.remove();
-    }
+    if (old) old.remove();
+    if (!view.toast || view.open) return;
+
+    const box = add(el('div', 'ex-ui cdx-screen-toast'), el('span', '', view.toast.text));
+
+    if (view.toast.undo) add(box, button('ex-btn', 'undo', word('undo')));
+
+    box.addEventListener('click', onClick);
+    doc.body.appendChild(box);
   }
 
   // The screen sorts its tags into groups, so a tag's place says nothing about its setting. Its name does.
@@ -914,15 +1234,19 @@
     view.open = true;
     view.tab = 'diff';
     view.onlyChanged = false;
+    clearFind();
+    view.at = type;
     render();
     refreshScreen();
 
-    const sec = ui.root.querySelector('#cdx-sec-' + type);
+    const card = ui.diffCols.reduce((found, col) => found || (col.__exOrder || []).find(c => c.id === 'cdx-sec-' + type), null);
 
-    if (!sec) return;
+    if (card) ui.pane.scrollTop = card.offsetTop - 4;
+  }
 
-    ui.root.querySelector('.pane').scrollTop = sec.offsetTop - 14;
-    sec.classList.add('flash');
+  function clearFind() {
+    view.find = '';
+    ui.find.value = '';
   }
 
   // ---- input ----
@@ -935,10 +1259,22 @@
     const act = el.dataset.act;
     const knob = knobs.find(k => k.key === el.dataset.key);
 
+    // The setting picked from the row of icons stays marked until the player does something else.
+    view.at = 0;
+
+    if (act === 'jump') return openAt(Number(el.dataset.type));
     if (act === 'tab') view.tab = el.dataset.tab;
-    else if (act === 'only') view.onlyChanged = !view.onlyChanged;
+    else if (act === 'only') {
+      view.onlyChanged = !view.onlyChanged;
+      toTop();
+    }
     else if (act === 'close') view.open = false;
-    else if (act === 'mod') view.mod = el.dataset.mod;
+    else if (act === 'mod') {
+      view.mod = el.dataset.mod;
+      view.ruleRows = RULE_ROWS;
+      clearFind();
+      toTop();
+    }
     else if (act === 'undo') return undoToast();
     else if (act === 'level') return pickLevel(Number(el.dataset.type), Number(el.dataset.level));
     else if (act === 'reset-key') return setKnob(knob, base(knob));
@@ -957,6 +1293,11 @@
 
     render();
     refreshScreen();
+  }
+
+  // After a filter changes, the list starts from its top again.
+  function toTop() {
+    ui.pane.scrollTop = ui.modPane.scrollTop = 0;
   }
 
   function undoToast() {
@@ -1003,6 +1344,7 @@
     waves = null;
     others = {};
     pending = null;
+    view.bad = {};
     toast(word('resetToast'), () => restore(before));
     changed();
   }
@@ -1168,7 +1510,7 @@
     let best = null;
     let gap = 9;
 
-    input.parentNode.querySelectorAll('.notch').forEach(n => {
+    input.parentNode.querySelectorAll('.cdx-notch').forEach(n => {
       const r = n.getBoundingClientRect();
       const d = Math.abs(r.left + r.width / 2 - x);
 
@@ -1206,60 +1548,80 @@
     const input = e.target.dataset && e.target.dataset.act === 'slide' ? e.target : null;
     const n = input && !press ? notchNear(input, e.clientX) : null;
 
-    ui.root.querySelectorAll('.notch.near').forEach(x => { if (x !== n) x.classList.remove('near'); });
+    if (n === ui.near) return;
 
-    if (n) n.classList.add('near');
+    const old = ui.near;
+    ui.near = n;
+
+    if (old) L.cls(old, old.__cdxClass);
+    if (n) L.cls(n, n.__cdxClass + ' near');
   }
 
   // A slider redraws only its own row while it moves, and the whole panel once it is let go.
   function onInput(e) {
-    const el = e.target;
+    const box = e.target;
+    const act = box.dataset.act;
 
-    if (el.dataset.act === 'paste-text') {
-      view.pasteText = el.value;
+    if (act === 'find') {
+      view.find = box.value.trim().toLowerCase();
+      view.ruleRows = RULE_ROWS;
+      toTop();
+
+      if (view.tab === 'diff') drawValues();
+      else {
+        drawModList();
+        drawRules();
+        ui.more.again();
+      }
+
+      return;
+    }
+
+    if (act === 'paste-text') {
+      view.pasteText = box.value;
       view.pasteNote = null;
-      const note = ui.root.querySelector('.paste-note');
-
-      if (note) note.remove();
-
+      box.__cdxValue = box.value;
+      drawSaveBox();
       return;
     }
 
-    if (el.dataset.act === 'save-name') {
-      view.saveName = el.value;
-      const s = saveState();
-      const note = ui.root.querySelector('.save-note');
-      note.className = 'save-note ' + s.cls;
-      note.textContent = s.text;
-      ui.root.querySelector('[data-act=save]').classList.toggle('dim', !s.ok);
+    if (act === 'save-name') {
+      view.saveName = box.value;
+      box.__cdxValue = box.value;
+      drawSaveBox();
       return;
     }
 
-    if (el.dataset.act === 'rule-slide') {
-      const rule = rules.find(r => r.id === el.dataset.id);
-      const v = ruleValueAt(rule, Number(el.value));
-      const row = el.closest('.row');
-      row.querySelector('.num').value = trim(v);
-      row.querySelector('.fill').style.width = at(ruleAt(rule, v));
+    touched(box);
+
+    if (act === 'rule-slide') {
+      const rule = rules.find(r => r.id === box.dataset.id);
+      const v = ruleValueAt(rule, Number(box.value));
+      const p = box.closest('.cdx-row').__cdx;
+      setBox(p.num, trim(v));
+      setStyle(p.slider.__cdx.fill, 'width', at(ruleAt(rule, v)));
       return;
     }
 
-    if (el.dataset.act !== 'slide') return;
+    if (act !== 'slide') return;
 
-    const knob = knobs.find(k => k.key === el.dataset.key);
-    const v = Math.round(fromShown(knob, Number(el.value)) * 10000) / 10000;
-    const row = el.closest('.row');
-    const said = sayValue(knob, v);
-    row.querySelector('.num').value = fmt(knob, v);
-    row.querySelector('.fill').setAttribute('style', fillStyle(knob, v));
-    row.querySelector('.say').textContent = said.text;
-    row.querySelector('.say').classList.toggle('warn', !!said.warn);
-    row.classList.toggle('chg', !same(v, base(knob)));
+    const knob = knobs.find(k => k.key === box.dataset.key);
+    const v = Math.round(fromShown(knob, Number(box.value)) * 10000) / 10000;
+    const row = box.closest('.cdx-row');
+    setBox(row.__cdx.num, fmt(knob, v));
+    drawValue(row, knob, v);
+  }
+
+  // Leaving a box lets the panel write to it again.
+  function onLeave(e) {
+    if (e.target.dataset) e.target.__cdxBusy = false;
   }
 
   function onChange(e) {
     const el = e.target;
     const act = el.dataset.act;
+
+    el.__cdxBusy = false;
 
     if (act === 'slide') {
       const knob = knobs.find(k => k.key === el.dataset.key);
@@ -1318,33 +1680,32 @@
       return;
     }
 
-    if (e.key === 'Tab' && e.target.classList && e.target.classList.contains('num')) {
+    if (e.key === 'Tab' && e.target.classList && e.target.classList.contains('cdx-num')) {
       e.preventDefault();
       tabTo(e.target, e.shiftKey ? -1 : 1);
       return;
     }
 
     if (e.key === 'Enter' && e.target.dataset && e.target.dataset.act === 'save-name') savePreset();
-    else if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('num')) e.target.blur();
+    else if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('cdx-num')) e.target.blur();
   }
 
-  // Tab and Shift+Tab go to the next or previous number box. Leaving the box commits it first, and that can redraw the
-  // panel, so the next box is found again by name afterwards.
+  // Tab and Shift+Tab go to the next or previous number box. Leaving the box commits it first, and with "Changed only"
+  // on that can take the next box off the panel.
   function tabTo(box, step) {
-    const boxes = Array.from(ui.root.querySelectorAll('.pane .num'));
+    const pane = view.tab === 'diff' ? ui.pane : ui.modPane;
+    const boxes = Array.from(pane.querySelectorAll('.cdx-num'));
     const next = boxes[boxes.indexOf(box) + step];
 
     if (!next) return;
 
-    const sel = '.num[data-act="' + next.dataset.act + '"]' + (next.dataset.key ? '[data-key="' + next.dataset.key + '"]' : '') + (next.dataset.id ? '[data-id="' + next.dataset.id + '"]' : '');
     box.blur();
-    const again = ui.root.querySelector(sel);
 
-    if (!again) return;
+    if (!next.isConnected) return;
 
-    again.focus();
-    again.select();
-    again.scrollIntoView({ block: 'nearest' });
+    next.focus();
+    next.select();
+    next.scrollIntoView({ block: 'nearest' });
   }
 
   // A click into a box selects what is in it, so typing replaces the number. The press is held back so the browser does
@@ -1352,7 +1713,7 @@
   function onMouseDown(e) {
     const box = e.target;
 
-    if (!box.classList || !box.classList.contains('num') || doc.activeElement === box) return;
+    if (!box.classList || !box.classList.contains('cdx-num') || doc.activeElement === box) return;
 
     e.preventDefault();
     box.focus();
@@ -1409,250 +1770,277 @@
     refreshScreen();
   }
 
-  // The window, rail, rows and controls copy the Mod Manager's look; the two additions to the game's screen copy the
-  // game's buttons.
+  // The button under the game's tags, the count on a tag and the note at the bottom. Flat, like the panel.
   const SCREEN_STYLE = `
-/* ---- on the game's screen ---- */
-.ds-tags { margin-bottom: 64px; }
-.cdx-open { display: flex; align-items: center; gap: 12px; margin-bottom: 44px; padding: 10px 26px; cursor: pointer; border: 1px solid rgba(255, 179, 0, 0.35); border-radius: 3px; background: rgba(255, 179, 0, 0.05); color: #cfc9bd; font-size: 16px; letter-spacing: 3px; text-shadow: none; transition: border-color .18s, background .18s, color .18s; opacity: 0; animation: contentRiseIn 0.45s ease-out 0.44s forwards; }
-.cdx-open:hover { border-color: var(--accent-light); background: rgba(255, 179, 0, 0.12); color: #fff; }
-.cdx-open .gear { color: var(--accent-color); font-size: 18px; }
-.cdx-open .n { display: none; padding: 2px 9px; border-radius: 2px; background: var(--accent-color); color: var(--text-on-accent); font-size: 13px; font-weight: 800; letter-spacing: 1px; }
-.cdx-open.on { border-color: var(--accent-color); color: var(--accent-light); }
-.cdx-open.on .n { display: inline-block; }
-.cdx-mark { position: absolute; left: 50%; top: calc(100% + 2px); transform: translateX(-50%); white-space: nowrap; cursor: pointer; padding: 2px 8px; font-size: 12px; letter-spacing: 1px; color: var(--accent-color); border-radius: 2px; text-shadow: 0 0 8px rgba(255, 179, 0, 0.35); }
-.cdx-mark:hover { background: rgba(255, 179, 0, 0.14); color: #fff; }
-.ds-tag:hover .cdx-mark { opacity: 0; pointer-events: none; }
-.cdx-screen-toast { position: fixed; left: 50%; bottom: 112px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 16px; max-width: 980px; padding: 10px 12px 10px 18px; background: rgba(10, 12, 16, 0.96); border: 1px solid rgba(255, 179, 0, 0.45); border-radius: 3px; color: #e8e6e0; font-size: 15px; letter-spacing: .5px; text-shadow: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); animation: cdx-rise .25s both; }
-.cdx-screen-toast .undo { cursor: pointer; padding: 5px 14px; border: 1px solid var(--accent-color); border-radius: 2px; color: var(--accent-light); white-space: nowrap; }
-.cdx-screen-toast .undo:hover { background: rgba(255, 179, 0, 0.18); color: #fff; }
-@keyframes cdx-rise { from { opacity: 0; transform: translate(-50%, 8px); } }
+.ds-tags{margin-bottom:64px}
+.cdx-open{display:flex;align-items:center;gap:10px;height:44px;margin-bottom:44px;padding:0 20px;border:1px solid #ffffff1c;border-radius:10px;background:#211b16;color:#f4efe6;font-size:16px;font-weight:700;text-shadow:none;cursor:pointer}
+.cdx-open:hover{background:#40372d}
+.cdx-open svg{width:20px;height:20px;color:#ffc933}
+.cdx-open .n{display:none;min-width:22px;padding:0 7px;border-radius:11px;background:#ffc933;color:#17110a;font-size:13px;line-height:22px;text-align:center}
+.cdx-open.on{border-color:#ffc933}
+.cdx-open.on .n{display:block}
+.cdx-mark{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:2px 10px;border-radius:10px;background:#ffc933;color:#17110a;font-size:12px;font-weight:700;line-height:16px;white-space:nowrap;text-shadow:none;cursor:pointer}
+.cdx-mark:hover{background:#ffd968}
+.ds-tag:hover .cdx-mark{opacity:0;pointer-events:none}
+.cdx-screen-toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:14px;max-width:min(980px,90vw);padding:8px 10px 8px 16px;border:1px solid #ffffff1c;border-radius:10px;background:#17130f;color:#ffc933;font-size:14px;text-shadow:none}
 `;
 
+  // Every class here starts with cdx- since the panel also sits in the Mods screen, whose own rules use plain names.
   const PANEL_STYLE = `
-/* ---- the panel: the Mod Manager window ---- */
-#cdx { --amber: #EBA308; --teal: #8fc7bf; --red: #ff5a5a; --ink: #121214; --line: rgba(255,255,255,0.08); --mono: Consolas, "Cascadia Mono", monospace; --display: Impact, "Arial Black", "Microsoft YaHei", sans-serif; --body: "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); font-family: var(--body); color: #ddd; text-shadow: none; user-select: none; }
-#cdx.on { display: flex; }
-#cdx * { box-sizing: border-box; }
-#cdx input { user-select: text; }
-#cdx .win { position: relative; width: min(1640px, 96vw); height: min(940px, 92vh); display: grid; grid-template-rows: 70px 1fr 56px; background: var(--ink); background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 20px 20px; border: 1px solid #3a3a3a; box-shadow: 0 30px 80px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.05); }
-#cdx.enter .win { animation: cdx-pop .3s cubic-bezier(.2,.8,.2,1); }
-@keyframes cdx-pop { from { transform: scale(.96); } }
-#cdx .corner { position: absolute; width: 18px; height: 18px; border-color: #777; border-style: solid; pointer-events: none; z-index: 5; }
-#cdx .corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-#cdx .corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
-#cdx .corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
-#cdx .corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-
-#cdx .hd { display: flex; align-items: center; gap: 22px; padding: 0 30px; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.1); }
-#cdx .hd-tabs { display: flex; align-items: center; gap: 28px; }
-#cdx .hd-title { font-family: var(--display); font-size: 2.3rem; color: #fff; letter-spacing: 3px; line-height: 1; cursor: pointer; transition: color .2s; display: flex; align-items: center; gap: 10px; }
-#cdx .hd-title:not(.on) { color: #555; }
-#cdx .hd-title:not(.on):hover { color: #999; }
-#cdx .hd-title i { font-style: normal; font-family: var(--mono); font-size: .85rem; letter-spacing: 0; color: #111; background: var(--amber); border-radius: 3px; padding: 2px 7px; }
-#cdx .hd-title:not(.on) i { background: #6a5410; color: #ddd; }
-#cdx .hd-deco { font-family: var(--mono); font-size: .85rem; color: var(--amber); opacity: .75; letter-spacing: 1px; display: flex; gap: 14px; }
-#cdx .hd-deco b { color: #fff; font-weight: 400; opacity: .8; }
-#cdx .hd-sp { flex: 1; }
-#cdx .hint-k { font-family: var(--mono); font-size: .8rem; color: #666; display: flex; gap: 8px; align-items: center; }
-#cdx .kbd { font-family: var(--mono); font-size: .8rem; color: #aaa; border: 1px solid #555; border-bottom-width: 2px; border-radius: 3px; padding: 1px 7px; }
-#cdx .close-btn { cursor: pointer; font-size: 1.7rem; color: #888; transition: color .2s; line-height: 1; padding: 4px; }
-#cdx .close-btn:hover { color: #fff; }
-
-#cdx .lab .chip { margin-left: 12px; vertical-align: 2px; font-size: .7rem; padding: 2px 7px; letter-spacing: .8px; }
-#cdx .chip { font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; padding: 4px 9px; border: 1px solid rgba(255,255,255,0.12); color: #999; border-radius: 2px; cursor: pointer; text-transform: uppercase; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
-#cdx .chip:hover { border-color: rgba(235,163,8,0.6); color: #ddd; }
-#cdx .chip.on { background: rgba(235,163,8,0.15); border-color: var(--amber); color: var(--amber); }
-#cdx .chip i { font-style: normal; color: #fff; opacity: .55; }
-
-#cdx .bd { display: grid; grid-template-columns: 400px 1fr; min-height: 0; }
-#cdx .rail { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: rgba(0,0,0,0.25); }
-#cdx .list { overflow-y: auto; flex: 1; padding: 8px 0 20px; }
-#cdx .list::-webkit-scrollbar, #cdx .pane::-webkit-scrollbar { width: 6px; }
-#cdx .list::-webkit-scrollbar-thumb, #cdx .pane::-webkit-scrollbar-thumb { background: rgba(235,163,8,0.35); border-radius: 3px; }
-#cdx .list::-webkit-scrollbar-track, #cdx .pane::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
-#cdx .grp { font-family: var(--mono); font-size: .75rem; color: var(--amber); opacity: .75; letter-spacing: 3px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; padding: 14px 18px 6px; }
-#cdx .grp::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(235,163,8,0.25), transparent); }
-
-/* Preset cards in the rail: a Mod Manager list row with the six levels drawn as bars. */
-#cdx .pc { position: relative; display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 10px 16px 10px 15px; border-left: 3px solid transparent; cursor: pointer; transition: background .15s; }
-#cdx .pc:hover { background: linear-gradient(90deg, rgba(235,163,8,0.07), transparent); }
-#cdx .pc.sel { border-left-color: var(--amber); background: linear-gradient(90deg, rgba(235,163,8,0.16), transparent 90%); }
-#cdx.rail-in .pc, #cdx.rail-in .mod { animation: cdx-rin .35s both; }
-@keyframes cdx-rin { from { opacity: 0; transform: translateX(-10px); } }
-#cdx .bars { width: 52px; height: 40px; display: flex; align-items: flex-end; gap: 3px; padding: 5px 5px 4px; border: 1px solid rgba(255,255,255,0.14); border-radius: 3px; background: rgba(0,0,0,0.35); }
-#cdx .bars span { flex: 1; border-radius: 1px; }
-#cdx .bars .l1 { height: 25%; background: var(--teal); }
-#cdx .bars .l2 { height: 50%; background: #8a8a8a; }
-#cdx .bars .l3 { height: 75%; background: var(--amber); }
-#cdx .bars .l4 { height: 100%; background: var(--red); }
-#cdx .pname { font-size: 1.02rem; font-weight: 700; color: #ddd; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#cdx .pc.sel .pname { color: #fff; }
-#cdx .psub { font-size: .8rem; color: #7d7d7d; line-height: 1.4; margin-top: 2px; }
-#cdx .psub.clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#cdx .pmeta { font-family: var(--mono); font-size: .72rem; color: #6f6f6f; letter-spacing: .5px; margin-top: 3px; }
-#cdx .pip { font-family: var(--mono); font-size: .7rem; line-height: 1; padding: 3px 5px; border-radius: 2px; letter-spacing: .5px; white-space: nowrap; }
-#cdx .pip.bi { color: #aaa; border: 1px solid #666; }
-#cdx .pip.chg { color: var(--amber); border: 1px solid rgba(235,163,8,0.45); }
-#cdx .pdel { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 2px; color: #777; font-size: .95rem; opacity: 0; transition: opacity .15s, color .15s, background .15s; }
-#cdx .pc:hover .pdel { opacity: 1; }
-#cdx .pdel:hover { color: #ff6b6b; background: rgba(200,50,50,0.15); }
-#cdx .pacts { display: flex; align-items: center; gap: 4px; }
-#cdx .pcopy { font-family: var(--mono); font-size: .72rem; letter-spacing: 1px; color: #999; padding: 4px 8px; border: 1px solid rgba(255,255,255,0.12); border-radius: 2px; white-space: nowrap; opacity: 0; transition: opacity .15s, color .15s, border-color .15s; }
-#cdx .pc:hover .pcopy { opacity: 1; }
-#cdx .pcopy:hover { color: var(--amber); border-color: var(--amber); }
-#cdx .paste .save-row { align-items: flex-start; }
-#cdx textarea.txt { resize: none; font: 400 .8rem var(--mono); line-height: 1.4; word-break: break-all; }
-#cdx .rail-empty { padding: 6px 18px 10px 21px; font-size: .86rem; color: #666; line-height: 1.5; }
-#cdx .save { padding: 4px 18px 18px; border-top: 1px solid var(--line); }
-#cdx .save-row { display: flex; gap: 8px; margin-top: 4px; }
-#cdx .save-row .txt { flex: 1; }
-#cdx .save-note { font-size: .8rem; color: #777; line-height: 1.45; margin-top: 8px; }
-#cdx .save-note.warn { color: var(--red); opacity: .9; }
-#cdx .save-note.note { color: var(--teal); }
-
-/* Mod rows in the Other mods rail. */
-#cdx .mod { position: relative; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 8px 16px 8px 15px; border-left: 3px solid transparent; cursor: pointer; transition: background .15s; }
-#cdx .mod:hover { background: linear-gradient(90deg, rgba(235,163,8,0.07), transparent); }
-#cdx .mod.sel { border-left-color: var(--amber); background: linear-gradient(90deg, rgba(235,163,8,0.16), transparent 90%); }
-#cdx .mono { width: 40px; height: 40px; display: grid; place-items: center; font-family: var(--display); font-size: 1.05rem; letter-spacing: 1px; color: #fff; border: 1px solid rgba(255,255,255,0.14); border-radius: 3px; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
-#cdx .mname { font-size: 1.02rem; font-weight: 700; color: #ddd; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#cdx .mod.sel .mname { color: #fff; }
-#cdx .msub { font-family: var(--mono); font-size: .75rem; color: #6f6f6f; letter-spacing: .5px; margin-top: 2px; white-space: nowrap; }
-
-#cdx .pane { overflow-y: auto; min-height: 0; position: relative; }
-#cdx.pane-in .pane > * { animation: cdx-pin .3s both; }
-@keyframes cdx-pin { from { opacity: 0; transform: translateY(6px); } }
-#cdx .sets { padding: 6px 40px 40px; }
-#cdx .notice { margin: 22px 40px 0; padding: 14px 18px; border: 1px dashed rgba(255,255,255,0.15); color: #999; font-size: .95rem; line-height: 1.6; display: flex; gap: 14px; align-items: flex-start; }
-#cdx .notice b { color: #ddd; font-weight: 700; }
-#cdx .notice .ico { font-family: var(--mono); color: var(--amber); font-size: 1.1rem; }
-#cdx .empty { padding: 70px 40px; text-align: center; color: #777; }
-#cdx .empty .big { font-family: var(--display); font-size: 2rem; color: #555; letter-spacing: 3px; margin-bottom: 10px; }
-
-/* A section per difficulty setting: its title, the game's four levels, the game's line for the level. */
-#cdx .sec { margin-top: 26px; scroll-margin-top: 14px; }
-#cdx .sec.flash { animation: cdx-flash 1.1s ease-out; }
-@keyframes cdx-flash { from { background: rgba(143,199,191,0.14); } to { background: transparent; } }
-#cdx .sec-hd { display: flex; align-items: center; gap: 16px; }
-#cdx .sec-t { flex: 1; font-family: var(--mono); font-size: .78rem; color: var(--amber); opacity: .75; letter-spacing: 3px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
-#cdx .sec-t::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(235,163,8,0.25), transparent); }
-#cdx .sec-sub { display: flex; align-items: baseline; gap: 14px; margin: 6px 0 2px; padding-left: 18px; font-size: .86rem; color: var(--teal); }
-#cdx .sec-sub .tuned { color: var(--amber); font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; }
-#cdx .sec-sub .link { cursor: pointer; color: #888; font-family: var(--mono); font-size: .78rem; letter-spacing: 1px; }
-#cdx .sec-sub .link:hover { color: var(--amber); }
-#cdx .sec-sub .restart { color: #b9a77a; font-size: .82rem; }
-#cdx .seg { display: flex; flex-wrap: wrap; max-width: 100%; border: 1px solid #444; border-radius: 3px; overflow: hidden; }
-#cdx .seg span { flex: 1 0 auto; text-align: center; font-family: var(--mono); font-size: .85rem; padding: 5px 12px; color: #888; cursor: pointer; white-space: nowrap; box-shadow: 0 -1px 0 #333; transition: background .15s, color .15s; }
-#cdx .seg span + span { border-left: 1px solid #333; }
-#cdx .seg span:hover { color: #ddd; background: rgba(255,255,255,0.04); }
-#cdx .seg span.on { background: rgba(235,163,8,0.18); color: var(--amber); }
-#cdx .seg span.off, #cdx .seg span.off:hover { color: #444; background: none; cursor: default; }
-#cdx .seg.lv span { font-family: var(--body); font-size: .86rem; padding: 5px 14px; }
-
-#cdx .row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 42%) 34px; gap: 22px; align-items: center; padding: 14px 10px 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.035); transition: background .15s; }
-#cdx .row:hover { background: rgba(255,255,255,0.025); }
-#cdx .row.chg::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: var(--amber); box-shadow: 0 0 8px rgba(235,163,8,0.6); }
-#cdx .lab { font-size: 1.05rem; font-weight: 700; color: #ddd; letter-spacing: .5px; }
-#cdx .hint { font-size: .86rem; color: rgba(200,200,200,0.6); letter-spacing: .3px; margin-top: 3px; line-height: 1.45; white-space: pre-line; }
-#cdx .hint.say { color: #c8c2b4; font-size: .92rem; }
-#cdx .hint.note { color: var(--teal); }
-#cdx .hint.warn { color: var(--red); opacity: .9; }
-#cdx .hint.dim { color: #777; }
-#cdx .ctl { min-width: 0; display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
-#cdx .reset { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 2px; color: var(--amber); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .15s, background .15s; font-size: 1.15rem; }
-#cdx .row.chg .reset { opacity: .8; pointer-events: auto; }
-#cdx .reset:hover { background: rgba(235,163,8,0.15); opacity: 1; }
-#cdx .num { width: 104px; background: #000; border: 1px solid #444; border-radius: 3px; color: var(--amber); font: 700 .98rem var(--mono); text-align: right; padding: 6px 9px; outline: none; }
-#cdx .row:not(.chg) .num { color: #ccc; }
-#cdx .num:focus, #cdx .txt:focus { border-color: var(--amber); box-shadow: 0 0 10px rgba(235,163,8,0.2); }
-#cdx .num::selection, #cdx .txt::selection { background: var(--amber); color: #000; }
-#cdx .num.bad { border-color: var(--red); color: var(--red); }
-#cdx .txt { width: 100%; background: #000; border: 1px solid #444; border-radius: 3px; color: #eee; font: 700 .95rem var(--body); padding: 7px 10px; outline: none; }
-#cdx .txt::placeholder { color: #666; font-weight: 400; }
-#cdx .key-btn { font-family: var(--mono); cursor: pointer; padding: 7px 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #ccc; font-size: .85rem; letter-spacing: 1px; transition: all .15s; border-radius: 2px; white-space: nowrap; }
-#cdx .key-btn:hover { background: rgba(235,163,8,0.15); border-color: var(--amber); color: var(--amber); }
-#cdx .key-btn.primary { background: rgba(235,163,8,0.18); border-color: var(--amber); color: var(--amber); }
-#cdx .key-btn.primary:hover { background: rgba(235,163,8,0.32); color: #fff; }
-#cdx .key-btn.dim { opacity: .4; pointer-events: none; }
-
-/* The slider: the Mod Manager's, with the game's four levels marked on the track. */
-#cdx .slider { position: relative; flex: 1; height: 44px; display: flex; align-items: center; }
-#cdx .slider input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0; border-radius: 4px; cursor: pointer; outline: none; position: relative; z-index: 2; background: transparent; }
-#cdx .slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,0.6); transition: transform .1s; }
-#cdx .slider input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
-#cdx .slider input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,0.6); }
-#cdx .track { position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: #444; overflow: hidden; z-index: 0; }
-#cdx .track .fill { position: absolute; top: 0; bottom: 0; background: var(--amber); }
-#cdx .row:not(.chg) .track .fill { background: #9a8a5c; }
-#cdx .track .hot { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(255,90,90,0.55) 0 4px, rgba(255,90,90,0.15) 4px 8px); }
-#cdx .notch { position: absolute; top: 50%; z-index: 1; width: 2px; height: 16px; margin: -8px 0 0 -1px; background: #777; pointer-events: none; }
-#cdx .notch::after { content: attr(data-cur); position: absolute; top: 19px; left: 50%; transform: translateX(-50%); padding: 0 4px; font-size: .72rem; color: #888; white-space: nowrap; letter-spacing: .3px; opacity: 0; transition: opacity .15s; pointer-events: none; }
-#cdx .notch.lo::after { left: -4px; transform: none; }
-#cdx .notch.hi::after { left: auto; right: -4px; transform: none; }
-#cdx .notch.cur { background: var(--amber); box-shadow: 0 0 6px rgba(235,163,8,0.7); }
-#cdx .notch.cur::after { opacity: 1; color: var(--amber); }
-#cdx .notch.near { background: #fff; }
-#cdx .notch.near::after { content: attr(data-l); opacity: 1; color: #fff; background: #161616; }
-#cdx .ends { position: absolute; left: 0; right: 0; top: -2px; display: flex; justify-content: space-between; font-size: .7rem; color: #666; letter-spacing: 1px; pointer-events: none; }
-
-#cdx .ft { display: flex; align-items: center; gap: 16px; padding: 0 24px 0 26px; background: rgba(0,0,0,0.35); border-top: 1px solid rgba(255,255,255,0.06); }
-#cdx .status-dot { flex-shrink: 0; width: 7px; height: 7px; background: var(--teal); border-radius: 50%; box-shadow: 0 0 5px var(--teal); }
-#cdx .status-dot.warn { background: var(--amber); box-shadow: 0 0 5px var(--amber); }
-#cdx .ft-t { flex: 1; min-width: 0; font-family: var(--mono); font-size: .85rem; color: #999; letter-spacing: .5px; display: flex; gap: 18px; align-items: center; }
-#cdx .ft-t b { color: #fff; font-weight: 400; }
-#cdx .ft-t em { color: var(--amber); font-style: normal; }
-#cdx .ft-acts { display: flex; gap: 10px; }
-#cdx .ft .key-btn { padding: 6px 14px; font-size: .82rem; }
-
-#cdx .toast { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: 1100px; background: #0d1716; border: 1px solid var(--teal); color: #cfe; padding: 9px 10px 9px 18px; font-size: .95rem; z-index: 40; box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
-#cdx .toast.new { animation: cdx-pin .25s both; }
-#cdx .toast .key-btn { padding: 4px 12px; font-size: .8rem; border-color: var(--teal); color: var(--teal); }
+#cdx{z-index:60;text-shadow:none;letter-spacing:normal}
+#cdx.in-mm{position:relative}
+.cdx-win{width:min(1400px,96vw);height:min(860px,92vh)}
+.in-mm .cdx-win{width:100%;height:628px}
+#cdx .cdx-win button{font-family:inherit}
+.cdx-win .ex-tabs{flex:none;gap:4px}
+.cdx-win .ex-tab{flex:none;padding:0 14px}
+.cdx-win .ex-find{width:200px;margin:0}
+.cdx-win .ex-find svg{width:16px;height:16px;flex:none;color:#a9a196}
+.cdx-win .ex-side{width:300px}
+.cdx-win .ex-cols{min-height:0}
+.cdx-presets{display:block}
+.cdx-h{margin:10px 0 6px}
+.cdx-h:first-child{margin-top:0}
+.cdx-h em{margin-left:auto}
+.cdx-empty{padding:4px 2px 8px}
+.cdx-preset,.cdx-mod{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;padding:8px}
+.cdx-ptext{flex:1;min-width:0}
+.cdx-pname{font-weight:700;overflow-wrap:anywhere}
+.cdx-psub{color:#a9a196;font-size:12px;line-height:1.35}
+.cdx-pacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cdx-pacts:empty{display:none}
+.cdx-pacts .ex-btn{height:24px;padding:0 8px;border-radius:7px;font-size:12px}
+.cdx-bars{display:flex;align-items:flex-end;gap:2px;flex:none;width:34px;height:24px;margin-top:2px}
+.cdx-bars i{flex:1;border-radius:1px}
+.cdx-bars .cdx-l1{height:7px;background:#74d162}
+.cdx-bars .cdx-l2{height:12px;background:#a9a196}
+.cdx-bars .cdx-l3{height:18px;background:#ffb02e}
+.cdx-bars .cdx-l4{height:24px;background:#ff6b57}
+.cdx-c1{color:#74d162}.cdx-c2{color:#a9a196}.cdx-c3{color:#ffb02e}.cdx-c4{color:#ff8a78}
+.cdx-mod{align-items:center}
+.cdx-badge{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:8px;font-weight:700}
+.cdx-save{display:flex;flex-direction:column;flex:none;gap:6px;margin-right:8px;padding-top:8px;border-top:1px solid #ffffff1c}
+.cdx-save .cdx-h{margin:0}
+.cdx-save-row{display:flex;gap:6px}
+.cdx-save-row .ex-in{flex:1;height:32px}
+.cdx-save-row textarea.ex-in{padding:6px 8px;resize:none;line-height:18px;overflow:hidden}
+.cdx-save-row .ex-btn{height:32px}
+.cdx-save-row .ex-btn.on:hover{background:#ffd968}
+.cdx-note{margin-top:2px;color:#a9a196;font-size:12px;line-height:1.35}
+.cdx-note.note{color:#ffc933}
+.cdx-note.warn,.cdx-said.warn{color:#ff8a78}
+.cdx-main{container-type:inline-size}
+.cdx-strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;flex:none;margin-right:8px}
+.cdx-type{display:block;min-width:0;padding:5px 7px;border:2px solid transparent;border-radius:9px;background:#211b16;color:#f4efe6;font:inherit;text-align:left;cursor:pointer}
+.cdx-type:hover{background:#352d25}
+.cdx-type.on{border-color:#ffc933}
+.cdx-ttop{position:relative;display:flex;align-items:center;gap:6px;min-height:26px}
+.cdx-type img{width:26px;height:26px;flex:none;object-fit:contain}
+.cdx-tname{display:block;overflow-wrap:anywhere;font-size:12px;font-weight:700;line-height:1.2}
+.cdx-tlevel{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:1.25}
+.cdx-type b{position:absolute;left:-3px;top:-2px;min-width:16px;padding:0 4px;border-radius:8px;background:#ffc933;color:#17110a;font-size:11px;line-height:16px;text-align:center}
+.cdx-type b:empty{display:none}
+@container (max-width:1010px){.cdx-strip{gap:5px}.cdx-type{padding:5px 4px}.cdx-ttop{gap:4px}.cdx-type img{width:22px;height:22px}}
+.cdx-pane{position:relative;padding-bottom:12px}
+.cdx-intro{margin:0 0 8px;color:#a9a196;font-size:12px;line-height:1.4}
+.cdx-cols{display:flex;align-items:flex-start;gap:10px}
+.cdx-col{flex:1 1 0;min-width:0}
+.cdx-card{margin-bottom:10px;padding:10px 12px}
+.cdx-chead{display:flex;align-items:center;gap:6px 8px;margin-bottom:6px}
+.cdx-chead img{width:32px;height:32px;object-fit:contain}
+.cdx-cname{font-size:15px;margin-right:auto}
+.cdx-fixed{color:#a9a196}
+.cdx-chead .ex-btn{height:26px}
+.cdx-seg{display:inline-flex;flex-wrap:wrap;gap:2px;max-width:100%;padding:2px;border-radius:9px;background:#0f0c0a}
+.cdx-seg .ex-btn{height:auto;min-height:26px;background:transparent;color:#d9cfc0;font-weight:400;white-space:normal}
+.cdx-seg .ex-btn:hover{background:#40372d}
+.cdx-seg .ex-btn.on{background:#ffc933;color:#17110a;font-weight:700}
+.cdx-levels{display:flex;flex-wrap:nowrap;margin-bottom:6px}
+.cdx-levels .ex-btn{flex:1 1 0;min-width:0;padding:2px 4px}
+.cdx-card>.ex-soft{white-space:pre-line}
+.cdx-row,.cdx-preset{content-visibility:auto;contain-intrinsic-height:auto 90px}
+.cdx-row{margin-top:8px;padding:8px 10px;border-left:3px solid transparent;border-radius:8px;background:#1b1612;contain:content}
+.cdx-row.chg{border-left-color:#ffc933}
+.cdx-top{display:flex;align-items:center;gap:8px;min-height:30px}
+.cdx-label{flex:1;min-width:0}
+.cdx-num{width:76px;text-align:center;font-weight:700;user-select:text}
+.cdx-num.bad{border-color:#ff6b57;color:#ff8a78}
+.cdx-row.chg .cdx-num:not(.bad){color:#ffc933}
+.cdx-reset{padding:0;width:28px;visibility:hidden}
+.cdx-row.chg .cdx-reset{visibility:visible}
+.cdx-line{display:flex;align-items:flex-start;gap:10px}
+.cdx-line>.ex-soft{line-height:22px}
+.cdx-slider{position:relative;flex:1;min-width:0;height:38px}
+.cdx-track{position:absolute;left:0;right:0;top:8px;height:6px;overflow:hidden;border-radius:3px;background:#40372d}
+.cdx-fill,.cdx-hot{position:absolute;top:0;bottom:0}
+.cdx-fill{left:0;background:#a98a4c}
+.cdx-row.chg .cdx-fill{background:#ffc933}
+.cdx-hot{left:0;right:0;background:#ff6b5799}
+.cdx-range{position:absolute;left:0;top:0;width:100%;height:22px;margin:0;background:transparent;cursor:pointer;appearance:none;-webkit-appearance:none;outline:none}
+.cdx-range::-webkit-slider-runnable-track{height:22px;background:transparent}
+.cdx-range::-webkit-slider-thumb{width:20px;height:20px;margin-top:1px;border:3px solid #1b1612;border-radius:10px;background:#f4efe6;appearance:none;-webkit-appearance:none}
+.cdx-row.chg .cdx-range::-webkit-slider-thumb{background:#ffc933}
+.cdx-range:focus-visible::-webkit-slider-thumb{border-color:#f4efe6}
+.cdx-notch{position:absolute;top:4px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:#a9a196}
+.cdx-notch.cur{background:#f4efe6}
+.cdx-notch i,.cdx-notch b{position:absolute;left:50%;top:17px;transform:translateX(-50%);font-size:11px;font-style:normal;font-weight:400;line-height:16px;white-space:nowrap;color:#a9a196}
+.cdx-notch b{display:none;z-index:1;padding:0 6px;border-radius:5px;background:#40372d;color:#f4efe6}
+.cdx-notch.near b{display:block}
+.cdx-notch.near{z-index:1}
+.cdx-notch.lo i,.cdx-notch.lo b{left:0;transform:none}
+.cdx-notch.hi i,.cdx-notch.hi b{left:auto;right:0;transform:none}
+.cdx-marks{pointer-events:none}
+.cdx-said{color:#d9cfc0;font-size:12px;line-height:1.35}
+.cdx-row>.cdx-seg{margin:4px 0}
+.cdx-quiet{color:#a9a196;font-size:12px}
+.cdx-foot{min-height:46px}
+.cdx-foot .ex-go{height:32px}
+@container (max-width:900px){.cdx-strip{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@container (max-width:760px){.cdx-cols{display:block}}
 `;
 
-  // In the tab the panel sits inside the Mod Manager's window, whose own rules (on #slmm) reach the panel's classes,
-  // so each panel rule is made stronger than theirs, and TAB_STYLE undoes what still gets through.
-  const TAB_STYLE = `
-#slmm #cdx.in-mm { position: relative; inset: auto; z-index: auto; display: block; background: none; }
-#slmm #cdx.in-mm .win { width: 100%; height: 628px; box-shadow: none; animation: none; }
-#slmm #cdx.in-mm .bd { grid-template-columns: 320px 1fr; }
-#slmm #cdx.in-mm .slider { gap: 0; }
-#slmm #cdx.in-mm .lab { display: block; }
-#slmm #cdx.in-mm:not(.pane-in) .pane > *, #slmm #cdx.in-mm:not(.rail-in) .mod { animation: none; }
-`;
+  const SLIDERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>';
+  const GLASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>';
+
+  // Every line the panel builds in once. A game switched to another language gets a new panel.
+  const wordsNow = () => ['open', 'done', 'tabMods', 'save'].map(word).join('|');
+
+  function buildWindow() {
+    const box = (cls, ...nodes) => add(el('div', cls), ...nodes);
+    const logo = el('div', 'ex-logo');
+    const glass = el('span');
+
+    logo.innerHTML = SLIDERS;
+    glass.innerHTML = GLASS;
+    glass.style.display = 'flex';
+
+    ui.sub = el('div', 'ex-sub');
+    ui.nDiff = el('b');
+    ui.nMods = el('b');
+    ui.tabDiff = add(button('ex-tab', 'tab', word('tabDiff')), ui.nDiff);
+    ui.tabMods = add(button('ex-tab', 'tab', word('tabMods')), ui.nMods);
+    ui.tabDiff.dataset.tab = 'diff';
+    ui.tabMods.dataset.tab = 'mods';
+    ui.tabs = box('ex-tabs', ui.tabDiff, ui.tabMods);
+    ui.find = el('input');
+    ui.find.dataset.act = 'find';
+    ui.find.placeholder = word('search');
+    ui.only = button('ex-chip', 'only', word('onlyChanged'));
+
+    const head = box('ex-head');
+
+    if (!isWorld) add(head, logo, box('', el('div', 'ex-title', word('open')), ui.sub));
+
+    add(head, ui.tabs, el('div', 'ex-gap'), box('ex-find', glass, ui.find), ui.only);
+
+    if (!isWorld) add(head, button('ex-x', 'close', '\u2715'));
+
+    // The presets, with the boxes to save one and to paste one's code under them.
+    ui.yours = el('div');
+    ui.yoursEmpty = el('div', 'ex-soft cdx-empty', word('yoursEmpty'));
+    ui.gameHead = heading(word('grpGame'));
+    ui.games = el('div');
+    ui.builtIn = el('div');
+    ui.presets = box('ex-scroll cdx-presets', heading(word('grpYours')), ui.yoursEmpty, ui.yours, ui.gameHead, ui.games, heading(word('grpMod')), ui.builtIn);
+    ui.saveName = el('input', 'ex-in');
+    ui.saveName.dataset.act = 'save-name';
+    ui.saveName.maxLength = 40;
+    ui.saveName.placeholder = word('namePlaceholder');
+    ui.save = button('ex-btn on', 'save', word('save'));
+    ui.saveNote = el('div');
+    ui.pasteText = el('textarea', 'ex-in');
+    ui.pasteText.dataset.act = 'paste-text';
+    ui.pasteText.rows = 2;
+    ui.pasteText.spellcheck = false;
+    ui.pasteText.placeholder = word('pastePlaceholder');
+    ui.pasteNote = el('div');
+    ui.paste = box('cdx-save', heading(word('pasteCode')), box('cdx-save-row', ui.pasteText, button('ex-btn', 'paste-add', word('add'))), ui.pasteNote);
+    ui.sideDiff = box('ex-side', ui.presets, box('cdx-save', heading(word('grpSave')), box('cdx-save-row', ui.saveName, ui.save), ui.saveNote), ui.paste);
+    ui.modList = el('div');
+    ui.sideMods = box('ex-side', box('ex-scroll', ui.modList));
+
+    ui.strip = el('div', 'cdx-strip');
+    ui.intro = el('div', 'cdx-intro');
+    ui.levelsNote = el('div', 'cdx-intro');
+    ui.diffCols = [el('div', 'cdx-col'), el('div', 'cdx-col')];
+    ui.diffEmpty = el('div', 'ex-note');
+    ui.pane = box('ex-scroll cdx-pane', ui.intro, box('cdx-cols', ...ui.diffCols), ui.diffEmpty);
+
+    if (isWorld) ui.pane.insertBefore(ui.levelsNote, ui.intro.nextSibling);
+
+    ui.diff = box('ex-main cdx-main', ui.strip, ui.pane);
+
+    ui.otherHint = el('div', 'cdx-intro', word('otherHint'));
+    ui.modCols = [el('div', 'cdx-col'), el('div', 'cdx-col')];
+    ui.modsEmpty = el('div', 'ex-note');
+    ui.modPane = box('ex-scroll cdx-pane', ui.otherHint, box('cdx-cols', ...ui.modCols), ui.modsEmpty);
+    ui.mods = box('ex-main cdx-main', ui.modPane);
+    ui.more = L.grow(ui.modPane, () => {
+      if (!ui.moreRules || view.tab !== 'mods') return;
+
+      view.ruleRows += RULE_ROWS;
+      drawRules();
+      ui.more.again();
+    });
+
+    ui.say = el('div');
+    ui.undo = button('ex-btn', 'undo', word('undo'));
+    ui.resetAll = button('ex-btn', 'reset-all', word('resetAll'));
+
+    const foot = box('ex-foot cdx-foot', ui.say, ui.undo, ui.resetAll);
+
+    if (!isWorld) add(foot, button('ex-go', 'close', word('done')));
+
+    ui.win = box('ex-win cdx-win', head, box('ex-cols', ui.sideDiff, ui.diff, ui.sideMods, ui.mods), foot);
+    ui.root = add(el('div', isWorld ? 'ex-ui in-mm' : 'ex-ui ex-mask'), ui.win);
+    ui.root.id = 'cdx';
+  }
+
+  // The UI size the player set in Mod Manager. In the tab the Mods screen is sized as a whole.
+  function followUiSize() {
+    if (isWorld) return;
+
+    const top = window.top || window;
+    const root = ui.root;
+    const win = ui.win;
+
+    (top.ExiledToolkitReady = top.ExiledToolkitReady || []).push(etk => { if (etk.size) etk.size(root, { mod: 'Customizable Difficulty', fit: win }); });
+  }
 
   function build() {
     const styleId = isWorld ? 'cdx-tab-style' : 'cdx-style';
+    const words = wordsNow();
+
+    if (ui && ui.words === words) return;
+
+    L.dress(doc);
 
     if (!doc.getElementById(styleId)) {
       const style = doc.createElement('style');
       style.id = styleId;
-      style.textContent = isWorld ? PANEL_STYLE.replace(/#cdx/g, '#slmm #cdx') + TAB_STYLE : SCREEN_STYLE + PANEL_STYLE;
+      style.textContent = isWorld ? PANEL_STYLE : SCREEN_STYLE + PANEL_STYLE;
       doc.head.appendChild(style);
     }
 
-    // The tab is built once: the Mod Manager holds on to it between redraws.
-    if (isWorld && ui) return;
+    const old = ui;
+    const place = old ? old.root.parentNode : null;
 
-    if (ui) {
-      ui.root.remove();
-      ui.open.remove();
+    if (old) {
+      old.root.remove();
+      old.more.stop();
+
+      if (old.open) old.open.remove();
     }
 
-    ui = {};
+    ui = { words };
 
     if (!isWorld) {
-      ui.open = doc.createElement('div');
-      ui.open.className = 'cdx-open';
-      ui.open.innerHTML = '<span class="gear">&#x2699;</span><span class="t"></span><span class="n"></span>';
+      ui.open = el('div', 'cdx-open');
+      ui.open.innerHTML = SLIDERS + '<span class="t"></span><span class="n"></span>';
       ui.open.addEventListener('click', () => { view.open = true; render(); refreshScreen(); });
     }
 
-    ui.root = doc.createElement('div');
-    ui.root.id = 'cdx';
-
-    if (isWorld) ui.root.className = 'in-mm';
+    buildWindow();
 
     ui.root.addEventListener('click', e => {
       if (e.target === ui.root && !isWorld) {
@@ -1679,11 +2067,15 @@
 
     ui.root.addEventListener('focusin', syncLater);
     ui.root.addEventListener('focusout', syncLater);
+    ui.root.addEventListener('focusout', onLeave);
 
     if (!isWorld) {
       doc.body.appendChild(ui.root);
+      followUiSize();
       return;
     }
+
+    if (place) place.appendChild(ui.root);
 
     // The Mod Manager places the tab when it is shown. Keys reach the tab only while it is on the screen.
     ui.root.addEventListener('keydown', onKey);

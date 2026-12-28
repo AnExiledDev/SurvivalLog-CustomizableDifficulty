@@ -21,8 +21,9 @@ internal sealed class PageScript
         _engine.Execute("buildScreen(" + screenSpec + ");");
         // The install call names the screen's frame w and hands over the words ahead of the data.
         _engine.Execute("var w = window;" + PanelTexts.ScreenWords.Script(isChinese));
-        // The plugin sends the Toolkit's text.js in front of page.js.
+        // The plugin sends the Toolkit's text.js and look.js in front of page.js.
         _engine.Execute(Resource("ExiledToolkit.text.js"));
+        _engine.Execute(Resource("ExiledToolkit.look.js"));
         _engine.Execute(Resource("CustomizableDifficulty.page.js"));
         _engine.Execute("window.__slcdiff.init(" + data + ");");
     }
@@ -37,6 +38,7 @@ internal sealed class PageScript
         _engine.Execute("window.__slcdWorld = true;");
         _engine.Execute(PanelTexts.TabWords.Script(false));
         _engine.Execute(Resource("ExiledToolkit.text.js"));
+        _engine.Execute(Resource("ExiledToolkit.look.js"));
         _engine.Execute(Resource("CustomizableDifficulty.page.js"));
         _engine.Execute("window.__slcdtab.init(" + data + ");");
         _engine.Execute("var tabHost = new FakeElement('div'); window.__modmanagerTabs[0].show(tabHost, null);");
@@ -52,7 +54,7 @@ internal sealed class PageScript
     }
 
     /// <summary>What the Difficulty tab drew.</summary>
-    public string TabHtml() => Text("tabHost.children[0].innerHTML");
+    public string TabHtml() => Text("htmlOf(tabHost)");
 
     public void Run(string statements) => _engine.Execute(statements);
 

@@ -112,7 +112,7 @@ public class PanelTextsTests
     [Fact]
     public void Each_language_sends_its_own_words()
     {
-        Assert.Equal("DIFFICULTY", PageScript.On(Standard).Text("window.__slcdWords.tabDiff"));
+        Assert.Equal("Difficulty", PageScript.On(Standard).Text("window.__slcdWords.tabDiff"));
         Assert.Equal("难度", PageScript.On(Standard, isChinese: true).Text("window.__slcdWords.tabDiff"));
     }
 

@@ -89,8 +89,8 @@ internal sealed class DifficultyPage
         _log("the difficulty screen script failed: " + what);
     }
 
-    // The Toolkit's text.js goes first, so the panel's counts can pick their line (window.ExiledText).
-    private string Script() => _script ??= Resource(typeof(WebPage).Assembly, WebPage.Text) + "\n;" + Resource(typeof(DifficultyPage).Assembly, ScriptResource);
+    // The Toolkit's text.js and look.js go first: the panel picks its count lines with the one and is drawn with the other.
+    private string Script() => _script ??= Resource(typeof(WebPage).Assembly, WebPage.Text) + "\n;" + Resource(typeof(WebPage).Assembly, WebPage.Look) + "\n;" + Resource(typeof(DifficultyPage).Assembly, ScriptResource);
 
     private static string Resource(System.Reflection.Assembly assembly, string name)
     {

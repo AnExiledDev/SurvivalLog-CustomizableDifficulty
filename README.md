@@ -10,6 +10,7 @@ Set every number behind Survival Log's difficulty settings yourself, far past th
 - **Change difficulty while you play.** With Mod Manager installed, open its Mods screen, go to this mod's page and open the Difficulty tab. It has the same panel, and changes take effect right away. See [Changing difficulty while you play](#changing-difficulty-while-you-play).
 - **Pure endless gets the difficulty screen too.** The game starts a new pure endless world without one. With the mod, you get the same difficulty screen as a new story game, Fine-tune included. See [Endless mode](#endless-mode).
 - **Endless mode settings.** Stop map areas from falling, slow down or speed up how waves grow, turn crises off and more. They all start at the normal game values. See [Endless mode](#endless-mode).
+- **Find a value fast.** Type in the panel's search box, or click a setting in the row at the top to go to it. That row also shows each setting's level and how many of its values you changed.
 - **The panel remembers.** Leave the new-game screen and come back, and your levels and values are still there until you close the game.
 - **Extra major horde waves** can be turned on or off on their own, without changing Zombie Horde Intensity.
 - **Other mods' settings for each world.** The panel's Other mods tab lists settings from other mods that a world can have its own value for. Leave one on Global and the world uses that mod's normal setting.
@@ -81,7 +82,7 @@ You can also change one value at a time for the current world in this mod's sett
 
 In the Fine-tune panel, Esc closes the panel and Enter saves the preset name you typed. In the Paste code box, Enter starts a new line.
 
-The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Settings
 
@@ -101,9 +102,9 @@ Delete `CustomizableDifficulty.dll` from `BepInEx\plugins`. Every save still loa
 
 ## Requirements
 
-- Survival Log 1.2.24806.
+- Survival Log 1.2.25264.
 - BepInEx for Survival Log.
-- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.39.0 or newer. The mod won't load without it.
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.51.0 or newer. The mod won't load without it.
 - Optional: Mod Manager, for the Difficulty tab and for changing settings in game. Everything else works without it.
 
 ## Install

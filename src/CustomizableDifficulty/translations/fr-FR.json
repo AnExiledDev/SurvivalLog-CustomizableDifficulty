@@ -275,45 +275,15 @@
       "zh": "这个代码太长，不是预设代码。",
       "text": "Ce code est trop long pour être un code de préréglage."
     },
-    "CustomizableDifficulty.PanelTexts.Lines.tabDiff": {
-      "en": "DIFFICULTY",
-      "zh": "难度",
-      "text": "DIFFICULTÉ"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.tabMods": {
-      "en": "OTHER MODS",
-      "zh": "其他模组",
-      "text": "AUTRES MODS"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.deco": {
-      "en": "// FINE-TUNE",
-      "zh": "// 微调",
-      "text": "// RÉGLAGE FIN"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.changedN": {
-      "en": "<b>{n}</b> CHANGED",
-      "zh": "已改 <b>{n}</b> 项",
-      "text": "MODIFS : <b>{n}</b>"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.onlyChanged": {
       "en": "Changed only",
       "zh": "只看已改",
       "text": "Modifiés seulement"
     },
-    "CustomizableDifficulty.PanelTexts.Lines.close": {
-      "en": "CLOSE",
-      "zh": "关闭",
-      "text": "FERMER"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.grpGame": {
       "en": "The game's presets",
       "zh": "游戏预设",
       "text": "Préréglages du jeu"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.grpMod": {
-      "en": "More presets",
-      "zh": "更多预设",
-      "text": "Plus de préréglages"
     },
     "CustomizableDifficulty.PanelTexts.Lines.grpYours": {
       "en": "Yours",
@@ -329,11 +299,6 @@
       "en": "Presets you save show up here.",
       "zh": "保存的预设会显示在这里，下次开新档时直接选用。",
       "text": "Les préréglages que vous enregistrez s'affichent ici."
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.builtIn": {
-      "en": "BUILT IN",
-      "zh": "内置",
-      "text": "INTÉGRÉ"
     },
     "CustomizableDifficulty.PanelTexts.Lines.pmeta": {
       "en": "{v} · {r}",
@@ -390,21 +355,6 @@
       "zh": "{type}：所有数值已回到「{level}」。",
       "text": "{type} : chaque valeur est revenue à « {level} »."
     },
-    "CustomizableDifficulty.PanelTexts.Lines.intro": {
-      "en": "<b>Pick a level for each setting, then drag a slider to change just that value.</b> The notches on a slider are the four levels. Click one to jump to it. Everything here is saved with this world.",
-      "zh": "<b>先为每项设置选一个档位，再拖动滑块单独调整某个数值。</b>滑块上的刻度是四个档位，点一下就能跳过去。这里的设置都随这个存档保存。",
-      "text": "<b>Choisissez un niveau pour chaque réglage, puis déplacez un curseur pour changer seulement cette valeur.</b> Les crans d'un curseur sont les quatre niveaux. Cliquez sur un cran pour y aller. Tout ce qui est ici est enregistré avec ce monde."
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.score": {
-      "en": "<b>Your score</b> only comes from the six levels. Changing values doesn't change it.",
-      "zh": "<b>评分</b>只看六个档位，改数值不影响评分。",
-      "text": "<b>Votre score</b> ne dépend que des six niveaux. Changer des valeurs ne le modifie pas."
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.emptyBig": {
-      "en": "NOTHING CHANGED",
-      "zh": "没有改动",
-      "text": "AUCUN CHANGEMENT"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.emptyText": {
       "en": "Every value matches its level.",
       "zh": "所有数值都与档位一致。",
@@ -419,11 +369,6 @@
       "en": "{n} changed",
       "zh": "已改 {n} 项",
       "text": "Modifs : {n}"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.resetSection": {
-      "en": "Reset section ↺",
-      "zh": "重置本节 ↺",
-      "text": "Réinitialiser la section ↺"
     },
     "CustomizableDifficulty.PanelTexts.Lines.fineNote": {
       "en": "Changed. {level} is {v}.",
@@ -465,35 +410,15 @@
       "zh": "跟随档位：「{level}」为{v}。",
       "text": "Selon le niveau : {v} pour « {level} »."
     },
-    "CustomizableDifficulty.PanelTexts.Lines.milder": {
-      "en": "MILDER",
-      "zh": "更温和",
-      "text": "PLUS DOUX"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.harsher": {
-      "en": "HARSHER",
-      "zh": "更恶劣",
-      "text": "PLUS RUDE"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.worldOnly": {
       "en": "This world only. Global is {g}.",
       "zh": "仅对这个存档生效。全局为 {g}。",
       "text": "Ce monde seulement. Réglage global : {g}."
     },
-    "CustomizableDifficulty.PanelTexts.Lines.globalChip": {
-      "en": "Global · {g}",
-      "zh": "全局 · {g}",
-      "text": "Global · {g}"
-    },
     "CustomizableDifficulty.PanelTexts.Lines.usesGlobal": {
       "en": "Uses the global setting: {g}.",
       "zh": "使用全局设置：{g}。",
       "text": "Utilise le réglage global : {g}."
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.tagMark": {
-      "en": "◆ {n} tuned",
-      "zh": "◆ 已调 {n}",
-      "text": "◆ Modifs : {n}"
     },
     "CustomizableDifficulty.PanelTexts.Lines.resetAll": {
       "en": "Reset all",
@@ -504,11 +429,6 @@
       "en": "Done",
       "zh": "完成",
       "text": "Terminé"
-    },
-    "CustomizableDifficulty.PanelTexts.Lines.tabIntro": {
-      "en": "<b>Changes here take effect right away</b> and are saved with this world. The notches on a slider are the four levels. Click one to jump to it.",
-      "zh": "<b>这里的改动立刻生效</b>，并随这个存档保存。滑块上的刻度是四个档位，点一下就能跳过去。",
-      "text": "<b>Les changements faits ici s'appliquent tout de suite</b> et sont enregistrés avec ce monde. Les crans d'un curseur sont les quatre niveaux. Cliquez sur un cran pour y aller."
     },
     "CustomizableDifficulty.PanelTexts.Lines.levelsNote": {
       "en": "Changing a level changes your score. Extra major horde waves depend on the {siege} level, and adaptive waves only come at {standard}.",
@@ -614,6 +534,61 @@
       "en": "This setting does not take that value.",
       "zh": "这个设置不接受这个值。",
       "text": "Ce réglage n'accepte pas cette valeur."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.tabMods": {
+      "en": "Other mods",
+      "zh": "其他模组",
+      "text": "Autres mods"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.emptyBig": {
+      "en": "Nothing changed",
+      "zh": "没有改动",
+      "text": "Aucun changement"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.grpMod": {
+      "en": "Built-in presets",
+      "zh": "内置预设",
+      "text": "Préréglages intégrés"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.resetSection": {
+      "en": "Reset section",
+      "zh": "重置本节",
+      "text": "Réinitialiser la section"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.milder": {
+      "en": "Milder",
+      "zh": "更温和",
+      "text": "Plus doux"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.harsher": {
+      "en": "Harsher",
+      "zh": "更恶劣",
+      "text": "Plus rude"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.search": {
+      "en": "Search",
+      "zh": "搜索",
+      "text": "Rechercher"
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.noMatch": {
+      "en": "Nothing matches.",
+      "zh": "没有匹配项。",
+      "text": "Aucun résultat."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.intro": {
+      "en": "Pick a level for each setting, then drag a slider to change just that value. The notches on a slider are the four levels. Click one to jump to it. Everything here is saved with this world.",
+      "zh": "先为每项设置选一个档位，再拖动滑块单独调整某个数值。滑块上的刻度是四个档位，点一下就能跳过去。这里的设置都随这个存档保存。",
+      "text": "Choisissez un niveau pour chaque réglage, puis déplacez un curseur pour changer seulement cette valeur. Les crans d'un curseur sont les quatre niveaux. Cliquez sur un cran pour y aller. Tout ce qui est ici est enregistré avec ce monde."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.score": {
+      "en": "Your score only comes from the six levels. Changing values doesn't change it.",
+      "zh": "评分只看六个档位，改数值不影响评分。",
+      "text": "Votre score ne dépend que des six niveaux. Changer des valeurs ne le modifie pas."
+    },
+    "CustomizableDifficulty.PanelTexts.Lines.tabIntro": {
+      "en": "Changes here take effect right away and are saved with this world. The notches on a slider are the four levels. Click one to jump to it.",
+      "zh": "这里的改动立刻生效，并随这个存档保存。滑块上的刻度是四个档位，点一下就能跳过去。",
+      "text": "Les changements faits ici s'appliquent tout de suite et sont enregistrés avec ce monde. Les crans d'un curseur sont les quatre niveaux. Cliquez sur un cran pour y aller."
     },
     "CustomizableDifficulty.PanelTexts.Lines.PrepHours.total": {
       "en": "{t} h to get ready before the disaster (Standard: 10 h).",
@@ -1073,20 +1048,6 @@
       "counts": {
         "one": "{n} réglage · pour ce monde : {s}",
         "other": "{n} réglages · pour ce monde : {s}"
-      }
-    },
-    "CustomizableDifficulty.PanelTexts.Counts.rules.One": {
-      "en": "<b>{n}</b> MOD SETTING",
-      "zh": "已设 <b>{n}</b> 项模组设置",
-      "text": "<b>{n}</b> RÉGLAGE DE MOD"
-    },
-    "CustomizableDifficulty.PanelTexts.Counts.rules.Many": {
-      "en": "<b>{n}</b> MOD SETTINGS",
-      "zh": "已设 <b>{n}</b> 项模组设置",
-      "text": "<b>{n}</b> RÉGLAGES DE MODS",
-      "counts": {
-        "one": "<b>{n}</b> RÉGLAGE DE MOD",
-        "other": "<b>{n}</b> RÉGLAGES DE MODS"
       }
     },
     "CustomizableDifficulty.PanelTexts.Counts.Morale.more.One": {
