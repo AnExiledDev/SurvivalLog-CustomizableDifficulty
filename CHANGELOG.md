@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.
+
 ## 0.9.0
 
 - The Fine-tune panel has a new look, with the presets on the left and every value on the right. The Difficulty tab in Mod Manager has it too.

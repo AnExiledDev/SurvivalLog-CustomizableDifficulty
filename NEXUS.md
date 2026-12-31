@@ -28,7 +28,7 @@ Set every number behind Survival Log's six difficulty settings yourself, in stor
 [*][b]Time Flow[/b]: it has nothing to fine-tune. Pick it on the difficulty screen as usual. Loading one of your presets doesn't change it.[/*]
 [*][b]Struggling Survivor[/b]: its three extra settings, Self-Production, Prices and Power Load, get levels and sliders on every page.[/*]
 [*][b]Safe to remove[/b]: every save still loads after you delete the mod. Levels you changed in the Difficulty tab stay changed.[/*]
-[*][b]Six languages[/b]: English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.[/*]
+[*][b]Seven languages[/b]: English, Chinese, Korean, Japanese, Russian, French and Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.[/*]
 [/list]
 
 [size=5]Known issues[/size]
@@ -93,7 +93,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-Customiza
 [*][b]时间流速[/b]：没有可微调的数值，照常在难度界面里选。加载你的预设不会改变它。[/*]
 [*][b]艰难求生[/b]：它多出的「自给产出」「物价」「电力负担」三项设置，在所有页面都能选档位、调滑块。[/*]
 [*][b]可以放心移除[/b]：删掉模组后所有存档都能正常读取。在「难度」标签页改过的档位会保留。[/*]
-[*][b]六种语言[/b]：英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。[/*]
+[*][b]七种语言[/b]：英文、中文、韩文、日文、俄文、法文和西班牙文。韩文、日文、俄文、法文和西班牙文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。[/*]
 [/list]
 
 [size=5]已知问题[/size]

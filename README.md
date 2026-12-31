@@ -82,7 +82,7 @@ You can also change one value at a time for the current world in this mod's sett
 
 In the Fine-tune panel, Esc closes the panel and Enter saves the preset name you typed. In the Paste code box, Enter starts a new line.
 
-The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian, French or Spanish. Korean, Japanese, Russian, French and Spanish are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Settings
 
